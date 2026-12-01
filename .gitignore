@@ -1,2 +1,4 @@
 venv/
 .env
+guide_migrations/preview_after.json
+eval_results_*.json

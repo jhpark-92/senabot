@@ -1,0 +1,2289 @@
+[
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_146",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjlfMTAy/MDAxNzUzNzUyMDgwMzI4.imDxT_BK-6xLKJcV2XsQ1Kezrr3VXblrAtu8ceUNpFgg._osbH88XUe9UnqVX4Bn_eWBZa_xA5VxX3dc8QUS38tAg.PNG/SKRE_NAVER_PET_thumnail_R-rl.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "R-rl",
+                      "nameOther":  "완성형",
+                      "description":  "저는 루리를 돕는 임무를 맡게 되었습니다. \u003cBR/\u003e험하게 다루지 말아 주세요!",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjlfMjc0/MDAxNzUzNzUyMTIwODc0.a1sx7z1DZ1YQ9cALrAOExqNiqOuYgRiprG12FDBC8VYg.Oc5Vgjea4Kk64g0C0zNVEenI7iE9fQ-UY9lpYWCB6WUg.PNG/SKRE_NAVER_PET_R-rl.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e효과 적중 증가 [상시] - 효과 적중이 16% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "R-rl",
+                           "objectId":  "CH_AD_16325_146",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_130",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTVfMTMw/MDAxNzUyNTQ1MDUyMTE3.WpYQPVPosNjxHjNar1kSpajQkhHm8Zs_My1N_qYXMkQg.z6FGQd9pbTqjmrSl_c-rgC8dz0kb0f6FHE530G0AYUAg.PNG/SKRE_NAVER_PET_thumnail_%EB%85%B8%ED%8A%B8.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "노트",
+                      "nameOther":  "대도서관",
+                      "description":  "이윽고 작은 도서관만큼 분량의 책 내용을 담게 되었다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTVfMTY3/MDAxNzUyNTQ1MDcwMjc4.CVOwioIPANbMdcnUkgz_ZT27PP_rewL6kOnOJGrtBwkg.jRLNSgEX9RH_7W12j4kTwZ3L-6f2gLfLge4l-dGmHfgg.PNG/SKRE_NAVER_PET_%EB%85%B8%ED%8A%B8.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e마법 공격력 증가 [상시] - 마법 공격력이 17% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "노트",
+                           "objectId":  "CH_AD_16325_130",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_167",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTlfODgg/MDAxNzU1NTY1ODkxMjE0.Il8F5PcIBhvbJROdjdmJ6Ms5FfkFNq7e0h7yc1zb2vIg.z1qWy8AKOUQJrnVwUo7byK3OYVWblsmLG8DPBVb7-I8g.PNG/SKRE_NAVER_PET_thumnail_%EB%8B%88%EB%82%98.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "니나",
+                      "nameOther":  "감동의 정화",
+                      "description":  "정화의 기운으로 사람들을 감동시킬 수 있게 되었다. \u003cBR/\u003e자신의 힘을 뿌듯해한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTlfMzMg/MDAxNzU1NTY1OTAwOTgx.Fm4SywKx-twoVZavpEUEUkm1Z7apCfrvL7cwecnJgR8g.3cWlKVH84-h9L91WItqQE0nteABodS1YV1nmIoO6i8cg.PNG/SKRE_NAVER_PET_%EB%8B%88%EB%82%98.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e치명타 확률 증가 [상시] - 치명타 확률이 17% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "니나",
+                           "objectId":  "CH_AD_16325_167",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_139",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjJfMTM0/MDAxNzUzMTQ3NzI5ODYw.MzKNmUV3utHXnuKF91lNCWBhXwVz9S6FUe3PE2W_ICUg.UmoidxPPZgDs-8UqJF3zgldR2Wd96iqVX3K6oifBEQEg.PNG/SKRE_NAVER_PET_thumnail_%EB%8B%88%ED%82%A4.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "니키",
+                      "nameOther":  "완전체 쥐",
+                      "description":  "니아의 도움으로 태엽 없이도 움직일 수 있게 됐지만, \u003cBR/\u003e장식으로 지니고 다닌다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjJfMzkg/MDAxNzUzMTQ3NzQxNzIz.BefVqJV1dSqFVAK4b9Roqu_-GGwSoY6ocwo5ztqc5e0g.lKb9O8zDfLpzMsv9ZJnCdN3a5EIRMbbfxE9cfRBuPVAg.PNG/SKRE_NAVER_PET_%EB%8B%88%ED%82%A4.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e효과 적중 증가 [상시] - 효과 적중이 25% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "니키",
+                           "objectId":  "CH_AD_16325_139",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_180",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDJfMTky/MDAxNzU2Nzc2NTc0NzAz.9ZagtfflSX1th8dchSAywVaFJVtMp5PCgdGt7hdQR3Eg.KKQBSjavWOv7cFoMUm-UzAMdLNXz-DFvn9SeCCRIqhMg.PNG/SKRE_NAVER_PET_thumnail_%EB%8D%94%EC%A7%80.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "더지",
+                      "nameOther":  "영리한 탐험가",
+                      "description":  "대장장이에게서 기술을 배웠다. \u003cBR/\u003e이제 땅을 더 깊게 팔 수 있을 것 같다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDJfMjk0/MDAxNzU2Nzc2NTgwNTg4.NZzhdsnosUffUuqi_tIDPlKdmLWUBzg5QNxhv7qH8qIg.nOXAXK3wXFzw3yVeAsjNOTOIlb8jKlKWqLLaCHINLCYg.PNG/SKRE_NAVER_PET_%EB%8D%94%EC%A7%80.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모험에서 장비 및 장신구 획득 확률 30% 증가\u003cBR/\u003e(동일한 종류의 펫 피시브와 중복 적용 불가)"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "더지",
+                           "objectId":  "CH_AD_16325_180",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_89",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTBfNDQg/MDAxNzQ5NTE4OTQwNDA3.VXQVUzM7W83BIRA6kfXaO_SzoNzBMgB7vQi_GlpWE0cg.2mHscv-RZQLL9xKBr9oTBbv6brW9YPeAt82-0ediYbcg.PNG/SKRE_NAVER_PET_thumnail_%EB%8D%B8%EB%A1%9C.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "델로",
+                      "nameOther":  "작은 사신",
+                      "description":  "델론즈에게서 강한 죽음의 힘을 얻었지만, \u003cBR/\u003e만족하지 않고 그를 계속 따라다닌다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTBfMjgg/MDAxNzQ5NTE4OTQ4NDI0.z_YMw2NVEXR5jNrStjOIXxV3D1WdgDKAaUK11st-G6Eg.INvY_7SIhSfhqEDPtzR6icpKpIbGtBRN94LVlhqwmtQg.PNG/SKRE_NAVER_PET_%EB%8D%B8%EB%A1%9C.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e치명타 확률 증가 [상시] - 치명타 확률이 21% 증가합니다.\u003cBR/\u003e\u003cBR/\u003e\u003cBR/\u003e"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "델로",
+                           "objectId":  "CH_AD_16325_89",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_188",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDlfNjMg/MDAxNzU3MzgyMDE3MzA2.OIijqPnA38QiMgIGzaQPLDbf_WnzoCtK7Ld5MHjPL5Qg.vzg2xYAuzelIZCExZ4s5oMqHvQVocRepATrx85xNXIYg.JPEG/250819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EB%91%90%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "두",
+                      "nameOther":  "행운의 탐험가",
+                      "description":  "더지와 함께 지금까지 누구도 발견하지 못한 고대 왕국의 미궁을 발견하겠다는 목표를 세웠다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDlfMTgy/MDAxNzU3MzgyMDIxMDMw.dtWSm9qubXXp8hyqBT3ggNb7UGyEr22PMbzKdGRMKwwg.6m_4a1OuDe026WAXz0UF3EdnAG2YWwPf89kk5kJ5Ci0g.JPEG/250819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EB%91%90%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모험에서 장비 및 장신구 획득 확률 10% 증가 (동일한 종류의 펫 피시브와 중복 적용 불가)"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "두",
+                           "objectId":  "CH_AD_16325_188",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_159",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTJfOTQg/MDAxNzU0OTYwODg2MDcy.ydMJYB9EOetvbRBom7aJArlI-1BPzO6Gtk0L3ImFp60g.pio7CmeOcLD4HdlNyGRFcLQz4PDuS8a8P_91iE6AvYUg.PNG/SKRE_NAVER_PET_thumnail_%EB%9D%BC%EA%B5%AC%EB%A6%AC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "라구리",
+                      "nameOther":  "두꺼비 영웅",
+                      "description":  "라쿤을 따라서 온갖 역경을 이겨내고 비로소 두꺼비들의 추장이 된다.\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTJfMTMw/MDAxNzU0OTYwODkzNjUy.X6HqXFECyNzIfkQ7-dvwJXcDTH1eauVJqRd9qgMoLlEg.P7sHVxCxKrET5DZ_w9eF7lexbEIIxQOfRfv3W2XLa1kg.PNG/SKRE_NAVER_PET_%EB%9D%BC%EA%B5%AC%EB%A6%AC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e효과 저항 증가 [상시] - 효과 저항이 13% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "라구리",
+                           "objectId":  "CH_AD_16325_159",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_64",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjBfMTQy/MDAxNzQ3NjgyOTg1MDI0.dcY_Mgwr5ND-Ur3cXCB6DxNDf_iOJ9nj_XBUKRCnVjQg.5WYF0I_5s7sgtHyuosJmoqEZRlMIy-41vie_lR9n5S4g.PNG/%EB%A3%A8.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "루",
+                      "nameOther":  "축복의 천사",
+                      "description":  "자신의 나팔 소리로 루디를 즐겁게 해주는 것이 \u003cBR/\u003e가장 큰 기쁨이라 생각한다. ",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjBfMjM0/MDAxNzQ3NjgyOTY3NjMw.FcOC0a7ib2ArsLDkGYSvhP3SgsOHK8MQZAy5GREKP-sg.dQ59i7EFVnkII6ecFws69KZghohSylQrdFkrF9yf87wg.PNG/%EB%A3%A8.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원 ",
+                          "description":  "모든 아군\u003cBR/\u003e방어력 증가 [상시] - 방어력이 22% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "루",
+                           "objectId":  "CH_AD_16325_64",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_76",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjdfMTMy/MDAxNzQ4MzEyNzQzMjE1.XVre-MlgVMhCn_vCmZXnko0jwST0iNKCK6Qtv39RiCYg.QP5-qq9CcGWZdvuH6NZULkfxr8IhtPtLI8JW0qkC0YAg.PNG/SKRE_NAVER_PET_thumnail_%EB%A6%AC%EC%B2%BC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "리첼",
+                      "nameOther":  "고귀한 귀족",
+                      "description":  "우아한 비행을 할 수 있게 되었다.\u003cBR/\u003e레이첼에겐 날갯짓을 뽐내는 리첼이 마냥 귀엽다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjdfMjQx/MDAxNzQ4MzEyNzQ5OTQ4.jrCDdl663ZPV68WvK4QSZpCMWpvmKQ1geS3o_MoEX4og.FcMuuZBqIft-CWsat_21fLwpw4c2SieTsudgsdGf3v8g.PNG/SKRE_NAVER_PET_%EB%A6%AC%EC%B2%BC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e약점 공격 확률 증가 [상시] - 약점 공격 확률이 13% 증가합니다.\u003cBR/\u003e피해량 증가 [상시] - 주는 피해량이 8% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "리첼",
+                           "objectId":  "CH_AD_16325_76",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_103",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjRfNDYg/MDAxNzUwNzQxMDE4MTQ3.478s4f5eRUCcguVo--ti3KJ6N4ZPePXPfB7uzXSQ0_wg.8BbWZO8mtKzlJLOCe09SozcqxmFIWcTJz1oTdqeWaEQg.PNG/SKRE_NAVER_PET_thumnail_%EB%A6%AC%EC%BF%A0.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "리쿠",
+                      "nameOther":  "분노한 목탁",
+                      "description":  "리의 분노에 영향을 받아서 함께 계율을 깨뜨린다. 리와 함께 복수를 다짐한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjRfODQg/MDAxNzUwNzQxMDMzODgz.gARbLZZSk8ltMnJMtkhJNhmhwegx3iyKw1maY6GS1JEg._0NOuXTtY_LnFVJF5-_ZeTzO-CoMC7567AtL9HIMM24g.PNG/SKRE_NAVER_PET_%EB%A6%AC%EC%BF%A0.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e막기 확률 증가 [상시] - 막기 확률이 11% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "리쿠",
+                           "objectId":  "CH_AD_16325_103",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_240",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMjhfNDAg/MDAxNzY0MzEwNjU5MDI4.8kP9_bye5BddolPxkOhD2SXxbeq92iJx84ygOPgxDNEg.Kd6ZgFOAzOtVurSzONPiJFR6Ke85tMV-vT4cJFec42Ag.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EB%A9%9C%ED%8C%A8%EB%A1%9C%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "멜패로",
+                      "nameOther":  "혼돈의 흑조",
+                      "description":  "멜키르를 따라다니며 전쟁터를 누볐다.\u003cBR/\u003e그의 실험을 방해하는 자들을 부리로 쪼아 물리쳐서 공을 인정받는다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMjhfMTUg/MDAxNzY0MzEwNjk5MDAx.3UFj60v61e_gy72fC6RjXCy5VKhyyFrVzXZizDUUV_Ag.1ze0-GQiIIqOxMPVtq28fbgRS4J5Se466n1dSfAl5JYg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EB%A9%9C%ED%8C%A8%EB%A1%9C%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e효과 적용 확률 증가 [상시] - 효과 적용 확률이 10% 증가합니다.\u003cBR/\u003e효과 적중 증가 [상시] - 효과 적중이 19% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "멜패로",
+                           "objectId":  "CH_AD_16325_240",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_220",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjBfOTkg/MDAxNzYwOTM3MDI3ODkz.UVTtOc9xb1qcIe1wb-x8mf_a2CmaGHQvyB1-gOHB5qYg.6n5x7V7WP-o9OYGftKvwtVk0SDF4w2plEgnyWotwKsEg.PNG/SKRE_NAVER_PET_thumnail_%EB%AE%A4%EB%AE%A4.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "뮤뮤",
+                      "nameOther":  "천둥 신선",
+                      "description":  "유신에게서 가능성을 보고, \u003cBR/\u003e본격적인 가르침을 행하기 시작한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjBfMTM4/MDAxNzYwOTM3MDM0MjI5.SfVSoTQ73g4Chp9UxIo8bAO3LNG5jQ_q_elMT0ttM1Ig.izsTHhVG7q9qs-6hAkplphsB3R3B-E1EB6ai0mFBUIIg.PNG/SKRE_NAVER_PET_%EB%AE%A4%EB%AE%A4.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e피해량 증가 [상시] - 주는 피해량이 10% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "뮤뮤",
+                           "objectId":  "CH_AD_16325_220",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_187",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDlfMjgx/MDAxNzU3MzgxOTU3MzY2.b9CtCExnYAu8Dt9gh5ziNeAoTBXEzmK16qjCBPBJrzEg.pJjOwhhDPFEaeAMCA0u22U3WxBi9XVCu_1eXJqneslUg.JPEG/250819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EB%AF%B8%EB%AF%B9%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "미믹",
+                      "nameOther":  "반짝이는 상자",
+                      "description":  "깊은 동굴 속에서 누군가 숨겨놓은 금화를 잔뜩 발견했다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDlfMjMy/MDAxNzU3MzgxOTYzMDY3.x5yYAZCwm9m11qsdw6OK6sXzP5Dp-ds9Ioo8D4Z51iMg.lLC6zKgKdscUzU3jZt8ebmnE-LrmOrmJkWdhcLoj57cg.JPEG/250819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EB%AF%B8%EB%AF%B9%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모험에서 골드 10% 추가 획득 (동일한 종류의 펫 피시브와 중복 적용 불가)"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "미믹",
+                           "objectId":  "CH_AD_16325_187",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_174",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjZfOTUg/MDAxNzU2MTcwNDczNTY3.JRLHNmWT7eCwvVCzMcxxU0UmJ8h0aRaIlS2brGcw5lcg.Nt-69d7_fkLvnNiSWBerfa1tSyinTvpmsxEf_EpZYW8g.PNG/SKRE_NAVER_PET_thumnail_%EB%AF%B9.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "믹",
+                      "nameOther":  "황금 상자",
+                      "description":  "금화를 모두 찾았다. \u003cBR/\u003e다시는 보석들을 잃어버리지 않게 소중히 간직하고 있다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjZfOTMg/MDAxNzU2MTcwNDc5NjE5.SVRcHh_Opas8qp4-1RLHx_c-LRjG5jBYIOxbRaNgd9wg.m1f80AqyJ-uw776Yl1-9hoXrBrZoM4h4bPyEUrGS-_Mg.PNG/SKRE_NAVER_PET_%EB%AF%B9.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모험에서 골드 20% 추가 획득 (동일한 종류의 펫 피시브와 중복 적용 불가)"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "믹",
+                           "objectId":  "CH_AD_16325_174",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_138",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjJfMjg4/MDAxNzUzMTQ3NjI2Mzk3.-hHygGCZyf3FeEF2o-u88azMZn1UW_-oh-tyhh8XG4Ig._FRHehXBYwCQnksQz5baut1s53W82fz04jc8GXAZkkgg.PNG/SKRE_NAVER_PET_thumnail_%EB%B2%A0%EC%9D%B4.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "베이",
+                      "nameOther":  "베테랑 해결사",
+                      "description":  "드디어 조커를 찾는 데 성공하고, \u003cBR/\u003e베이는 메이의 전용 해결사로 고용된다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjJfMTI1/MDAxNzUzMTQ3NjM1NTcy.wZKaGw29wWyrzWqCOwbq6HqKBarzVC1REN8fgNzttpsg.q_i5cmdugFIwSP-xFy9p6WqEVqHX0uGgHZhC-EEBhQ8g.PNG/SKRE_NAVER_PET_%EB%B2%A0%EC%9D%B4.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e약점 공격 확률 증가 [상시] - 약점 공격 확률이 11% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "베이",
+                           "objectId":  "CH_AD_16325_138",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_166",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTlfMjIx/MDAxNzU1NTY1ODE5NzI1.E93FUAiRmgJDo7T6bytKawSKVNL87FIMs_gOTDDUcnog.cu1JkamS8rnHevKpPTSTKtDX7AfQ1JJIxI_cOdt2vpUg.PNG/SKRE_NAVER_PET_thumnail_%EC%82%AC%EB%9E%80.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "사란",
+                      "nameOther":  "시기와 질투의",
+                      "description":  "나와 계약을 한 크리스 옆에 붙어 다니는 서큐버스가 정말 싫어.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 부화하기"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTlfMjUg/MDAxNzU1NTY1ODM1NDYz.ZbLtaBioNvssHTodSdLYDm3F18BfX863O11U-E1i_dUg.zMQaGciHtpVBb1hgMhsbkqfHKLHXaSf_KHt1Df186Ykg.PNG/SKRE_NAVER_PET_%EC%82%AC%EB%9E%80.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e방어력 증가 [상시] - 방어력이 6% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "사란",
+                           "objectId":  "CH_AD_16325_166",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_145",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjlfMjQ5/MDAxNzUzNzUxNjI2OTcx.FNtNAHjj1gqnNLZ1Q7HQxNdr37TnfvugbfwLCDIArv0g.pqnhZoz62WCCZsL_ehgQCH-h_CEYELEsAvGCt4u5L8cg.PNG/SKRE_NAVER_PET_thumnail_%EC%84%B8%EB%A6%AC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "세리",
+                      "nameOther":  "세인의 친구",
+                      "description":  "자신이 세인이라고 밝힌 인간. \u003cBR/\u003e충직하기도 하니까 모처럼 데리고 다녀줄까 해.\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjlfMTQ3/MDAxNzUzNzUyMDAzMzA1.5CfS2Ot4uZpE5VYUXQTuMaFS4hJa-aSsQhjMW3tpuccg.0WHGsWvZ8wTZFvUDL_YA3ORu1fbm7JA26UrGTH-SFF8g.PNG/SKRE_NAVER_PET_%EC%84%B8%EB%A6%AC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e물리 공격력 증가 [상시] - 물리 공격력이 17% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "세리",
+                           "objectId":  "CH_AD_16325_145",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_153",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDVfNDcg/MDAxNzU0MzU2MTIxNTk2.nOIst3f0yOiumnHTjl2qveCkBDV4oGK1UX6mo9qe8S4g.y7jeaaipQ6D4yTGlFLefM0bDjbSwqHUkGcWB3huhDicg.PNG/SKRE_NAVER_PET_thumnail_%EC%95%84%EC%95%BC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "아야",
+                      "nameOther":  "아리 동생",
+                      "description":  "제법 큰 꽃을 피운 아야, 자신의 꽃을 굉장히 좋아한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 부화하기"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDVfMjI4/MDAxNzU0MzU2MTI5ODY3.IMkpqVJkgOXHzjRXm682_urJAORTKwQO6s1elLkhgoMg.c6mJRCsY-k_jdJfZsVxFCSFBtRAENOZa-vwvE0QFOLog.PNG/SKRE_NAVER_PET_%EC%95%84%EC%95%BC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e마법 공격력 증가 [상시] - 마법 공격력이 7% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "아야",
+                           "objectId":  "CH_AD_16325_153",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_95",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTdfMjg5/MDAxNzUwMTMwMzE2Mzg5.hVFbSi_DJm8vsep8lO0dq8ldELxQQAuVYNH_jpfVUeog.dB0H2-WvUzqQ0mFfisvUG6R8C6ZDHrKinrOHZBqTOUwg.PNG/SKRE_NAVER_PET_thumnail_%EC%95%84%EC%9D%B4%EB%B0%98.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "아이반",
+                      "nameOther":  "보호의",
+                      "description":  "신비의 숲을 지켜달라는 에반의 말을 따르며 원정을 떠난 그를 기다린다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTdfMTkw/MDAxNzUwMTMwMzI2NTEx.oRG2M4xtuyc6LOZUwUeGehnGvgK9Pa2YzghgxVHzoM4g.MehyirlutQnpFZzByH_LglXKc_Mm0WYQCvJ3HmYBC3Mg.PNG/SKRE_NAVER_PET_%EC%95%84%EC%9D%B4%EB%B0%98.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e최대 생명력 증가 [상시] - 최대 생명력이 11% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "아이반",
+                           "objectId":  "CH_AD_16325_95",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_181",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDJfMTM3/MDAxNzU2Nzc2NjU1MTAx.Poo3_xKS3QXd8PbShYP_bAN9imWVpVqIXn8ay11BheUg._Ebb6OIy5nC52xSNCdvu5PJU_dQVS3R_DWz7d3qGEWgg.PNG/SKRE_NAVER_PET_thumnail_%EC%97%90%EB%A6%AC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "에리",
+                      "nameOther":  "행복을 전하는",
+                      "description":  "세상에서 가장 빠른 심부름꾼이 되었다. \u003cBR/\u003e그러나 여전히 심부름이 많아 불만이다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDJfMTU2/MDAxNzU2Nzc2NjgxNTI3.jr1ij820zoBsKq_XLUA3G_j_EbT5RQk71KhP6zV82rQg.oYyXYh8w2RFj4r5egLQtfohCxv88foIyNyXqS0Jh2w0g.PNG/SKRE_NAVER_PET_%EC%97%90%EB%A6%AC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모험에서 영웅 획득 확률 10% 증가\u003cBR/\u003e(동일한 종류의 펫 피시브와 중복 적용 불가)"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "에리",
+                           "objectId":  "CH_AD_16325_181",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_90",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTBfNzIg/MDAxNzQ5NTE5MzgzMDA3.tZRyk61M6gXVyJ2VJXpRsYW-KK5cpCkyyWZ18ziX7L0g.KBq1MoGjj6H_aM2g65JAF1dXw_h7s_Xvx1_2aY9gXV4g.PNG/SKRE_NAVER_PET_thumnail_%EC%97%B0%EC%A7%80.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "연지",
+                      "nameOther":  "잠을 인도하는",
+                      "description":  "긴 여행을 마치고 돌아왔다. \u003cBR/\u003e더 놀고 싶지만 피곤해서 연희와 긴 수면에 들어가기로 한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTBfMTQ1/MDAxNzQ5NTE5MzkwMzY4.kPbmtFQUrDncRbaXqx_LkZMk_tMBwgz8RJNWy1Tp9qgg.9k1tZSXcp-uEEtucLy8shiLAQpc89oEQXhHDHEUvnfsg.PNG/SKRE_NAVER_PET_%EC%97%B0%EC%A7%80.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e마법 공격력 증가 [상시] - 마법 공격력이 21% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "연지",
+                           "objectId":  "CH_AD_16325_90",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_269",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA0MTZfODMg/MDAxNzc2MzE5NzY1NjM4.8Kco3s_zbi5uT7OBlEfLJlFNRlFm3fUUD_ULiwBPZ7Ag.aw8oysRjnM3-q-f0fYbdgx0FHUAgHTWh24UhC8cysd0g.PNG/260414_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%9A%94%EB%9E%91%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "요랑",
+                      "nameOther":  "수호 용",
+                      "description":  "요랑은 린이 더 이상 슬퍼하지 않게 그녀를 지키겠다고 맹세한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA0MTZfNzIg/MDAxNzc2MzE5NzcxOTk1.UQi4Qt6dedKCrBdrCPxGK06RwuXyr5zaCPrSOhddd1Ug.uzJJabEOUyKYPgIrOc1U_fjUX2A3ajyhzF43mgy5tdYg.PNG/260414_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%9A%94%EB%9E%91%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e4~5인 공격기 피해량 증가 [상시] - 4~5인 공격으로 주는 피해량이 17% 증가합니다.\u003cBR/\u003e\u003cBR/\u003e모든 적군\u003cBR/\u003e약점 공격 확률 감소 [상시] - 약점 공격 확률이 25% 감소합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "요랑",
+                           "objectId":  "CH_AD_16325_269",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_235",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMTdfNjUg/MDAxNzYzMzQxODMxODgw.7KYr9GWMRG8nrAZHil5LHx1zwFLnKppJPf9TbLR52vEg.sSxTv7kiasTwO1bZvVNqLWAo-xV8RxkT7KTPuY0UeS0g.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%9C%88%EB%94%94%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "윈디",
+                      "nameOther":  "대마법사의 조력",
+                      "description":  "바네사의 아버지와 힘을 합쳐, \u003cBR/\u003e바네사를 현세로 다시 데려온다. \u003cBR/\u003e이후 바네사가 시간 마법을 다룰 수 있도록 옆에서 돕는다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMTdfMTQy/MDAxNzYzMzQxODM5Mzg0.2ZkQwVhNSiZBcpUsyCOwYhIDCLN5p7T3QBZNe6CKo8wg.-RdUEekV4XIt6ShP13bquXLx3OcCiBNHax5Gw6eMEFkg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%9C%88%EB%94%94%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 적군\u003cBR/\u003e보스 취약 [상시] - 보스가 받는 모든 피해량이 26% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "윈디",
+                           "objectId":  "CH_AD_16325_235",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_236",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMjFfNjgg/MDAxNzYzNzAxNjIzNzcy.qtAnJUODCRKKbpFHf6cAXA1iZ7qY-jp9T_y05ZXUbSUg.X1-KFxKGO5bABdwzYruXz5lnugp0zAe-NepSOgCvEtwg.PNG/SKRE_NAVER_PET_thumnail_%EC%9C%A0.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "유",
+                      "nameOther":  "총운의 정령",
+                      "description":  "드디어 날 부를 수 있게 되었군. \u003cBR/\u003e난 유. 총운검의 정령이지.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMjFfMTk0/MDAxNzYzNzAxNjMwMjUz.-ysj0fFGgeLI6c0LE91EaSbPmVHNZ7WYviqx8UFx2Fkg.aIfOHMwfi8Im5pPsjKLqGxh3BjEmOLEcMWzdY89gra4g.PNG/SKRE_NAVER_PET_%EC%9C%A0.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 적군\u003cBR/\u003e방어력 감소 [상시] - 방어력이 10% 감소합니다.\u003cBR/\u003e받는 회복량 감소 [상시] - 받는 회복량이 32% 감소합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "유",
+                           "objectId":  "CH_AD_16325_236",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_119",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDhfMjQ4/MDAxNzUxOTM4ODU5MTg4.g6-qL7OxwAlx_xLSDHSgoZ1MuVSbesw6GVRrBTemlsYg.j7AipV9erN4gqPupK7eLtnqgcupZU7rTtRCovap83rAg.PNG/SKRE_NAVER_PET_thumnail_%EC%9C%A0%EC%9A%B0.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "유우",
+                      "nameOther":  "여우 구슬",
+                      "description":  "많이 성장한 여우구슬을 자랑스러워한다, 아직 유리만큼은 아니지만…\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDhfMTgz/MDAxNzUxOTM4ODUyMDA2.UQDSi20lArm15loj54YEdminyvpQZzWbgG9Cnz9zwRAg.CpGQpHKQVptUo2s-IcXI9CRabPYIAB4R6h7XP4jxVUUg.PNG/SKRE_NAVER_PET_%EC%9C%A0%EC%9A%B0.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e마법 공격력 증가 [상시] - 마법 공격력이 9% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "유우",
+                           "objectId":  "CH_AD_16325_119",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_260",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjAzMTlfMTYx/MDAxNzczOTA5NDc5MDgx.x2sYTp_sDq5C4WLTO0HZd4R9nrwKjyG0H8djhXwVyWUg.zN6-OX09MGnVJVwOdNMFViuUdcMh3nOU8WXZE-tzw04g.PNG/260309_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%9D%B4%EA%B7%B8%EB%A6%AC%ED%8A%B8%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "이그리트",
+                      "nameOther":  "그림자 정예 기사",
+                      "description":  "성진우의 레벨 업에 발맞춰 등급이 상승하며, \u003cBR/\u003e더 강력해진 마력과 검술로 적들을 압도하는 군단의 핵심 전력이다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "콜라보 시나리오 이벤트 상점"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjAzMTlfMjk4/MDAxNzczOTA5NDg5MDU4.eCHCcUnL0nK96SDRJo__VldLgIzZl05Wzhkz8fjGIcYg.Ilw45qwY6RlC2isls5jBotBSqkb61FYI7LffOO9cqeQg.PNG/250309_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%9D%B4%EA%B7%B8%EB%A6%AC%ED%8A%B8%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_KR.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 적군\u003cBR/\u003e보스 취약 [상시] - 보스가 모든 받는 피해량이 14% 증가합니다.\u003cBR/\u003e모든 아군\u003cBR/\u003e모든 공격력 증가 [상시] - 모든 공격력이 7% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "이그리트",
+                           "objectId":  "CH_AD_16325_260",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_75",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjdfMjQz/MDAxNzQ4MzEyNjgzMzgz.rA3261fl84G5zzhw5mcIebcT7IjzctkJptNM7eoRqjUg.KMWgwfkZJ8JE5hOeekjhT8y8zZVd9i0XUNjO9mXHBlcg.PNG/SKRE_NAVER_PET_thumnail_%EC%9D%B4%EB%A6%B0.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "이린",
+                      "nameOther":  "사냥터의 왕",
+                      "description":  "뛰어난 재능으로 사냥 기술을 습득하여 사냥터의 왕이라는 별명을 얻었다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjdfMTgx/MDAxNzQ4MzEyNjg5MzM0.-7XGSAT2jJkZ4SFLGFyV24GmUkCNMDzlAARcOCmCX_Eg.XJ20U8iS8NMrOg0nsgUMsblUJ-dOkpffECD7-cY8ifwg.PNG/SKRE_NAVER_PET_%EC%9D%B4%EB%A6%B0.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e물리 공격력 증가 [상시] - 물리 공격력이 21% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "이린",
+                           "objectId":  "CH_AD_16325_75",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_117",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDhfMjEz/MDAxNzUxOTM4NzQ5NjQ1.U89QZn3tc9KU5LiDi-F-PEb68YXXFEBzhGVTsG1b9Lkg.eSFGfbnEVA4w6QLq8LzcfrpZa39OCshKaXHemYr-HtIg.PNG/SKRE_NAVER_PET_thumnail_%EC%A0%9C%EB%8B%88%ED%8D%BC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "제니퍼",
+                      "nameOther":  "스니퍼의 친구",
+                      "description":  "오랜 시간 동안 스니퍼의 곁을 지켜온 제니퍼는 스니퍼의 가족과도 같은 친구이다.\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDhfMTc5/MDAxNzUxOTM4NzU4ODk4.S8XooeO-3DUr8dnJVNvOg9hy5WWQsIrJnx1o8I0PJuYg.WUmYCwGXzSj1_gFgkRbcvQytk2SS-YRxVuYBp3r0xLkg.PNG/SKRE_NAVER_PET_%EC%A0%9C%EB%8B%88%ED%8D%BC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e최대 생명력 증가 [상시] - 최대 생명력이 9% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "제니퍼",
+                           "objectId":  "CH_AD_16325_117",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_267",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA0MTZfMjI5/MDAxNzc2MzE5NTA3MDc4.K-oevjyVaa4k4xa20b2Oq5ayKtdlDoOSWuZZNAtyiTcg.K1xuBh9AfdUjj3VSXrAd4aII5JG_EAhcUAamaG7B98cg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%A0%9C%EB%B8%8C%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300_%281%29.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "제브",
+                      "nameOther":  "성숙의",
+                      "description":  "성장한 레드를 보며, \u003cBR/\u003e자신이 제이브와 함께 레드를 키웠다고 우쭐해한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA0MTZfMTI5/MDAxNzc2MzE5NTE3Mjgy.czIB87GmxEl-i_SVDu0YtCZCV68-sf82ZcmNE9ZdZC8g.1WeFAoIRQFza6guzPxI5tAXHyQylaiIYBh9bwf11Ic0g.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%A0%9C%EB%B8%8C%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_%281%29.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e받는 회복량 증가  [상시] - 받는 회복량이 15% 증가합니다.\u003cBR/\u003e감쇄 [상시] - 받는 피해량이 8% 감소합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "제브",
+                           "objectId":  "CH_AD_16325_267",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_268",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA0MTZfODUg/MDAxNzc2MzE5NjA1MjI4.k7zezCEg-mNl2A30-HfXW_oFWEOeYJxTHgFds8Pa-Ugg.-_wJW8pF15KdDsFnhfa3SrHvmgc5t-WMGDCuEYmjOMkg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%A0%9C%EC%98%A4%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300_%281%29.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "제오",
+                      "nameOther":  "검은 돌풍",
+                      "description":  "케일과의 전투로 자신의 부족함을 깨닫는다. \u003cBR/\u003e이후 호위조를 만들어, 그들의 대장이 되었다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA0MTZfOTIg/MDAxNzc2MzE5NjE1NTgy.i5zY4DsAZhdM3Kwug23zBjY3Ll3zjyZTjYqY0hsb1REg.XcJmuAIzNjmJ3SOQh99j3yhOad7X6Zqlmcdtq_kAE2cg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%A0%9C%EC%98%A4%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_%281%29.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e피해량 증가 [상시] - 주는 피해량이 12% 증가합니다.\u003cBR/\u003e모든 공격력 증가 [3턴 지속] - 모든 공격력이 29% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "제오",
+                           "objectId":  "CH_AD_16325_268",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_104",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjRfMjgw/MDAxNzUwNzQxMTY1MTUy.RxDaRx2el8Lyuws4jroJqsZwbgb_ugVhgrg2JwiLG5Yg.cDcIvtGvSikPAbzIoBPD8lca01fxmPoT1Q6ygYYIQQog.JPEG/250623_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%A5%AC%EC%8B%9C%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "쥬시",
+                      "nameOther":  "찬란한 날개",
+                      "description":  "모험을 떠난 지 한참 지난 쥬피를 찾기 위해서 세상으로 나왔다.\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjRfMTgz/MDAxNzUwNzQxMTc5MzQz.-UQgTDnuXNwpp7iS44KFenUqoIeRQVFonRTW7lz1XKAg.skhacWhE7ClIXqGg56o2Ct306SxyJryiiYCfvgIKRLIg.JPEG/250623_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%A5%AC%EC%8B%9C%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e물리 공격력 증가 [상시] - 물리 공격력이 9% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "쥬시",
+                           "objectId":  "CH_AD_16325_104",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_243",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEyMDhfMTAg/MDAxNzY1MTYwNDkyMTAy.IhETDVNUXXPNFL38I-YJr0q9Sp6bNI8hMOhl03Yj6mEg.HBAJR_PTcWAfZjqDltS74-WlkJoqh0pbvF2HzwfmNecg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%B9%B4%EB%9E%8C%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "카람",
+                      "nameOther":  "푸른 화령",
+                      "description":  "카르마의 부탁을 받은 카람은 은인인 린을 지켜내기 위해 \u003cBR/\u003e더욱 뜨겁고 매섭게 날뛰었다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEyMDhfMTMz/MDAxNzY1MTYwNDk2MzQ4.gtmdE6p3UA_uAhSDCi5pvM1yxH6tfIhmJmIOpefzN38g.PY6FfEBsDYy8-xxzPyWd4C5WO05SIXx-CfuzHaozYTwg.JPEG/251110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%EC%B9%B4%EB%9E%8C%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e막기 확률 증가 [상시] - 막기 확률이 15% 증가합니다.\u003cBR/\u003e감쇄 [상시] - 받는 피해량이 8% 감소합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "카람",
+                           "objectId":  "CH_AD_16325_243",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_96",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTdfMjUw/MDAxNzUwMTMwODI0MTA1.ubI5EHUZI6PWyILwMv-kvdO8A5-kfsprkvPw_YXJTJIg.K96jVn85x5NxxJJeV0e4FnoZ4m3lQH0X4ZpyJSkX6Skg.PNG/%EC%B9%B4%EB%A0%8C_%EC%8D%B8%EB%84%A4%EC%9D%BC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "카렌",
+                      "nameOther":  "작은 성녀",
+                      "description":  "꽃의 힘으로 많은 사람들을 치료했다.\u003cBR/\u003e꽃은 세상에서 가장 소중한 보물이 되었다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTdfMTIg/MDAxNzUwMTMwODQ2MzM3.VCmBMAJuVEuOduUx4AMsjArcc6HpWu5XZ7PnOSCiaFog.FRzdM_L3CrCTUmTJECt03WCwantrh9Mw19Aw8juJaQ0g.PNG/SKRE_NAVER_PET_%EC%B9%B4%EB%A0%8C.png.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e주는 회복량 증가 [상시] - 주는 회복량이 14% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "카렌",
+                           "objectId":  "CH_AD_16325_96",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_289",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MjlfMjQ3/MDAxNzkwNjY0ODk3NDk1.s7k6oFbBqOFO0srO2NBlEKk5KT2diSt2P9_SB7lR4gIg.JdrReOkngeF5ej78WYBa38jp94HTezDinf25BxHwHikg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%84%A4%EC%A6%88%EC%BD%94_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "카마도 네즈코",
+                      "nameOther":  "혈귀",
+                      "description":  "혈귀가 되어버린 탄지로의 여동생. \u003cBR/\u003e우로코다키의 암시와 자신의 강한 정신력으로 인해, \u003cBR/\u003e사람을 습격하지 않고 지키기 위해 싸우고 있다. \u003cBR/\u003e태양의 빛을 극복하여, 낮에도 활동이 가능해졌다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "귀살대 보급 작전 이벤트 상점, 귀살대 특별 임무 미션 보상"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MjlfMzAg/MDAxNzkwNjY0OTA0NzEx.JVTS3JDrqTBtM_8DbrTMu3aFNG6xf5rBHGyNF2eQFeEg.uZ1FSfvxN_muePnx2xu926VyHxR-A_OQuSLeE36MNUEg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%84%A4%EC%A6%88%EC%BD%94_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_KR.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "description":  "격렬한 분노로 인해서 폭주했을 때, 그 회복 속도는 손발을 순식간에 재생시킨 상현 혈귀마저 능가했다.\t\t\t\t\t\t"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "카마도 네즈코",
+                           "objectId":  "CH_AD_16325_289",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_63",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjBfMTUz/MDAxNzQ3NjgyNTY3Mjk4.7TUY8UKmaHOnlJXsxS8d7dy_eaBSCGEYe-VO2xiY-Tgg.gDPAc9yqXer8-IN5Tnx9V0NWd60r7VSTDVm2Y3FSSgAg.PNG/SKRE_NAVER_PET_thumnail_%ED%81%AC%EB%A1%9C%EC%95%84.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "크로아",
+                      "nameOther":  "심연의 상징",
+                      "description":  "실비아가 준 어둠을 먹고 강해졌어. \u003cBR/\u003e이제 이 탑의 영혼들은 다 내 거야.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjBfMjM5/MDAxNzQ3NjgyNTg3NDM5.4fzryLB219qF2GwMheeWNwim54yKlM19CPE1Fv3lSqAg.7ZNHipoK3sVHJVdsYojU7ZW_tEsQ3Kq-CtE8Fj_eoUIg.PNG/SKRE_NAVER_PET_%ED%81%AC%EB%A1%9C%EC%95%84.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e모든 공격력 증가 [상시] - 모든 공격력이 12% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "크로아",
+                           "objectId":  "CH_AD_16325_63",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_82",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfMjIx/MDAxNzQ5MDA1MTUzOTMx.p2n-lPVb_QDT8U_1oBnZv4K8XbrCxJeGD_0akjT7blUg.jOGU_Mx5dFEpGOhN_k_auX_nHwjKyF9kqF7ahXhWck0g.PNG/SKRE_NAVER_PET_thumnail_%ED%81%AC%EB%A6%AC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "크리",
+                      "nameOther":  "복수의 악마",
+                      "description":  "갈수록 시끄러운 루의 나팔 소리에 화가 났다. \u003cBR/\u003e나팔을 뺏을 기회를 노리고 있다.\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfNTgg/MDAxNzQ5MDA1MTgxNjgy.hM9n2FTOm7lti57MmlJXK1prK2XBq0CW0SVSpYuotj8g.NNcSbsaDC9cRbWaHYk7KePaRVgLZ5QEiZHxA4Cu-Yo0g.PNG/SKRE_NAVER_PET_%ED%81%AC%EB%A6%AC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e효과 적중 증가 [상시] - 효과 적중이 19% 증가합니다.\u003cBR/\u003e모든 공격력 증가 [상시] - 모든 공격력이 12% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "크리",
+                           "objectId":  "CH_AD_16325_82",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_129",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTVfMTkg/MDAxNzUyNTQ0OTU5NDQ5.mDmcbRTAoE-FUuXZOBQLsics_uLbZu4__ZgacNiSSccg.spQhPdBl2DSH5lMm2Qwbj55aQAg_BcHvK0ARDUdxJ94g.PNG/SKRE_NAVER_PET_thumnail_%ED%8C%8C%EB%9D%BC%EA%B3%A4.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "파라곤",
+                      "nameOther":  "하늘의 눈",
+                      "description":  "다른 매들이 은퇴할 때에도 여전한 실력을 자랑하여 하늘의 눈이라 불리며 정찰대에서 칭송받고 있다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTVfMjU0/MDAxNzUyNTQ0OTY2OTk2.IVmNamJ4S9SP49ni-p8C3xfsEevthjP1sszdGEfG9lUg.fXuyJGTQWJvr68BlTs5K18-kRPbeq_kd_CMRoLolgvgg.PNG/SKRE_NAVER_PET_%ED%8C%8C%EB%9D%BC%EA%B3%A4.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e방어력 증가 [상시] - 방어력이 17% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "파라곤",
+                           "objectId":  "CH_AD_16325_129",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_83",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfMTMg/MDAxNzQ5MDA1Mjg2MjM0.SwTJL2zpDq_vvwbAjFu6eutw8kL1bNoShibGgIRZxKMg.su4vT4MTvCiXn-MmSdlx1qHpza0WPgeD0deoFPoRl-Ag.PNG/SKRE_NAVER_PET_thumnail_%ED%8C%8C%EC%9D%B4%ED%81%AC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "파이크",
+                      "nameOther":  "따뜻한 눈보라",
+                      "description":  "스파이크가 성 밖으로 나와 기쁘다. \u003cBR/\u003e그의 심장이 다시 얼지 않게 곁을 지킨다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfMzUg/MDAxNzQ5MDA1MjkxNDMx.xn6KJkILjvUdyiWZ4Pu-D3YI4cVgwgOGY08MdumW-fgg.xb01SmSOf_sCTFxCUalvfKbQ5E-4gzwFkWOjIXSwOeYg.PNG/SKRE_NAVER_PET_%ED%8C%8C%EC%9D%B4%ED%81%AC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e효과 저항 증가 [상시] - 효과 저항이 19% 증가합니다.\u003cBR/\u003e방어력 증가 [상시] - 방어력이 13% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "파이크",
+                           "objectId":  "CH_AD_16325_83",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_152",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDVfMTU0/MDAxNzU0MzU2MDQ2MDY5.8pX1F16yVJuGBEcF19SPFAy6YhP_qsGVNN-eXn-wZ2Ug.zNDbq9giAamii6YwTSnfIgbDRM_uF3XrBcthrToc9zUg.PNG/SKRE_NAVER_PET_thumnail_%ED%91%B8%EB%A6%AC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "푸리",
+                      "nameOther":  "푸키 동생",
+                      "description":  "이제 어엿한 버섯으로 자란 푸리, 언제나 형인 푸키를 응원한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 부화하기"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDVfMTM5/MDAxNzU0MzU2MDU1ODE5.tbu749D4IK_n97vG6R2zsmoAkUU7l636Vd4lXzAReHcg.jq5kCyj9OCihM9aWrHUim_N0RBK3W3CLceGZKROpFagg.PNG/SKRE_NAVER_PET_%ED%91%B8%EB%A6%AC.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e물리 공격력 증가 [상시] - 물리 공격력이 7% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "푸리",
+                           "objectId":  "CH_AD_16325_152",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_173",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjZfMjA4/MDAxNzU2MTcwNDA1MTA2.kWdMAw6cJEPnYfB54aTX0lzME_L5BECWSYIphGBCjKwg.OfRwOQZSgcmKiFTe6Hs6MW022JFbBk7HS7sbt6HTLMcg.PNG/SKRE_NAVER_PET_thumnail_%ED%92%8D%EC%86%8C%ED%98%91.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "풍소협",
+                      "nameOther":  "호위 무사",
+                      "description":  "야밤에 시끄러워 잠에서 깨보니 풍소협이 고양이와 싸우고 있었다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 진화"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjZfMjg4/MDAxNzU2MTcwNDEwMzAz.Nmd2sCq6KSQwYL8gQhwan6exy6EIWSE23PtXIlSIYqwg.eTh7lKNZqgxJrxU5sGoG3hDiohEfbmSS0bIpV3cxbowg.PNG/SKRE_NAVER_PET_%ED%92%8D%EC%86%8C%ED%98%91.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e치명타 피해 증가 [상시] - 치명타 피해가 25% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "풍소협",
+                           "objectId":  "CH_AD_16325_173",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_160",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTJfMjgy/MDAxNzU0OTYwOTUxMDAx.EAOJb7m2-dvnEjIrkZjf-LEFqoEAj-rYJa8PPhyETmwg.l8anTThW5K5ba542Dk_pUgebLJmEvVigbT7Mt4hYYk0g.PNG/SKRE_NAVER_PET_thumnail_%ED%95%B4%EB%A5%B4%ED%94%BC.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "해르피",
+                      "nameOther":  "슈퍼 도우미",
+                      "description":  "단짝 친구인 해피를 위해 무엇이든 한다. \u003cBR/\u003e오늘은 어떤 재미있는 일을 할거야?\t\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 부화하기"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTJfMjA0/MDAxNzU0OTYwOTY0MDA5.NuuzBWQWIO3cTc4P4ryDcH_f4l_2vBtDYIuYi27FhMsg.mghjOIVyP384rimUW_fYMOSqRj-q6I3X7ffn0a8Xehkg.PNG/SKRE_NAVER_PET_%ED%95%B4%EB%A5%B4%ED%94%BC_%281%29.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e최대 생명력 증가 [상시] - 최대 생명력이 7% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "해르피",
+                           "objectId":  "CH_AD_16325_160",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_111",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDFfMTAz/MDAxNzUxMzM1NjY4NDMz.cFJOgSI1YvJ-DTtfG4JmgSd2eWO5Zjr047KFzglLXyQg.cwRkSzB274HdBFF-6oSd2Xx_CG4LbAbbEy3Cc_cnFkwg.JPEG/250623_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%ED%97%A4%EB%A6%AC%ED%95%80%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "헤리핀",
+                      "nameOther":  "발키리의 그리폰",
+                      "description":  "발키리의 그리폰이 되기 위한 훈련을 시작하였다. \u003cBR/\u003e이전보다 늠름한 모습에 헤브니아도 만족스러워한다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDFfMjY1/MDAxNzUxMzM1Njc3NjQ1.FKmCI5zLMdaiOnGnfHKrROx3JOWf5UZL-BiwAEPohFgg.RxAts8DTwvhhCUsChbnVAXFVt6RFZRfE-Ddj3qjJUQUg.JPEG/250623_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%ED%8E%AB%28%ED%97%A4%EB%A6%AC%ED%95%80%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e방어력 증가 [상시] - 방어력이 8% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "헤리핀",
+                           "objectId":  "CH_AD_16325_111",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_110",
+                      "dataType":  "Pet",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDFfMjgy/MDAxNzUxMzM1NTM0ODk3.ORvjVqRk05u_7ZJviaZabqGLfNzF5lcyxbiwAhvQTUMg.idPzwTuNMluretqJYS2c3X7lC2syF0APCxJunJBTxucg.PNG/SKRE_NAVER_PET_thumnail_%ED%97%AC%EB%A0%88%ED%95%80.png",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "헬레핀",
+                      "nameOther":  "발키리의 그리폰",
+                      "description":  "헬레니아의 도움으로 용기를 가지고 훈련을 시작하였다. \u003cBR/\u003e생각보다 잘 해내는 모양이다.",
+                      "infos":  [
+                                    {
+                                        "name":  "획득처",
+                                        "description":  "펫 소환 / 펫 합성"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDFfMjY4/MDAxNzUxMzM1NTQ0MTky.117OgaMMRmPvO1jChzOg19d8YJyRrUE_yJEy3c7Umm8g.EO7XEtV6FQ5gU7YjJ31sg10G1FCYxZO_lwxig6sEb0og.PNG/SKRE_NAVER_PET_%ED%97%AC%EB%A0%88%ED%95%80.png"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "스킬 정보",
+                          "name":  "펫의 응원",
+                          "description":  "모든 아군\u003cBR/\u003e막기 확률 증가 [상시] - 막기 확률이 17% 증가합니다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "헬레핀",
+                           "objectId":  "CH_AD_16325_110",
+                           "dataType":  "Pet",
+                           "domainName":  "sena_rebirth"
+                       }
+    }
+]
