@@ -163,7 +163,7 @@
       <li>약점 확률 = 스탯창(100%에서 자름) + 반지 + 레이첼 패시브 27% + 장비 강화 54% (+ 파이 6초월 100%). 치명+약점 동시 발생 가능.</li>
       <li>지속 피해: 보스 평타 차례 시작에 들어감. 건 순간의 공격력·피해량 증가로 고정, 들어가는 순간의 방어력·취약으로 계산. 확률은 기댓값으로 반영.</li>
       <li>파이 화상 추가 피해: 연주·홍염의 대지·아그니아의 창은 화상을 먼저 걸고 때림(항상 적용). 평타는 그 순간 화상이 걸려 있을 확률만큼 적용.</li>
-      <li>사망 후 부활한 영웅은 평타 순서의 이번 바퀴 맨 뒤(다음 행동자 바로 앞)로 들어갑니다. 아일린은 부활할 때 청천벽력·진이 발동합니다.</li>
+      <li>사망 후 부활한 영웅은 평타 순서의 이번 바퀴 맨 뒤(다음 행동자 바로 앞)로 들어갑니다. 아일린은 부활·불사로 일어날 때마다 청천벽력·진이 발동합니다.</li>
       <li>파괴신 2라운드는 받는 마법 피해 90% 감소(비스킷 딜).</li>
       <li>쥬다스·아일린·파이는 각성 계수와 각성 기초 공격력(1,457·1,457·1,712)을 씁니다.</li>
     </ul>
@@ -240,8 +240,10 @@ HEROES.forEach(h=>['up','down','ult'].forEach(s=>{ if (SKILLS[h][s]) SKILL_CHOIC
 const DEFAULT_ROTATION = ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult',
   'judas.up','biscuit.down','pi.up','rachel.up','judas.up','judas.ult','judas.down','judas.up'];
 const DEFAULT_ORDER = '파괴신,파이,비스킷,아일린,레이첼,쥬다스';
-// 사망→부활(불사 포함) 턴: 세나리뷰 엔진의 같은 보스 패턴 판(불사 반지·부활 세팅)에서 나온 시점
-const DEFAULT_EVENTS = '23:아일린, 34:비스킷, 39:파이, 39:레이첼, 54:아일린, 54:비스킷, 62:파이, 62:레이첼';
+// 사망→부활(불사 포함) 턴: 길드 공지·채팅(26.11.14~29) 기준 초고점 택틱
+//  14턴 레이저 아일린·레이첼 맞음(파이 X) → 아일린 17턴 첫 사망, 레이첼 권능(4턴) 뒤 18턴 전체기 사망,
+//  비스킷 34턴 생명력 전환에 사망, 파이 권능 풀린 뒤 38턴 사망, 아일린 42턴 두 번째 사망(불사), 레이첼 42턴 불사
+const DEFAULT_EVENTS = '17:아일린, 18:레이첼, 34:비스킷, 38:파이, 42:아일린, 42:레이첼';
 
 // 기본값: 사용자 제공 스탯 화면(26.12.1) 값
 const DEFAULT_STATS = {
@@ -290,7 +292,7 @@ function simulate(){
   const burns = [];                // {p,left,base,src}
   const bleeds = [];
   const heroBuffs = {}; HEROES.forEach(h=>heroBuffs[h]=[]);
-  let judasAttacks = 0, judasStacks = 0, ailinRevived = false;
+  let judasAttacks = 0, judasStacks = 0;
   const hybridOthers = HEROES.filter(h=>h!=='judas' && HYBRID[h]).length;
 
   const petPot = G.petPot/100;
@@ -439,7 +441,7 @@ function simulate(){
       order.splice(ni,0,h);                                 // 다음 행동자 바로 앞 = 이번 바퀴 맨 뒤
       ptr = (ni+1) % order.length;
       rows.push({t, h, evt:true, label:`${NAME[h]} 사망 → 부활 (평타 순서: ${order.map(x=>NAME[x]).join(' > ')}, 다음 ${NAME[order[ptr]]})`});
-      if (h==='ailin' && !ailinRevived){ ailinRevived = true; attack('ailin', {...SKILLS.ailin.up, label:'부활 · 청천벽력·진 (패시브 발동)'}, t, 'passive'); }
+      if (h==='ailin') attack('ailin', {...SKILLS.ailin.up, label:'부활 · 청천벽력·진 (패시브 발동)'}, t, 'passive');   // 부활·불사로 일어날 때마다 발동
     });
   }
   return rows;
@@ -490,7 +492,7 @@ function renderGlobalPanel(){
     : `<label>${label}<input type="number" step="any" data-g="${k}" value="${G[k]}" class="${G[k]!==DEFAULT_GLOBAL[k]?'changed':''}"></label>`
   ).join('') + `
     <label class="wide">평타 순서 (속공 빠른 순, 파괴신 포함 6명)<input type="text" id="orderInput" value="${ORDER_STR}" class="${ORDER_STR!==DEFAULT_ORDER?'changed':''}"></label>
-    <label class="wide">사망→부활 턴 (불사 발동 포함 · 예: 39:파이, 39:레이첼 · 부활하면 그 바퀴 맨 뒤로, 아일린 첫 부활 때 청천벽력)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
+    <label class="wide">사망→부활 턴 (불사 발동 포함 · 예: 39:파이, 39:레이첼 · 부활하면 그 바퀴 맨 뒤로, 아일린은 일어날 때마다 청천벽력)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
   el.querySelectorAll('[data-g]').forEach(inp=> inp.oninput = e=>{
     const k = e.target.dataset.g;
     G[k] = e.target.type==='checkbox' ? e.target.checked : (parseFloat(e.target.value)||0);
