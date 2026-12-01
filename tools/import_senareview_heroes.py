@@ -1,11 +1,13 @@
 """senareview 공개 영웅/펫 데이터에서 '게임 화면에 표시되는 텍스트'만 골라 우리 heroes.json에 합친다.
-내부 계수·모션·숨은 확률(클라이언트 추출값)과 이미지는 가져오지 않는다.
-이미 스킬이 들어 있는 영웅(길드에서 직접 입력한 것)은 덮어쓰지 않는다.
+게임 표기 텍스트는 skills 에, 스탯·스킬 계수·효과 확률 같은 수치 데이터는 raw 에 넣는다(이미지는 제외).
+이미 스킬이 들어 있는 영웅(길드에서 직접 입력한 것)의 skills 는 덮어쓰지 않고, raw 는 항상 최신 값으로 바꾼다.
+반지 데이터는 rings_data.json 으로 따로 저장한다.
 
 사용법 (새 영웅이 나왔을 때):
   mkdir -p /tmp/sr && cd /tmp/sr
   curl -sS -o data_heroes.json https://senareview.com/data/heroes.json
   curl -sS -o data_pets.json https://senareview.com/data/pets.json
+  curl -sS -o data_rings.json https://senareview.com/data/rings.json
   python tools/import_senareview_heroes.py /tmp/sr heroes.json
   python push_heroes.py
 """
@@ -53,6 +55,37 @@ def to_skill(raw: dict, slot: str) -> dict:
             "target": target, "desc": desc or raw.get("baseText", ""), "transcend": "\n".join(extra)}
 
 
+TEXT_KEYS = {"baseText", "enhancementText", "transcendenceText", "imagePath", "awakenedImagePath"}
+
+
+def strip_text(obj):
+    """수치 데이터만 남긴다 (설명 텍스트·이미지 경로 제거)."""
+    if isinstance(obj, dict):
+        return {k: strip_text(v) for k, v in obj.items() if k not in TEXT_KEYS}
+    if isinstance(obj, list):
+        return [strip_text(v) for v in obj]
+    return obj
+
+
+STAT_KEYS = ("maxHp", "attack", "defense", "speed", "critRate", "critDamage", "weakpointRate", "blockRate",
+             "damageReduction", "effectAccuracy", "effectResistance")
+
+
+def hero_raw(h: dict) -> dict:
+    return {
+        "id": h.get("id"), "tier": h.get("tier"), "type": h.get("type"), "special_grade": h.get("specialGrade"),
+        "stats": {k: h.get(k) for k in STAT_KEYS},
+        "base_range": {k: h.get(k) for k in ("baseAttackLow", "baseAttackHigh", "baseDefenseLow", "baseDefenseHigh",
+                                              "baseMaxHpLow", "baseMaxHpHigh")},
+        "basic_motion_sec": h.get("basicMotionSec"),
+        "transcendence": h.get("transcendenceBonuses"),
+        "skills": strip_text(h.get("skills", [])),
+        "passive": strip_text(h.get("passive", {})),
+        "exclusive_gear": (h.get("exclusiveGear") or {}).get("name", ""),
+        "release_date": h.get("releaseDate"), "release_order": h.get("releaseOrder"),
+    }
+
+
 def empty(kind: str) -> dict:
     return {"kind": kind, "title": "", "grade": "", "type": "", "aliases": [], "skills": [], "notes": "",
             "image": "", "updated_by": "", "updated_at": ""}
@@ -72,6 +105,7 @@ for h in heroes:
         added += 1
     if key != full and full not in entry["aliases"]:
         entry["aliases"].append(full)
+    entry["raw"] = hero_raw(h)
     entry["title"] = entry["title"] or h.get("title", "")
     entry["type"] = entry["type"] or TYPE_KO.get(h.get("type", ""), "")
     if not entry["grade"]:
@@ -102,6 +136,7 @@ for p in pets:
     if key != p["name"] and p["name"] not in entry["aliases"]:
         entry["aliases"].append(p["name"])
     entry["grade"] = entry["grade"] or PET_GRADE.get(p.get("grade", ""), "")
+    entry["raw"] = strip_text({k: v for k, v in p.items() if k not in ("name",)})
     if not entry["skills"] and p.get("skillName"):
         desc = p.get("skillEffect", "") or "\n".join(f"- {k}성: {v}" for k, v in (p.get("skillLevels") or {}).items())
         entry["skills"] = [{"slot": "기타", "name": p["skillName"], "cooldown": "", "target": p.get("skillTarget", "") or "",
@@ -110,4 +145,11 @@ for p in pets:
         pet_filled += 1
 
 json.dump(ours, open(OUR_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+rings_path = os.path.join(SRC_DIR, "data_rings.json")
+if os.path.exists(rings_path):
+    rings = strip_text(json.load(open(rings_path, encoding="utf-8")))
+    out = os.path.join(os.path.dirname(os.path.abspath(OUR_PATH)), "rings_data.json")
+    json.dump(rings, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(f"반지 {len(rings)}개 -> {out}")
 print(f"영웅 추가 {added}, 스킬 채움 {filled} / 펫 추가 {pet_added}, 스킬 채움 {pet_filled} / 전체 {len(ours)}")

@@ -1667,6 +1667,80 @@ function initApp() {
     }, 150);
   };
 
+
+  /* 수치 데이터(raw) 표시용 */
+  const EFFECT_KO = { Shock: '감전', DefenseDown: '방어력 감소', DefenseUp: '방어력 증가', Burn: '화상', Bleed: '출혈', Poison: '중독', Stun: '기절',
+    Frostbite: '빙결', Frostbite2: '빙극', Petrify: '석화', Paralysis: '마비', Silence: '침묵', Sleep: '수면', Blind: '실명', Fear: '공포',
+    Confusion: '혼란', BuffRemoval: '버프 해제', TurnBuffDecrease: '턴제 버프 감소', DebuffCleanse: '디버프 해제', InstantKill: '즉사',
+    NoHeal: '회복 불가', ReceivedHealDown: '받는 회복량 감소', DamageDown: '피해량 감소', AllAttackDown: '모든 공격력 감소',
+    PhysicalAttackDown: '물리 공격력 감소', MagicAttackDown: '마법 공격력 감소', PhysicalVulnerability: '물리 취약', MagicVulnerability: '마법 취약',
+    CooldownIncrease: '쿨타임 증가', CooldownReset: '쿨타임 초기화', CritRateDown: '치명타 확률 감소', CritRateUp: '치명타 확률 증가',
+    WeakpointRateDown: '약점 공격 확률 감소', BlockRateDown: '막기 확률 감소', EffectResistanceDown: '효과 저항 감소', Shield: '보호막',
+    Execution: '처형', HpConvert: '생명력 전환', AwakeningGaugeDecrease: '각성 게이지 감소', BuffBlock: '버프 차단', MissRateUp: '빗나감 증가',
+    EffectApplyChanceDown: '효과 적용 확률 감소', Concussion: '뇌진탕', Bomb: '폭탄', BombDetonate: '폭탄 폭발', Annihilation: '소멸' };
+  const STAT_KO = [['maxHp', '생명력'], ['attack', '공격력'], ['defense', '방어력'], ['speed', '속공'], ['critRate', '치명타 확률', 1],
+    ['critDamage', '치명타 피해', 1], ['weakpointRate', '약점 공격 확률', 1], ['blockRate', '막기 확률', 1], ['damageReduction', '받는 피해 감소', 1],
+    ['effectAccuracy', '효과 적중', 1], ['effectResistance', '효과 저항', 1]];
+  const pct = v => `${Math.round(v * 1000) / 10}%`;
+  const TARGET_KO = { AllAllies: '모든 아군', AllEnemies: '모든 적군', Self: '자신', SingleEnemy: '단일 적군' };
+  const BUFF_STAT_KO = { PhysicalAttack: '물리 공격력', MagicAttack: '마법 공격력', AllAttack: '모든 공격력', Defense: '방어력', MaxHp: '생명력',
+    Speed: '속공', CritRate: '치명타 확률', CritDamage: '치명타 피해', WeakpointRate: '약점 공격 확률', BlockRate: '막기 확률',
+    DamageReduction: '받는 피해 감소', EffectAccuracy: '효과 적중', EffectResistance: '효과 저항', ShockApplyChance: '감전 적용 확률' };
+  function effectText(e) {
+    if (!e || typeof e !== 'object') return '';
+    const parts = [EFFECT_KO[e.type] || e.type];
+    if (e.value != null) parts.push(Number.isInteger(e.value) ? String(e.value) : (Math.abs(e.value) <= 3 ? pct(e.value) : String(e.value)));
+    if (e.chance != null) parts.push(`확률 ${pct(e.chance)}${e.awakenedChance != null ? ` (각성 ${pct(e.awakenedChance)})` : ''}`);
+    if (e.durationTurns) parts.push(`${e.durationTurns}턴`);
+    if (e.stackMax) parts.push(`최대 ${e.stackMax}중첩`);
+    if (e.perHit) parts.push('타격마다');
+    return parts.join(' · ');
+  }
+  function skillRawText(r) {
+    const bits = [];
+    if (r.attackCoef != null) bits.push(`공격력 계수 ${r.attackCoef}${r.baseAttackCoef != null && r.baseAttackCoef !== r.attackCoef ? ` (강화 전 ${r.baseAttackCoef})` : ''}`);
+    if (r.defenseCoef != null) bits.push(`방어력 계수 ${r.defenseCoef}`);
+    if (r.hits) bits.push(`${r.hits}타`);
+    if (r.awakenedAttackCoef != null) bits.push(`각성 계수 ${r.awakenedAttackCoef}${r.awakenedHits ? ` ×${r.awakenedHits}타` : ''}`);
+    if (r.multiTargetCount) bits.push(`대상 ${r.multiTargetCount}명`);
+    if (r.cooldownSeconds) bits.push(`쿨타임 ${r.cooldownSeconds}`);
+    if (r.motionSec) bits.push(`모션 ${r.motionSec}초`);
+    if (r.ignoreDefense) bits.push('방어 무시');
+    if (r.penetratesDamageImmunity) bits.push('피해 면역 관통');
+    const effects = (r.effects || []).map(effectText).filter(Boolean);
+    const mods = (r.transcendenceMods || []).map(m => `${m.level}초월: ${m.addedEffect ? effectText(m.addedEffect) + ' 추가' : (m.type || '')}`);
+    return { line: bits.join(' · '), effects, mods };
+  }
+  function heroRawHtml(raw, kind) {
+    if (!raw) return '';
+    let body = '';
+    if (kind === 'pet') {
+      const g = raw.growth || {};
+      body += Object.keys(g).length ? `<table class="gw-equip">${Object.entries(g).map(([star, v]) =>
+        `<tr><td class="hero">${esc(star)}성</td><td>공격력 ${esc(v.attack)} · 방어력 ${esc(v.defense)} · 생명력 ${esc(v.hp)}</td></tr>`).join('')}</table>` : '';
+    } else {
+      const st = raw.stats || {};
+      body += `<table class="gw-equip">${STAT_KO.filter(([k]) => st[k] != null).map(([k, l, isPct]) =>
+        `<tr><td class="hero">${l}</td><td>${isPct ? pct(st[k]) : esc(st[k])}</td></tr>`).join('')}</table>`;
+      (raw.skills || []).forEach(sk => {
+        const t = skillRawText(sk);
+        body += `<div class="hs-card" style="margin-top:8px"><div class="hs-top"><span class="hs-name">${esc(sk.name || '스킬')}</span></div>
+          ${t.line ? `<div class="hs-meta">${esc(t.line)}</div>` : ''}
+          ${t.effects.length ? `<ul class="gw-tips">${t.effects.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+          ${t.mods.length ? `<div class="hs-transcend">${t.mods.map(esc).join('<br>')}</div>` : ''}</div>`;
+      });
+      if (raw.passive && raw.passive.name) {
+        const buffs = (raw.passive.buffs || []).map(b => `${TARGET_KO[b.target] || b.target || ''} ${BUFF_STAT_KO[b.stat] || b.stat || ''} ${b.value != null ? pct(b.value) : ''}`.trim());
+        body += `<div class="hs-card" style="margin-top:8px"><div class="hs-top"><span class="hs-slot passive">패시브</span><span class="hs-name">${esc(raw.passive.name)}</span></div>
+          ${buffs.length ? `<ul class="gw-tips">${buffs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+      }
+      const extra = [raw.exclusive_gear ? `전용 장비: ${raw.exclusive_gear}` : '', raw.release_date ? `출시일: ${raw.release_date}` : ''].filter(Boolean);
+      if (extra.length) body += `<div class="gw-meta" style="margin-top:8px">${extra.map(esc).join(' · ')}</div>`;
+    }
+    return `<details class="legacy-details"><summary>수치 데이터 (스탯·계수·효과 확률)</summary><div style="margin-top:10px">${body}</div>
+      <div class="field-hint" style="margin-top:8px">출처: senareview.com 공개 데이터</div></details>`;
+  }
+
   function renderHeroDetail(name) {
     const h = heroDataCache[name];
     const detail = document.getElementById('heroDetail');
@@ -1690,6 +1764,7 @@ function initApp() {
           ${s.transcend ? `<div class="hs-transcend">${esc(s.transcend)}</div>` : ''}
         </div>`).join('') : '<div class="gw-legacy-note">아직 스킬 정보가 없습니다. 수정 버튼을 눌러 스킬 화면 캡처를 올려 주세요.</div>'}
       ${h.notes ? `<div class="gw-box tips"><div class="gw-box-title">메모 · 효과 설명</div><div style="white-space:pre-wrap">${esc(h.notes)}</div></div>` : ''}
+      ${heroRawHtml(h.raw, h.kind)}
       ${(asDefense.length || asCounter.length) ? `<div class="gw-section-title">공격 가이드에서</div>
         ${asDefense.length ? `<div class="detail-field"><div class="detail-field-label">이 영웅이 든 방어덱</div><div class="chip-row">${deckChips(asDefense)}</div></div>` : ''}
         ${asCounter.length ? `<div class="detail-field"><div class="detail-field-label">카운터로 쓰이는 방어덱</div><div class="chip-row">${deckChips(asCounter)}</div></div>` : ''}` : ''}

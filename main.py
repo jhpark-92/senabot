@@ -1057,6 +1057,7 @@ class HeroUpsert(BaseModel):
     skills: list[HeroSkill] = []
     notes: str = ""
     image: str = ""
+    raw: dict | None = None  # 스탯·스킬 계수 등 수치 데이터. 없으면 기존 값 유지
     username: str
     password: str
 
@@ -1090,6 +1091,11 @@ def upsert_hero(hero_name: str, body: HeroUpsert):
     before = heroes.get(name)
     after = body.model_dump(exclude={"username", "password"})
     after["aliases"] = [a.strip() for a in after["aliases"] if a.strip()]
+    if after.get("raw") is None:
+        if before and before.get("raw"):
+            after["raw"] = before["raw"]
+        else:
+            after.pop("raw", None)
     after["updated_by"] = body.username
     after["updated_at"] = now_kst()
     heroes[name] = after
@@ -1109,6 +1115,15 @@ def delete_hero(hero_name: str, body: HeroDelete):
     add_history_entry("hero_delete", hero_name, body.username, before, None)
     add_activity_log("save", body.username, f"영웅 도감 삭제: {hero_name}")
     return {"message": f"{hero_name} 정보가 삭제되었습니다."}
+
+
+@app.get("/game-rings")
+def get_game_rings():
+    """반지 데이터(효과·기본 스탯 보너스). 저장소의 rings_data.json을 그대로 돌려줌."""
+    if not os.path.exists("rings_data.json"):
+        return {"rings": []}
+    with open("rings_data.json", "r", encoding="utf-8") as f:
+        return {"rings": json.load(f)}
 
 
 EXTRACT_HERO_PROMPT = """이 이미지들은 모바일 게임 '세븐나이츠 리버스'의 영웅 정보 또는 스킬 설명 화면입니다.

@@ -1,0 +1,1364 @@
+[
+  {
+    "id": "revive_4",
+    "name": "부활의 반지 4성",
+    "tier": "Legendary",
+    "star": 4,
+    "description": "사망 시 생명력 25%로 1회 부활 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Revive",
+      "value": 0.25
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "revive_5",
+    "name": "부활의 반지 5성",
+    "tier": "Legendary",
+    "star": 5,
+    "description": "사망 시 생명력 50%로 1회 부활 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Revive",
+      "value": 0.5
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "revive_6",
+    "name": "부활의 반지 6성",
+    "tier": "Legendary",
+    "star": 6,
+    "description": "사망 시 생명력 100%로 1회 부활 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Revive",
+      "value": 1.0
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "empower_4",
+    "name": "권능의 반지 4성",
+    "tier": "Legendary",
+    "star": 4,
+    "description": "권능, 권능 발동 후 공격력 30% 보호막 2턴 [해제 불가] (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "EmpowermentWithShield",
+      "value": 0.3,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "empower_5",
+    "name": "권능의 반지 5성",
+    "tier": "Legendary",
+    "star": 5,
+    "description": "권능, 권능 발동 후 공격력 75% 보호막 3턴 [해제 불가] (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "EmpowermentWithShield",
+      "value": 0.75,
+      "turns": 3
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "empower_6",
+    "name": "권능의 반지 6성",
+    "tier": "Legendary",
+    "star": 6,
+    "description": "권능, 권능 발동 후 공격력 150% 보호막 4턴 [해제 불가] (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "EmpowermentWithShield",
+      "value": 1.5,
+      "turns": 4
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "immortal_4",
+    "name": "불사의 반지 4성",
+    "tier": "Legendary",
+    "star": 4,
+    "description": "사망 시 불사 1턴 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Immortal",
+      "turns": 1
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "immortal_5",
+    "name": "불사의 반지 5성",
+    "tier": "Legendary",
+    "star": 5,
+    "description": "사망 시 불사 2턴 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Immortal",
+      "turns": 2
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "immortal_6",
+    "name": "불사의 반지 6성",
+    "tier": "Legendary",
+    "star": 6,
+    "description": "사망 시 불사 3턴 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Immortal",
+      "turns": 3
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "tenacity_4",
+    "name": "근성의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "자신의 생명력이 50%이하가 되면 시전자 최대 생명력의 6% 회복 (전투당 1회 발동, 장신구 우선 발동)",
+    "effect": {
+      "type": "SelfHealOnLowHp",
+      "value": 0.06
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "tenacity_5",
+    "name": "근성의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "자신의 생명력이 50%이하가 되면 시전자 최대 생명력의 11% 회복 (전투당 1회 발동, 장신구 우선 발동)",
+    "effect": {
+      "type": "SelfHealOnLowHp",
+      "value": 0.11
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "tenacity_6",
+    "name": "근성의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "자신의 생명력이 50%이하가 되면 시전자 최대 생명력의 18% 회복 (전투당 1회 발동, 장신구 우선 발동)",
+    "effect": {
+      "type": "SelfHealOnLowHp",
+      "value": 0.18
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "annihilate_4",
+    "name": "섬멸의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "전투 시작 시 4~5인 공격기 피해량 3% 상승",
+    "effect": {
+      "type": "MultiTargetDamage4To5",
+      "value": 0.03
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "annihilate_5",
+    "name": "섬멸의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "전투 시작 시 4~5인 공격기 피해량 6% 상승",
+    "effect": {
+      "type": "MultiTargetDamage4To5",
+      "value": 0.06
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "annihilate_6",
+    "name": "섬멸의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "전투 시작 시 4~5인 공격기 피해량 10% 상승",
+    "effect": {
+      "type": "MultiTargetDamage4To5",
+      "value": 0.1
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "siege_4",
+    "name": "공성의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "전투 시작 시 1~3인 공격기 피해량 3% 상승",
+    "effect": {
+      "type": "MultiTargetDamage1To3",
+      "value": 0.03
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "siege_5",
+    "name": "공성의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "전투 시작 시 1~3인 공격기 피해량 6% 상승",
+    "effect": {
+      "type": "MultiTargetDamage1To3",
+      "value": 0.06
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "siege_6",
+    "name": "공성의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "전투 시작 시 1~3인 공격기 피해량 10% 상승",
+    "effect": {
+      "type": "MultiTargetDamage1To3",
+      "value": 0.1
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "boss_4",
+    "name": "토벌의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "전투 시작 시 보스 대상으로 피해량 4% 상승",
+    "effect": {
+      "type": "BossDamageBonus",
+      "value": 0.04
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "boss_5",
+    "name": "토벌의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "전투 시작 시 보스 대상으로 피해량 8% 상승",
+    "effect": {
+      "type": "BossDamageBonus",
+      "value": 0.08
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "boss_6",
+    "name": "토벌의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "전투 시작 시 보스 대상으로 피해량 12% 상승",
+    "effect": {
+      "type": "BossDamageBonus",
+      "value": 0.12
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "health_4",
+    "name": "건강의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "전투 시작 시 시전자 최대 생명력 6% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldHpBased",
+      "value": 0.06,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "health_5",
+    "name": "건강의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "전투 시작 시 시전자 최대 생명력 11% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldHpBased",
+      "value": 0.11,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "health_6",
+    "name": "건강의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "전투 시작 시 시전자 최대 생명력 18% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldHpBased",
+      "value": 0.18,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "wall_4",
+    "name": "철벽의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "전투 시작 시 시전자 방어력 35% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldDefenseBased",
+      "value": 0.35,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "wall_5",
+    "name": "철벽의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "전투 시작 시 시전자 방어력 55% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldDefenseBased",
+      "value": 0.55,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "wall_6",
+    "name": "철벽의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "전투 시작 시 시전자 방어력 100% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldDefenseBased",
+      "value": 1.0,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "spirit_4",
+    "name": "기합의 반지 4성",
+    "tier": "Rare",
+    "star": 4,
+    "description": "전투 시작 시 시전자 공격력 30% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldAttackBased",
+      "value": 0.3,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "spirit_5",
+    "name": "기합의 반지 5성",
+    "tier": "Rare",
+    "star": 5,
+    "description": "전투 시작 시 시전자 공격력 50% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldAttackBased",
+      "value": 0.5,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "spirit_6",
+    "name": "기합의 반지 6성",
+    "tier": "Rare",
+    "star": 6,
+    "description": "전투 시작 시 시전자 공격력 90% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldAttackBased",
+      "value": 0.9,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "magic_4",
+    "name": "마법의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 4% 확률로 버프 제거 1개",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "magic_5",
+    "name": "마법의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 8% 확률로 버프 제거 1개",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "magic_6",
+    "name": "마법의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 12% 확률로 버프 제거 1개",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "time_4",
+    "name": "시간의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 4% 확률로 턴제 버프 1턴 감소",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "time_5",
+    "name": "시간의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 8% 확률로 턴제 버프 1턴 감소",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "time_6",
+    "name": "시간의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 12% 확률로 턴제 버프 1턴 감소",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "chance_4",
+    "name": "기회의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 3% 확률로 1턴간 기절 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "chance_5",
+    "name": "기회의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 6% 확률로 1턴간 기절 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "chance_6",
+    "name": "기회의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 10% 확률로 1턴간 기절 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "curse_4",
+    "name": "저주의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 4% 확률로 1턴간 침묵 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "curse_5",
+    "name": "저주의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 8% 확률로 1턴간 침묵 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "curse_6",
+    "name": "저주의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 12% 확률로 1턴간 침묵 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "death_4",
+    "name": "죽음의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 2% 확률로 3턴간 즉사 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "death_5",
+    "name": "죽음의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 4% 확률로 3턴간 즉사 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "death_6",
+    "name": "죽음의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 6% 확률로 3턴간 즉사 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "disaster_4",
+    "name": "재앙의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 3% 확률로 1턴간 마비 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "disaster_5",
+    "name": "재앙의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 6% 확률로 1턴간 마비 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "disaster_6",
+    "name": "재앙의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 10% 확률로 1턴간 마비 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "flash_4",
+    "name": "번뜩이는의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 3% 확률로 1턴간 감전 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "flash_5",
+    "name": "번뜩이는의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 6% 확률로 1턴간 감전 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "flash_6",
+    "name": "번뜩이는의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 10% 확률로 1턴간 감전 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "fear_4",
+    "name": "공포의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 4% 확률로 1턴간 실명 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "fear_5",
+    "name": "공포의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 8% 확률로 1턴간 실명 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "fear_6",
+    "name": "공포의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 12% 확률로 1턴간 실명 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "snow_4",
+    "name": "설원의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 4% 확률로 1턴간 빙결 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "snow_5",
+    "name": "설원의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 8% 확률로 1턴간 빙결 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "snow_6",
+    "name": "설원의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 12% 확률로 1턴간 빙결 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "medusa_4",
+    "name": "메두사의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 3% 확률로 1턴간 석화 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "medusa_5",
+    "name": "메두사의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 6% 확률로 1턴간 석화 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "medusa_6",
+    "name": "메두사의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 10% 확률로 1턴간 석화 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "dream_4",
+    "name": "꿈의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 4% 확률로 1턴간 수면 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "dream_5",
+    "name": "꿈의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 8% 확률로 1턴간 수면 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "dream_6",
+    "name": "꿈의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 12% 확률로 1턴간 수면 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "thorn_4",
+    "name": "가시의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 5% 확률로 2턴간 출혈 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "thorn_5",
+    "name": "가시의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 10% 확률로 2턴간 출혈 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "thorn_6",
+    "name": "가시의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 15% 확률로 2턴간 출혈 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "salamander_4",
+    "name": "샐러맨더의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 5% 확률로 2턴간 화상 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "salamander_5",
+    "name": "샐러맨더의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 10% 확률로 2턴간 화상 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "salamander_6",
+    "name": "샐러맨더의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 15% 확률로 2턴간 화상 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "viper_4",
+    "name": "독사의 반지 4성",
+    "tier": "Advanced",
+    "star": 4,
+    "description": "기본 공격 시 5% 확률로 2턴간 중독 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "viper_5",
+    "name": "독사의 반지 5성",
+    "tier": "Advanced",
+    "star": 5,
+    "description": "기본 공격 시 10% 확률로 2턴간 중독 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "viper_6",
+    "name": "독사의 반지 6성",
+    "tier": "Advanced",
+    "star": 6,
+    "description": "기본 공격 시 15% 확률로 2턴간 중독 효과를 부여",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "revenge_4",
+    "name": "복수의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 피해량 2% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "revenge_5",
+    "name": "복수의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 피해량 4% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "revenge_6",
+    "name": "복수의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 피해량 6% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "protect_4",
+    "name": "보호의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 방어력 3% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "protect_5",
+    "name": "보호의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 방어력 6% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "protect_6",
+    "name": "보호의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 방어력 10% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "luck_4",
+    "name": "행운의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 치명타 확률 3% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "luck_5",
+    "name": "행운의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 치명타 확률 6% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "luck_6",
+    "name": "행운의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 치명타 확률 10% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "guard_4",
+    "name": "수호의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 막기 확률 3% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "guard_5",
+    "name": "수호의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 막기 확률 6% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "guard_6",
+    "name": "수호의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 막기 확률 10% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "focus_4",
+    "name": "집중의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 약점 공격 확률 4% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "focus_5",
+    "name": "집중의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 약점 공격 확률 8% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "focus_6",
+    "name": "집중의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 약점 공격 확률 12% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "nature_4",
+    "name": "자연의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 생명력 3% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "nature_5",
+    "name": "자연의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 생명력 6% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "nature_6",
+    "name": "자연의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 생명력 10% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "accuracy_4",
+    "name": "적중의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 효과 적중 5% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "accuracy_5",
+    "name": "적중의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 효과 적중 10% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "accuracy_6",
+    "name": "적중의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 효과 적중 15% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "resist_4",
+    "name": "저항의 반지 4성",
+    "tier": "Common",
+    "star": 4,
+    "description": "전투 시작 시 효과 저항 5% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.05,
+    "baseDefensePercent": 0.05,
+    "baseMaxHpPercent": 0.05
+  },
+  {
+    "id": "resist_5",
+    "name": "저항의 반지 5성",
+    "tier": "Common",
+    "star": 5,
+    "description": "전투 시작 시 효과 저항 10% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.07,
+    "baseDefensePercent": 0.07,
+    "baseMaxHpPercent": 0.07
+  },
+  {
+    "id": "resist_6",
+    "name": "저항의 반지 6성",
+    "tier": "Common",
+    "star": 6,
+    "description": "전투 시작 시 효과 저항 15% 상승",
+    "effect": {
+      "type": "None"
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "event100_6",
+    "name": "100일 기념 반지",
+    "tier": "Event",
+    "star": 6,
+    "description": "자신의 생명력이 50%이하가 되면 시전자 최대 생명력의 18% 회복 (전투당 1회 발동, 장신구 우선 발동)",
+    "effect": {
+      "type": "SelfHealOnLowHp",
+      "value": 0.18
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "event200_6",
+    "name": "200일 기념 반지",
+    "tier": "Event",
+    "star": 6,
+    "description": "전투 시작 시 시전자 공격력 90% 보호막 [2턴 지속] (라운드당 1회 발동, 영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "ShieldAttackBased",
+      "value": 0.9,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "anniv1_6",
+    "name": "1주년 기념 반지",
+    "tier": "Event",
+    "star": 6,
+    "description": "사망 시 생명력 35%로 1회 부활 (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "Revive",
+      "value": 0.35
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "event400_6",
+    "name": "400일 기념 반지",
+    "tier": "Event",
+    "star": 6,
+    "description": "전투 시작 시 보스 대상으로 피해량 12% 상승",
+    "effect": {
+      "type": "BossDamageBonus",
+      "value": 0.12
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  },
+  {
+    "id": "event500_6",
+    "name": "500일 기념 반지",
+    "tier": "Event",
+    "star": 6,
+    "description": "권능, 권능 발동 후 공격력 55% 보호막 2턴 [해제 불가] (영웅의 패시브와 중복 적용 불가)",
+    "effect": {
+      "type": "EmpowermentWithShield",
+      "value": 0.55,
+      "turns": 2
+    },
+    "baseAttackPercent": 0.1,
+    "baseDefensePercent": 0.1,
+    "baseMaxHpPercent": 0.1
+  }
+]
