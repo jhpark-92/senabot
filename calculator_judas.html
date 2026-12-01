@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>파괴신 딜계산 — 쥬다스·각성 파이</title>
+<style>
+  :root{
+    --bg:#0c0e14; --panel:#12151d; --panel2:#171b26; --line:#242938;
+    --gold:#e0b26b; --gold2:#f2cf94; --text:#e7e9ee; --sub:#8992a8;
+    --pi:#f87171; --biscuit:#fde047; --ailin:#fb923c; --rachel:#f472b6; --judas:#a78bfa; --dot:#94a3b8;
+    --changed:#f2cf94; --warn:#f0b95c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;}
+  body{background-image:radial-gradient(ellipse 900px 500px at 15% -5%, rgba(224,178,107,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(124,58,237,0.08), transparent 60%);background-attachment:fixed;}
+  .wrap{max-width:1280px;margin:0 auto;padding:36px 20px 100px;width:100%;}
+  header{margin-bottom:24px;}
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:600;margin-bottom:8px;}
+  h1{font-size:clamp(22px,3.4vw,30px);margin:0 0 8px;font-weight:800;
+    background:linear-gradient(135deg,#fff,#c9cedb 60%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sub{color:var(--sub);font-size:14px;line-height:1.6;margin:0;}
+  h2{font-size:16px;font-weight:800;margin:28px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;}
+  h2::before{content:'';width:4px;height:16px;background:var(--gold);border-radius:2px;display:inline-block;}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:13px;line-height:1.7;color:var(--sub);}
+  .box b{color:var(--text);}
+  details.box summary{cursor:pointer;color:var(--gold);font-weight:700;}
+  details.box ul{margin:8px 0 0;padding-left:18px;}
+  .warn{color:var(--warn);}
+
+  .statpanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+  @media(max-width:700px){.statpanel{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:420px){.statpanel{grid-template-columns:1fr;}}
+  .charcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:14px;}
+  .charcard h3{margin:0 0 10px;font-size:14px;color:var(--accent);}
+  .charcard[data-c="pi"]{--accent:var(--pi);} .charcard[data-c="biscuit"]{--accent:var(--biscuit);}
+  .charcard[data-c="ailin"]{--accent:var(--ailin);} .charcard[data-c="rachel"]{--accent:var(--rachel);}
+  .charcard[data-c="judas"]{--accent:var(--judas);}
+  .frow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;}
+  .frow label{font-size:11px;color:var(--sub);white-space:nowrap;flex-shrink:0;}
+  .frow input,.frow select,.gset input,.gset select{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);
+    padding:5px 7px;font-size:12.5px;font-variant-numeric:tabular-nums;}
+  .frow input{width:80px;flex-shrink:1;text-align:right;}
+  .frow select{flex-shrink:1;font-size:11.5px;max-width:130px;}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  input.changed,select.changed{border-color:var(--changed);background:#20190f;color:var(--gold2);}
+
+  .gset{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 16px;}
+  .gset label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);}
+  .gset input[type=number]{width:96px;text-align:right;}
+  .gset input[type=text]{width:100%;}
+  .gset .wide{grid-column:1/-1;flex-direction:column;align-items:stretch;}
+
+  .rot{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
+  .rot div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gold2);font-weight:700;}
+  .rot select{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:5px 6px;font-size:12px;}
+
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:20px 0 10px;}
+  @media(max-width:700px){.summary{grid-template-columns:repeat(2,1fr);}}
+  .scell{background:var(--panel);padding:16px 18px;}
+  .scell.hero{background:linear-gradient(160deg,#1a1508,var(--panel) 70%);}
+  .scell .k{font-size:10.5px;color:var(--sub);letter-spacing:.04em;margin-bottom:6px;}
+  .scell .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .scell.hero .v{color:var(--gold2);font-size:24px;}
+  .bars{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+  .bar{display:grid;grid-template-columns:70px 1fr 110px;align-items:center;gap:10px;font-size:12px;}
+  .bar .track{height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;}
+  .bar .fill{height:100%;background:var(--c);}
+  .bar .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text);}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;}
+  .chip{cursor:pointer;font-size:12.5px;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font-weight:600;}
+  .chip.active{background:var(--gold);color:#231a0a;border-color:var(--gold);}
+  .tablewrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);}
+  .scrollbox{max-height:680px;overflow:auto;-webkit-overflow-scrolling:touch;}
+  table.data{width:100%;min-width:900px;border-collapse:collapse;font-size:12.5px;}
+  table.data th,table.data td{white-space:nowrap;}
+  table.data thead th{position:sticky;top:0;background:var(--panel2);z-index:2;text-align:right;padding:9px 11px;
+    font-size:10.5px;color:var(--sub);letter-spacing:.04em;border-bottom:1px solid var(--line);font-weight:700;}
+  table.data thead th.l{text-align:left;}
+  table.data td{padding:8px 11px;border-bottom:1px solid #1a1e2a;font-variant-numeric:tabular-nums;}
+  table.data td.turn{color:var(--gold2);font-weight:700;width:44px;}
+  table.data td.action{color:var(--sub);}
+  table.data td.num{text-align:right;color:#a8b0c3;}
+  table.data td.num.crit{color:#f0b95c;} table.data td.num.weak{color:#7ec8e3;}
+  table.data td.num.both{color:var(--gold2);} table.data td.num.ev{color:var(--text);font-weight:700;}
+  table.data td.state{color:#6b7488;font-size:11px;white-space:normal;min-width:220px;}
+  table.data tr.dotrow{background:rgba(148,163,184,0.06);}
+  table.data tr.evt td{color:var(--warn);font-size:11.5px;background:rgba(240,185,92,0.05);}
+  table.data tfoot td{background:var(--panel2);border-top:2px solid var(--gold);font-weight:800;padding:11px;}
+  .char-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;color:var(--c);}
+  .char-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c);display:inline-block;}
+  .btn{background:var(--gold);color:#1a1206;border:none;border-radius:8px;padding:8px 18px;font-weight:700;font-size:13px;cursor:pointer;}
+  .btn2{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 14px;font-size:12.5px;cursor:pointer;}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:11.5px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">파괴신 · 쥬다스 · 각성 파이 빌드 (26.11.28 공지) · 2라운드 4턴~70턴</div>
+    <h1>딜 계산 — 전투 판정 규칙 기반</h1>
+    <p class="sub">스킬 계수는 영웅 도감 데이터, 피해·버프·디버프 처리는 전투 판정 규칙을 따릅니다. 따로 적은 것이 없으면 <b style="color:var(--gold2)">스킬 강화 + 6초월</b>(파이는 각성) 기준입니다.</p>
+    <div class="box" style="margin-top:14px;">
+      <div style="color:var(--gold);font-weight:700;margin-bottom:4px;">사용법</div>
+      <div>1. 캐릭터 스탯은 게임 상세 화면 값 그대로 넣거나, 스탯 화면 캡처를 올려 자동으로 채우세요. <span class="warn">처음 보이는 값은 예시값입니다.</span></div>
+      <div>2. 스킬 순서·속공 순서·사망 턴은 공지 기준(초고점)으로 들어가 있고, 판마다 다르면 아래에서 바꿀 수 있습니다.</div>
+      <div>3. 표의 "상태" 칸에 그 타격에 들어간 방깎·취약·공증·버프가 나와서, 실제 리플레이 숫자와 한 줄씩 대조할 수 있습니다.</div>
+      <div>4. "내 계정에 저장"을 눌러야 다음 접속 때 값이 유지됩니다(세인 빌드 계산기와 따로 저장).</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn" id="saveCalcBtn">내 계정에 저장</button>
+      <button class="btn2" id="resetBtn">공지 기본값으로</button>
+      <span id="calcSaveStatus" style="font-size:12px;color:var(--sub);"></span>
+    </div>
+  </header>
+
+  <h2>캐릭터 스탯</h2>
+  <div id="dropZone" class="box" style="border:2px dashed var(--line);text-align:center;margin-bottom:14px;">
+    <div style="margin-bottom:10px;">스탯 화면 캡처 이미지를 여기로 드래그하거나 선택하세요 (여러 장 가능)</div>
+    <input type="file" id="statImageInput" accept="image/*" multiple style="display:none;" />
+    <button class="btn2" id="chooseFileBtn">파일 선택</button>
+    <button class="btn" id="extractStatsBtn" style="margin-left:8px;padding:6px 16px;">이미지로 불러오기</button>
+    <div id="selectedFileNames" style="font-size:11px;margin-top:8px;"></div>
+    <div id="extractStatus" style="font-size:12px;margin-top:6px;"></div>
+  </div>
+  <div class="statpanel" id="statPanel"></div>
+
+  <h2>공통 설정</h2>
+  <div class="box"><div class="gset" id="globalPanel"></div></div>
+
+  <h2>스킬 순서 (4턴마다 1회)</h2>
+  <div class="box"><div class="rot" id="rotPanel"></div></div>
+
+  <div class="summary" id="summaryCards"></div>
+  <div class="box"><div class="bars" id="heroBars"></div><div id="rangeNote" style="font-size:12px;"></div></div>
+
+  <h2>턴별 데미지</h2>
+  <div class="toolbar" id="filterbar"></div>
+  <div class="tablewrap"><div class="scrollbox">
+    <table class="data">
+      <thead><tr><th class="l">턴</th><th class="l">캐릭터</th><th class="l">행동</th><th>일반</th><th>치명</th><th>약점</th><th>치명+약점</th><th>기댓값</th><th class="l">상태</th></tr></thead>
+      <tbody id="tbody"></tbody>
+      <tfoot><tr><td colspan="7" id="sumLabel">합계</td><td class="num ev" id="sumEV" style="text-align:right;">-</td><td></td></tr></tfoot>
+    </table>
+  </div></div>
+
+  <h2>계산 규칙</h2>
+  <details class="box" open>
+    <summary>적용한 판정 (전투 판정 탭 기준)</summary>
+    <ul>
+      <li>피해 = 계수×공격력 ÷ (1 + 방어력/467) × (1+취약) × (1+피해량 증가) × (1+피해 증폭) × 치명·약점 배율. 피해량 증가와 증폭은 따로 곱합니다.</li>
+      <li>방어력 = 보스 방어력 × (1 − 방깎 합계) × (1 − 방어 무시). 방깎 합계 뒤 배율은 최소 10%(설정에서 끌 수 있음).</li>
+      <li>같은 종류·같은 지속 방식은 큰 값 하나: 레이첼 불새 방깎 36%와 파이 아그니아 방깎 29%(둘 다 턴제)는 큰 값만. 비스킷 상시 24%는 따로 더함.</li>
+      <li>취약: 윈디 보스 취약 30%(상시) + 파이 물리 취약 20%(상시) + 레이첼 물리 취약 28%(턴제)를 더함. 비스킷(마법 피해)에는 물리 취약 미적용.</li>
+      <li>버프·디버프 지속 턴은 가진 쪽의 평타 차례마다 1씩 줄고, 마지막 턴 평타 직후 지워짐. 레이첼 불새 디버프는 피해 전에 걸림.</li>
+      <li>공격력 = (스탯창 공격력 + 펫 564 + 기초 공격력×펫 잠재% + 기초 공격력×진형%) × (1 + 펫 15% + 아일린 물공 25% + 쥬다스 중첩×10%).</li>
+      <li>쥬다스 심연의 권세: 모든 공격 2회마다 물공 증가 1 + 아군 만능형 수(아일린·레이첼=2) = 3중첩, 최대 15중첩. 보스는 칠흑의 낙인 대상(공격력 상위 3명 고정)이라 낙인 추가 피해 항상 적용.</li>
+      <li>비스킷 장비 강화: 시전 순간 전투 공격력 상위 2명에게 보스 피해량 +40%, 약점 +54% (대상 평타 5회). 대상이 쓰러지면 사라짐.</li>
+      <li>약점 확률 = 스탯창(100%에서 자름) + 반지 + 레이첼 패시브 27% + 장비 강화 54% (+ 파이 6초월 100%). 치명+약점 동시 발생 가능.</li>
+      <li>지속 피해: 보스 평타 차례 시작에 들어감. 건 순간의 공격력·피해량 증가로 고정, 들어가는 순간의 방어력·취약으로 계산. 확률은 기댓값으로 반영.</li>
+      <li>파이 화상 추가 피해: 연주·홍염의 대지·아그니아의 창은 화상을 먼저 걸고 때림(항상 적용). 평타는 그 순간 화상이 걸려 있을 확률만큼 적용.</li>
+      <li>사망 후 부활한 영웅은 평타 순서의 이번 바퀴 맨 뒤(다음 행동자 바로 앞)로 들어갑니다.</li>
+    </ul>
+  </details>
+  <details class="box" style="margin-top:10px;">
+    <summary>확인 필요 (게임 실측으로 검증해야 하는 가정)</summary>
+    <ul id="assumeList">
+      <li>보스 방어력 1,733, 장비 피해량 증가 70%: 세인 빌드 계산기의 보정값을 그대로 씀.</li>
+      <li>방어력 하한 10%가 레이드 보스에도 적용되는지.</li>
+      <li>아일린 방깎 중첩(8%×4)이 레이첼 턴제 방깎과 같이 들어가는지(세인 빌드 실측상 같이 들어가는 쪽으로 기본 설정).</li>
+      <li>스킬 방어 무시(40%·65%)와 파이 방어 무시 효율 10%를 더하는지.</li>
+      <li>파이 연주의 최대 생명력 비례 피해 상한: 공격력의 450%(데이터 값, 스킬 설명 기본은 300%).</li>
+      <li>홍염의 대지 "현재 생명력 비례 최대 50% 증가": 보스 현재 생명력% 설정값으로 계산.</li>
+      <li>보스 효과 저항 0 가정(파이 효과 적용 확률 26%만 곱함). 화상에 물리 취약 적용 여부.</li>
+      <li>공성의 반지(1~3인 공격기)가 평타에도 적용되는지(현재 적용).</li>
+      <li>평타 순서에서 파괴신 위치(속공 1위 가정)와 사망·부활 턴은 판마다 다를 수 있음.</li>
+    </ul>
+  </details>
+
+  <footer>※ 치명타·약점은 확률이라 한 판 결과는 기댓값에서 위아래로 흔들립니다(요약의 95% 범위 참고).</footer>
+</div>
+
+<script>
+// ===================== 영웅 · 스킬 데이터 (스킬 강화 + 6초월, 파이 각성 기준) =====================
+const HEROES = ['pi','biscuit','ailin','rachel','judas'];
+const NAME = {pi:'파이', biscuit:'비스킷', ailin:'아일린', rachel:'레이첼', judas:'쥬다스', boss:'파괴신'};
+const KEY_BY_NAME = Object.fromEntries(Object.entries(NAME).map(([k,v])=>[v,k]));
+const COLOR = {pi:'var(--pi)', biscuit:'var(--biscuit)', ailin:'var(--ailin)', rachel:'var(--rachel)', judas:'var(--judas)', dot:'var(--dot)'};
+const HYBRID = {ailin:true, rachel:true, judas:true};   // 만능형 (쥬다스 중첩 계산용)
+const LAST_TURN = 70;
+const FIRST_BASIC = 5;
+
+// 스킬 정의: hits[] 각 타격 성분, pre/post 효과
+const SKILLS = {
+  pi: {
+    basic:{label:'평타', comps:[{atk:1.30}], burnBonus:0.70, burnBonusMode:'chance', targets:1,
+      post:[{burn:{chance:0.40, pct:1.20, turns:2}}]},
+    up:{label:'위 · 염룡의 연주', comps:[{atk:4.10},{hp:0.26, cap:4.5}], burnBonus:0.70, burnBonusMode:'pre', targets:1,
+      pre:[{burn:{chance:1.0, pct:1.20, turns:3}}]},
+    down:{label:'아래 · 아그니아의 창', hits:2, comps:[{atk:0.75}], burnBonus:0.35, burnBonusMode:'prehit', preHitBurn:{chance:0.70, pct:1.20, turns:2}, targets:5,
+      post:[{debuff:{key:'piDef', type:'turnDef', val:0.29, turns:3}}]},
+    ult:{label:'각성 · 홍염의 대지', hits:2, comps:[{atk:0.90},{hp:0.09, cap:1.0}], burnBonus:0.35, burnBonusMode:'prehit', preHitBurn:{chance:1.0, pct:1.20, turns:2},
+      ignore:0.65, curHpBonus:0.5, targets:5},
+  },
+  biscuit: {
+    basic:{label:'평타', magic:true, comps:[{matk:0.50},{def:0.60}], targets:1},
+    down:{label:'아래 · 장비 강화', buffOnly:'biscuit'},
+    up:{label:'위 · 리프 어택', magic:true, comps:[{matk:1.15},{def:1.35}], ignore:0.40, targets:3},
+  },
+  ailin: {
+    basic:{label:'평타', comps:[{atk:1.45}], targets:1},
+    down:{label:'아래 · 전광석화', hits:3, comps:[{atk:0.61}], ailinStack:true, targets:3},
+    up:{label:'위 · 청천벽력·진', hits:2, comps:[{atk:0.75}], ailinStack:true, targets:5},
+    ult:{label:'각성 · 불멸의 분노', hits:2, comps:[{atk:0.72}], targets:5, postHitBurn:{chance:0.55, pct:0.80, turns:3}},
+  },
+  rachel: {
+    basic:{label:'평타', comps:[{atk:1.20}], targets:1, post:[{burn:{chance:0.50, pct:0.80, turns:2}}]},
+    up:{label:'위 · 불새', comps:[{atk:1.60}], targets:3,
+      pre:[{debuff:{key:'rachelDef', type:'turnDef', val:0.36, turns:4}},{debuff:{key:'rachelVuln', type:'pvuln', val:0.28, turns:4}}]},
+    down:{label:'아래 · 염화', hits:2, comps:[{atk:1.22}], targets:3, post:[{burn:{chance:1.0, pct:0.80, turns:3}}]},
+  },
+  judas: {
+    basic:{label:'평타', comps:[{atk:1.00},{atk:0.45, tag:'낙인'}], targets:1},
+    down:{label:'아래 · 파멸의 소용돌이', hits:2, comps:[{atk:0.40},{atk:0.72, tag:'낙인'}], targets:5},
+    up:{label:'위 · 최후의 권좌', hits:3, comps:[{atk:0.26},{atk:0.48, tag:'낙인'},{atk:1.41, tag:'최대생명력'}], ignore:0.40, targets:5},
+    ult:{label:'각성 · 심판의 날', hits:2, comps:[{atk:0.60},{atk:0.90, tag:'낙인'}], ignore:0.40, targets:4},
+  },
+};
+const SKILL_CHOICES = [];
+HEROES.forEach(h=>['up','down','ult'].forEach(s=>{ if (SKILLS[h][s]) SKILL_CHOICES.push(h+'.'+s); }));
+
+// 공지(26.11.28) 초고점: 14턴 빔 아일린 맞고 파이 안 맞은 경우
+const DEFAULT_ROTATION = ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult',
+  'judas.up','biscuit.down','pi.up','rachel.up','judas.up','judas.ult','judas.down','judas.up'];
+const DEFAULT_ORDER = '파괴신,파이,비스킷,아일린,레이첼,쥬다스';
+const DEFAULT_EVENTS = '14:레이첼, 42:아일린';
+
+// ※ 예시값 — 본인 스탯 화면 값으로 바꿔 넣어야 합니다
+const DEFAULT_STATS = {
+  pi:     { atk:4800, cc:100, cd:250, wc:0,  amp:16, base:1500, forma:0 },
+  biscuit:{ matk:2648, defense:2300, cc:5, cd:150, wc:15, amp:2.4, base:1095, forma:0 },
+  ailin:  { atk:4465, cc:97, cd:252, wc:20, amp:16, base:1306, forma:0 },
+  rachel: { atk:4500, cc:80, cd:250, wc:20, amp:8, base:1306, forma:0 },
+  judas:  { atk:4600, cc:80, cd:250, wc:20, amp:8, base:1306, forma:0 },
+};
+const RING_DEFS = {
+  none:{label:'없음/생존용'}, tobeol:{label:'토벌(보스 피해 +12%)', du:0.12}, gongseong:{label:'공성(1~3인기 +10%)', du13:0.10},
+  chihwak:{label:'치확 +10%', cc:10}, yakgong:{label:'약공 +12%', wc:12}, hwasang:{label:'화상 세공(평타 15%)', dot:'burn'}, chulhyeol:{label:'출혈 세공(평타 15%)', dot:'bleed'},
+};
+const RING_DEFAULTS = { pi:['none','tobeol'], biscuit:['chulhyeol','hwasang'], ailin:['tobeol','chulhyeol'], rachel:['tobeol','chihwak'], judas:['tobeol','gongseong'] };
+const DEFAULT_GLOBAL = { petPot:63, equipDu:70, bossDef:1733, bossHpPct:100, bossMaxHp:5000000, defFloor:true, ailinStackSum:true, weakMult:130 };
+
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(DEFAULT_STATS), R = clone(RING_DEFAULTS), G = clone(DEFAULT_GLOBAL);
+let ROT = DEFAULT_ROTATION.slice(), ORDER_STR = DEFAULT_ORDER, EVENTS_STR = DEFAULT_EVENTS;
+let currentFilter = 'all';
+
+// ===================== 시뮬레이션 =====================
+function ringSum(h, key){ return R[h].reduce((s,k)=>s+(RING_DEFS[k][key]||0),0); }
+function parseOrder(){
+  const arr = ORDER_STR.split(/[,>\s]+/).map(s=>s.trim()).filter(Boolean).map(n=>n==='파괴신'?'boss':KEY_BY_NAME[n]).filter(Boolean);
+  const uniq = [...new Set(arr)];
+  return uniq.length===6 ? uniq : ['boss','pi','biscuit','ailin','rachel','judas'];
+}
+function parseEvents(){
+  const ev = {};
+  EVENTS_STR.split(/[,\n]+/).forEach(p=>{
+    const m = p.trim().match(/^(\d+)\s*[:：]\s*(\S+)$/);
+    if (!m) return; const k = KEY_BY_NAME[m[2]]; if (!k) return;
+    (ev[+m[1]] = ev[+m[1]] || []).push(k);
+  });
+  return ev;
+}
+
+function simulate(){
+  const rows = [];
+  const order = parseOrder();
+  const events = parseEvents();
+  let ptr = 0;
+  const bossDebuffs = [];          // {key,type,val,left}
+  let ailinStacks = 0;
+  const burns = [];                // {p,left,base,src}
+  const bleeds = [];
+  const heroBuffs = {}; HEROES.forEach(h=>heroBuffs[h]=[]);
+  let judasAttacks = 0, judasStacks = 0;
+  const hybridOthers = HEROES.filter(h=>h!=='judas' && HYBRID[h]).length;
+
+  const petPot = G.petPot/100;
+  function hasBuff(h,key){ return heroBuffs[h].some(b=>b.key===key); }
+  function atkOf(h){
+    const st = S[h];
+    const flat = (h==='biscuit'? st.matk : st.atk) + 564 + st.base*petPot + st.base*(st.forma/100);
+    let pct = 0.15;
+    if (h!=='biscuit') pct += 0.25;                     // 아일린 패시브 물리 공격력 25% (상시, 물리형만)
+    if (h==='judas') pct += judasStacks*0.10;
+    return flat * Math.max(1+pct, 0.10);
+  }
+  function defDown(){
+    const turnDef = Math.max(0, ...bossDebuffs.filter(d=>d.type==='turnDef').map(d=>d.val));
+    const ail = ailinStacks*0.08;
+    return 0.24 + (G.ailinStackSum ? ail + turnDef : Math.max(ail, turnDef));
+  }
+  function defCoef(ignore){
+    const dd = defDown();
+    const mult = G.defFloor ? Math.max(1-dd, 0.10) : Math.max(1-dd, 0);
+    const ig = Math.min(1, (ignore||0) + 0.10);       // 파이 방어 무시 효율 10%
+    return 1 + G.bossDef*mult*(1-ig)/467;
+  }
+  function vulnOf(magic){
+    let v = 0.30;                                        // 윈디 보스 취약
+    if (!magic){ v += 0.20; if (bossDebuffs.some(d=>d.type==='pvuln')) v += 0.28; }
+    return v;
+  }
+  function burnChance(){ return 1 - burns.reduce((p,b)=>p*(1-b.p),1); }
+  function addBurn(h, spec, du, amp){
+    const p = Math.min(1, spec.chance * (h==='pi' ? 1.26 : 1));
+    burns.push({p, left:spec.turns, base: atkOf(h)*spec.pct*(1+du)*amp, src:h});
+  }
+  function stateText(extra){
+    const dd = defDown();
+    const parts = [`방깎 ${Math.round(dd*100)}%${G.defFloor && dd>0.9 ? '→하한' : ''}`, `물리취약 ${Math.round(vulnOf(false)*100)}%`];
+    if (judasStacks) parts.push(`쥬다스 중첩 ${judasStacks}`);
+    if (extra) parts.push(extra);
+    return parts.join(' · ');
+  }
+
+  function attack(h, sk, t, kind){
+    const st = S[h];
+    const hits = sk.hits || 1;
+    const amp = 1 + st.amp/100;
+    const buffB = hasBuff(h,'biscuit');
+    let du = G.equipDu/100 + ringSum(h,'du') + (sk.targets<=3 ? ringSum(h,'du13') : 0) + (buffB ? 0.40 : 0);
+    const cc = Math.min(1, (Math.min(st.cc,100) + ringSum(h,'cc'))/100);
+    let wc = Math.min(st.wc,100)/100 + ringSum(h,'wc')/100 + 0.27 + (buffB?0.54:0) + (h==='pi'?1.0:0);
+    wc = Math.min(1, wc);
+    const cd = st.cd/100, wk = G.weakMult/100;
+    (sk.pre||[]).forEach(e=>applyEffect(h,e,du,amp));
+    const before = stateText('');                        // 타격 직전 상태(피해 전 디버프 반영)
+    const tot = {n:0,c:0,w:0,cw:0};
+    for (let i=0;i<hits;i++){
+      if (sk.preHitBurn) addBurn(h, sk.preHitBurn, du, amp);
+      const atk = atkOf(h);
+      let coef = 0;
+      sk.comps.forEach(c=>{
+        if (c.atk) coef += c.atk;
+        if (c.hp)  coef += Math.min(c.hp*G.bossMaxHp, c.cap*atk)/atk;
+      });
+      let raw;
+      if (sk.magic){
+        raw = sk.comps.reduce((s,c)=> s + (c.matk? c.matk*atk : 0) + (c.def? c.def*st.defense : 0), 0);
+      } else {
+        let bonus = 0;
+        if (sk.burnBonus){
+          if (sk.burnBonusMode==='chance') bonus = sk.burnBonus*burnChance();
+          else bonus = sk.burnBonus;   // pre / prehit: 화상을 먼저 걸고 때림(확률 100%인 경우)
+          if (sk.burnBonusMode==='prehit' && sk.preHitBurn.chance<1) bonus = sk.burnBonus*burnChance();
+        }
+        raw = (coef + bonus) * atk;
+      }
+      if (sk.curHpBonus) raw *= 1 + sk.curHpBonus*(G.bossHpPct/100);
+      const n = raw / defCoef(sk.ignore) * (1+vulnOf(sk.magic)) * (1+du) * amp;
+      tot.n += n; tot.c += n*cd; tot.w += n*wk; tot.cw += n*cd*wk;
+      if (sk.ailinStack) ailinStacks = Math.min(4, ailinStacks+1);
+      if (sk.postHitBurn) addBurn(h, sk.postHitBurn, du, amp);
+    }
+    (sk.post||[]).forEach(e=>applyEffect(h,e,du,amp));
+    if (kind==='basic'){
+      R[h].forEach(k=>{ const d = RING_DEFS[k].dot; if (!d) return;
+        const base = atkOf(h)*(d==='burn'?0.80:0.60)*(1+du)*amp;
+        (d==='burn'?burns:bleeds).push({p:0.15, left:2, base, src:h});
+      });
+    }
+    const pc=cc, pw=wc;
+    const ev = (1-pc)*(1-pw)*tot.n + pc*(1-pw)*tot.c + (1-pc)*pw*tot.w + pc*pw*tot.cw;
+    const ev2 = (1-pc)*(1-pw)*tot.n**2 + pc*(1-pw)*tot.c**2 + (1-pc)*pw*tot.w**2 + pc*pw*tot.cw**2;
+    const extra = [buffB?'장비강화':'' , `치확 ${Math.round(pc*100)}% 약점 ${Math.round(pw*100)}%`].filter(Boolean).join(' · ');
+    rows.push({t, h, label: sk.label, r:tot, ev, varr: ev2-ev*ev, state: before + ' · ' + extra});
+    if (h==='judas'){
+      judasAttacks++;
+      if (judasAttacks%2===0) judasStacks = Math.min(15, judasStacks + 1 + hybridOthers);
+    }
+  }
+  function applyEffect(h, e, du, amp){
+    if (e.burn) addBurn(h, e.burn, du, amp);
+    if (e.debuff){
+      const i = bossDebuffs.findIndex(d=>d.key===e.debuff.key);
+      if (i>=0) bossDebuffs.splice(i,1);
+      bossDebuffs.push({...e.debuff, left:e.debuff.turns});
+    }
+  }
+  function castBuff(t){
+    const cand = HEROES.filter(h=>h!=='biscuit').map(h=>[h, atkOf(h)]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    cand.forEach(([h])=>{ heroBuffs[h] = heroBuffs[h].filter(b=>b.key!=='biscuit'); heroBuffs[h].push({key:'biscuit', left:5}); });
+    rows.push({t, h:'biscuit', label:'아래 · 장비 강화', buffRow:true, state:`대상: ${cand.map(([h,a])=>NAME[h]+' '+Math.round(a).toLocaleString()).join(', ')}`});
+  }
+  function bossTurn(t){
+    const dc = defCoef(0), v = vulnOf(false);
+    let burnDmg = 0, bleedDmg = 0;
+    burns.forEach(b=> burnDmg += b.p*b.base/dc*(1+v));
+    bleeds.forEach(b=> bleedDmg += b.p*b.base/dc*(1+v));
+    if (burnDmg+bleedDmg>0) rows.push({t, h:'dot', label:'지속 피해 (화상·홍염·출혈)', dot:true, ev:burnDmg+bleedDmg, varr:0,
+      state:`화상 ${fmt(burnDmg)} · 출혈 ${fmt(bleedDmg)} · 화상 유지 확률 ${Math.round(burnChance()*100)}%`});
+    [burns, bleeds, bossDebuffs].forEach(list=>{
+      for (let i=list.length-1;i>=0;i--){ list[i].left--; if (list[i].left<=0) list.splice(i,1); }
+    });
+  }
+
+  const rotMap = {}; ROT.forEach((s,i)=>{ if (s) rotMap[4+4*i] = s; });
+  for (let t=4; t<=LAST_TURN; t++){
+    if (t>=FIRST_BASIC){
+      const actor = order[ptr]; ptr = (ptr+1)%order.length;
+      if (actor==='boss') bossTurn(t);
+      else {
+        attack(actor, SKILLS[actor].basic, t, 'basic');
+        heroBuffs[actor].forEach(b=>b.left--);
+        heroBuffs[actor] = heroBuffs[actor].filter(b=>b.left>0);
+      }
+    }
+    if (rotMap[t]){
+      const [h, s] = rotMap[t].split('.');
+      const sk = SKILLS[h][s];
+      if (sk.buffOnly) castBuff(t); else attack(h, sk, t, 'skill');
+    }
+    (events[t]||[]).forEach(h=>{
+      heroBuffs[h] = [];                                    // 부활 시 버프 정리
+      const nextActor = order[ptr];
+      const idx = order.indexOf(h);
+      order.splice(idx,1);
+      const nxt = nextActor===h ? order[idx % order.length] : nextActor;
+      const ni = order.indexOf(nxt);
+      order.splice(ni,0,h);                                 // 다음 행동자 바로 앞 = 이번 바퀴 맨 뒤
+      ptr = (ni+1) % order.length;
+      rows.push({t, h, evt:true, label:`${NAME[h]} 사망 → 부활 (평타 순서: ${order.map(x=>NAME[x]).join(' > ')}, 다음 ${NAME[order[ptr]]})`});
+    });
+  }
+  return rows;
+}
+
+// ===================== UI =====================
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+const STAT_FIELDS = {
+  pi:[['atk','물리공격력'],['cc','치명타확률(%)'],['cd','치명타피해(%)'],['wc','약점공격확률(%)'],['amp','피해증폭(%)'],['base','기초 공격력'],['forma','진형 공격력(%)']],
+  biscuit:[['matk','마법공격력'],['defense','방어력'],['cc','치명타확률(%)'],['cd','치명타피해(%)'],['wc','약점공격확률(%)'],['amp','피해증폭(%)'],['base','기초 공격력'],['forma','진형 공격력(%)']],
+};
+['ailin','rachel','judas'].forEach(h=>STAT_FIELDS[h]=STAT_FIELDS.pi);
+
+function renderStatPanel(){
+  const panel = document.getElementById('statPanel');
+  panel.innerHTML = HEROES.map(h=>{
+    let html = `<div class="charcard" data-c="${h}"><h3>${NAME[h]}</h3>`;
+    STAT_FIELDS[h].forEach(([k,label])=>{
+      const v = S[h][k], ch = v!==DEFAULT_STATS[h][k];
+      html += `<div class="frow"><label>${label}</label><input type="number" step="any" value="${v}" class="${ch?'changed':''}" data-char="${h}" data-key="${k}"></div>`;
+    });
+    [0,1].forEach(i=>{
+      const cur = R[h][i];
+      html += `<div class="frow"><label>반지${i+1}</label><select data-ring="${h}" data-slot="${i}" class="${cur!==RING_DEFAULTS[h][i]?'changed':''}">${
+        Object.keys(RING_DEFS).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${RING_DEFS[k].label}</option>`).join('')}</select></div>`;
+    });
+    return html + '</div>';
+  }).join('');
+  panel.querySelectorAll('input[data-char]').forEach(inp=> inp.oninput = e=>{
+    const {char, key} = e.target.dataset; S[char][key] = parseFloat(e.target.value)||0;
+    e.target.classList.toggle('changed', S[char][key]!==DEFAULT_STATS[char][key]); renderAll();
+  });
+  panel.querySelectorAll('select[data-ring]').forEach(sel=> sel.onchange = e=>{
+    R[e.target.dataset.ring][+e.target.dataset.slot] = e.target.value; renderStatPanel(); renderAll();
+  });
+}
+
+const GLOBAL_FIELDS = [
+  ['petPot','윈디 잠재(공격력%) 합계','number'], ['equipDu','장비 피해량 증가 합계(%)','number'],
+  ['bossDef','파괴신 방어력','number'], ['bossHpPct','파괴신 현재 생명력(%) · 홍염의 대지용','number'],
+  ['weakMult','약점 피해 배율(%) · 추적자 4세트면 165','number'],
+  ['defFloor','방어력 하한 10% 적용','checkbox'], ['ailinStackSum','아일린 방깎 중첩을 턴제 방깎과 함께 적용','checkbox'],
+];
+function renderGlobalPanel(){
+  const el = document.getElementById('globalPanel');
+  el.innerHTML = GLOBAL_FIELDS.map(([k,label,type])=> type==='checkbox'
+    ? `<label>${label}<input type="checkbox" data-g="${k}" ${G[k]?'checked':''}></label>`
+    : `<label>${label}<input type="number" step="any" data-g="${k}" value="${G[k]}" class="${G[k]!==DEFAULT_GLOBAL[k]?'changed':''}"></label>`
+  ).join('') + `
+    <label class="wide">평타 순서 (속공 빠른 순, 파괴신 포함 6명)<input type="text" id="orderInput" value="${ORDER_STR}" class="${ORDER_STR!==DEFAULT_ORDER?'changed':''}"></label>
+    <label class="wide">사망→부활 턴 (예: 14:레이첼, 42:아일린 · 부활하면 그 바퀴 맨 뒤로)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
+  el.querySelectorAll('[data-g]').forEach(inp=> inp.oninput = e=>{
+    const k = e.target.dataset.g;
+    G[k] = e.target.type==='checkbox' ? e.target.checked : (parseFloat(e.target.value)||0);
+    if (e.target.type!=='checkbox') e.target.classList.toggle('changed', G[k]!==DEFAULT_GLOBAL[k]);
+    renderAll();
+  });
+  document.getElementById('orderInput').oninput = e=>{ ORDER_STR = e.target.value; e.target.classList.toggle('changed', ORDER_STR!==DEFAULT_ORDER); renderAll(); };
+  document.getElementById('eventsInput').oninput = e=>{ EVENTS_STR = e.target.value; e.target.classList.toggle('changed', EVENTS_STR!==DEFAULT_EVENTS); renderAll(); };
+}
+
+function renderRotPanel(){
+  const el = document.getElementById('rotPanel');
+  el.innerHTML = ROT.map((s,i)=>`<div>${4+4*i}턴<select data-rot="${i}" class="${s!==DEFAULT_ROTATION[i]?'changed':''}">
+    <option value="" ${!s?'selected':''}>(스킬 없음)</option>
+    ${SKILL_CHOICES.map(c=>{ const [h,k]=c.split('.'); return `<option value="${c}" ${c===s?'selected':''}>${NAME[h]} ${SKILLS[h][k].label.split(' · ')[0]}</option>`; }).join('')}
+  </select></div>`).join('');
+  el.querySelectorAll('select[data-rot]').forEach(sel=> sel.onchange = e=>{
+    ROT[+e.target.dataset.rot] = e.target.value; e.target.classList.toggle('changed', e.target.value!==DEFAULT_ROTATION[+e.target.dataset.rot]); renderAll();
+  });
+}
+
+function renderFilterbar(){
+  const el = document.getElementById('filterbar');
+  const opts = [['all','전체'], ...HEROES.map(h=>[h,NAME[h]]), ['dot','지속 피해']];
+  el.innerHTML = opts.map(([k,l])=>`<span class="chip ${k===currentFilter?'active':''}" data-f="${k}">${l}</span>`).join('');
+  el.onclick = e=>{ const c = e.target.closest('.chip'); if (!c) return; currentFilter = c.dataset.f; renderFilterbar(); renderAll(); };
+}
+
+function renderAll(){
+  const rows = simulate();
+  const tb = document.getElementById('tbody');
+  let html = '', sum = 0;
+  const byHero = {}; let total = 0, varr = 0;
+  rows.forEach(r=>{
+    if (r.ev!=null){ total += r.ev; varr += r.varr||0; byHero[r.h] = (byHero[r.h]||0) + r.ev; }
+    if (currentFilter!=='all' && r.h!==currentFilter) return;
+    const tag = `<span class="char-tag" style="--c:${COLOR[r.h]||'var(--sub)'}">${r.h==='dot'?'지속 피해':NAME[r.h]}</span>`;
+    if (r.evt){ html += `<tr class="evt"><td class="turn">${r.t}</td><td colspan="8">${r.label}</td></tr>`; return; }
+    if (r.buffRow){ html += `<tr><td class="turn">${r.t}</td><td>${tag}</td><td class="action">${r.label}</td><td colspan="5" class="num" style="text-align:center;font-style:italic;">피해 없음 (버프)</td><td class="state">${r.state}</td></tr>`; return; }
+    if (r.dot){ sum += r.ev; html += `<tr class="dotrow"><td class="turn">${r.t}</td><td>${tag}</td><td class="action">${r.label}</td><td colspan="4"></td><td class="num ev">${fmt(r.ev)}</td><td class="state">${r.state}</td></tr>`; return; }
+    sum += r.ev;
+    html += `<tr><td class="turn">${r.t}</td><td>${tag}</td><td class="action">${r.label}</td>
+      <td class="num">${fmt(r.r.n)}</td><td class="num crit">${fmt(r.r.c)}</td><td class="num weak">${fmt(r.r.w)}</td><td class="num both">${fmt(r.r.cw)}</td>
+      <td class="num ev">${fmt(r.ev)}</td><td class="state">${r.state}</td></tr>`;
+  });
+  tb.innerHTML = html;
+  document.getElementById('sumLabel').textContent = currentFilter==='all' ? '합계 (기댓값)' : `${currentFilter==='dot'?'지속 피해':NAME[currentFilter]} 합계`;
+  document.getElementById('sumEV').textContent = fmt(sum);
+
+  const sd = Math.sqrt(varr);
+  const dotTotal = byHero.dot||0;
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="scell hero"><div class="k">전체 기댓값</div><div class="v">${fmt(total)}</div></div>
+    <div class="scell"><div class="k">95% 범위 (치명·약점 운)</div><div class="v" style="font-size:17px;">${fmt(total-1.96*sd)} ~ ${fmt(total+1.96*sd)}</div></div>
+    <div class="scell"><div class="k">지속 피해 기댓값</div><div class="v">${fmt(dotTotal)}</div></div>
+    <div class="scell"><div class="k">쥬다스 비중</div><div class="v">${total? (100*(byHero.judas||0)/total).toFixed(1) : 0}%</div></div>`;
+  const maxV = Math.max(...Object.values(byHero), 1);
+  document.getElementById('heroBars').innerHTML = [...HEROES,'dot'].map(h=>`<div class="bar" style="--c:${COLOR[h]}">
+    <span>${h==='dot'?'지속 피해':NAME[h]}</span><div class="track"><div class="fill" style="width:${100*(byHero[h]||0)/maxV}%"></div></div><span class="num">${fmt(byHero[h]||0)}</span></div>`).join('');
+  document.getElementById('rangeNote').textContent = `표준편차 ${fmt(sd)} — 공식이 맞아도 한 판 결과는 이 정도 흔들립니다.`;
+  window.LATEST_TOTAL = total;
+}
+
+// ===================== 저장 / 불러오기 =====================
+const urlParams = new URLSearchParams(window.location.search);
+const CALC_USERNAME = urlParams.get('username') || '';
+const CALC_PASSWORD = urlParams.get('password') || '';
+
+async function loadSaved(){
+  if (!CALC_USERNAME || !CALC_PASSWORD) return;
+  try {
+    const res = await fetch(`/calculator-data?username=${encodeURIComponent(CALC_USERNAME)}&password=${encodeURIComponent(CALC_PASSWORD)}`);
+    if (!res.ok) return;
+    const saved = (await res.json()).judas;
+    if (!saved) return;
+    HEROES.forEach(h=>{ if (saved.stats && saved.stats[h]) Object.assign(S[h], saved.stats[h]); if (saved.rings && saved.rings[h]) R[h] = saved.rings[h]; });
+    const st = saved.settings || {};
+    if (st.global) Object.assign(G, st.global);
+    if (Array.isArray(st.rotation) && st.rotation.length===DEFAULT_ROTATION.length) ROT = st.rotation;
+    if (typeof st.order==='string') ORDER_STR = st.order;
+    if (typeof st.events==='string') EVENTS_STR = st.events;
+  } catch(e){ console.warn('저장된 데이터를 불러오지 못했습니다.', e); }
+}
+async function save(){
+  const el = document.getElementById('calcSaveStatus');
+  if (!CALC_USERNAME || !CALC_PASSWORD){ el.textContent = '로그인 정보가 없습니다.'; return; }
+  el.textContent = '저장 중...'; el.style.color = 'var(--sub)';
+  try {
+    const res = await fetch('/calculator-data', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      username: CALC_USERNAME, password: CALC_PASSWORD, build:'judas',
+      stats:S, rings:R, pet_potential:G.petPot, theoretical_max: window.LATEST_TOTAL||0,
+      settings:{global:G, rotation:ROT, order:ORDER_STR, events:EVENTS_STR},
+    })});
+    if (!res.ok) throw new Error();
+    el.textContent = '저장되었습니다.'; el.style.color = '#7fd88f';
+  } catch(e){ el.textContent = '저장에 실패했습니다.'; el.style.color = '#f87171'; }
+}
+document.getElementById('saveCalcBtn').onclick = save;
+document.getElementById('resetBtn').onclick = ()=>{
+  ROT = DEFAULT_ROTATION.slice(); ORDER_STR = DEFAULT_ORDER; EVENTS_STR = DEFAULT_EVENTS;
+  G = Object.assign(clone(DEFAULT_GLOBAL), {petPot:G.petPot, equipDu:G.equipDu});
+  renderGlobalPanel(); renderRotPanel(); renderAll();
+};
+
+// ===================== 스탯 이미지 불러오기 =====================
+const statImageInput = document.getElementById('statImageInput');
+const selectedFileNames = document.getElementById('selectedFileNames');
+document.getElementById('chooseFileBtn').onclick = ()=> statImageInput.click();
+statImageInput.onchange = ()=> showFiles(statImageInput.files);
+function showFiles(files){ selectedFileNames.textContent = files.length ? `${files.length}개 파일 선택됨: ${Array.from(files).map(f=>f.name).join(', ')}` : ''; }
+const dropZone = document.getElementById('dropZone');
+['dragenter','dragover'].forEach(ev=> dropZone.addEventListener(ev, e=>{ e.preventDefault(); dropZone.style.borderColor='var(--gold)'; }));
+['dragleave','drop'].forEach(ev=> dropZone.addEventListener(ev, e=>{ e.preventDefault(); dropZone.style.borderColor='var(--line)'; }));
+dropZone.addEventListener('drop', e=>{ if (e.dataTransfer.files.length){ statImageInput.files = e.dataTransfer.files; showFiles(e.dataTransfer.files); } });
+
+document.getElementById('extractStatsBtn').onclick = async ()=>{
+  const el = document.getElementById('extractStatus');
+  if (!statImageInput.files.length){ el.textContent = '이미지를 선택해주세요.'; return; }
+  el.textContent = '분석 중... (시간이 걸릴 수 있어요)'; el.style.color = 'var(--sub)';
+  const fd = new FormData(); for (const f of statImageInput.files) fd.append('files', f);
+  try {
+    const res = await fetch(`/extract-character-stats?username=${encodeURIComponent(CALC_USERNAME)}&password=${encodeURIComponent(CALC_PASSWORD)}`, {method:'POST', body:fd});
+    if (!res.ok) throw new Error();
+    const {results} = await res.json();
+    let ok = 0;
+    results.forEach(r=>{
+      if (r.error) return;
+      const name = r.character_name || '';
+      const h = ['쥬다스','레이첼','아일린','비스킷','파이'].map(n=>KEY_BY_NAME[n]).find(k=> name.includes(NAME[k]) && !name.includes('파이크'));
+      if (!h) return;
+      if (h==='biscuit'){ if (r.magic_atk!=null) S[h].matk = r.magic_atk; if (r.defense!=null) S[h].defense = r.defense; }
+      else if (r.physical_atk!=null) S[h].atk = r.physical_atk;
+      if (r.crit_chance!=null) S[h].cc = r.crit_chance;
+      if (r.crit_damage!=null) S[h].cd = r.crit_damage;
+      if (r.weakness_chance!=null) S[h].wc = r.weakness_chance;
+      if (r.damage_amp!=null) S[h].amp = r.damage_amp;
+      ok++;
+    });
+    renderStatPanel(); renderAll();
+    el.textContent = `${ok}개 캐릭터 스탯을 불러왔습니다.`; el.style.color = '#7fd88f';
+  } catch(e){ el.textContent = '분석에 실패했습니다.'; el.style.color = '#f87171'; }
+};
+
+loadSaved().then(()=>{ renderStatPanel(); renderGlobalPanel(); renderRotPanel(); renderFilterbar(); renderAll(); });
+</script>
+</body>
+</html>

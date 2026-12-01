@@ -925,6 +925,17 @@ def get_calculator(username: str = "", password: str = ""):
         }
     )
 
+@app.get("/calculator-judas")
+def get_calculator_judas(username: str = "", password: str = ""):
+    """파괴신 계산기 (쥬다스·각성 파이 빌드). 로그인 정보가 유효할 때만 반환."""
+    if not username or not password:
+        raise HTTPException(status_code=403, detail="로그인이 필요합니다.")
+    check_login(username, password)
+    return FileResponse(
+        "calculator_judas.html",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"},
+    )
+
 def load_calculator_data():
     try:
         with open(path("calculator_data.json"), "r", encoding="utf-8") as f:
@@ -945,6 +956,8 @@ class CalculatorSave(BaseModel):
     rings: dict
     pet_potential: float
     theoretical_max: float = 0
+    build: str = "sein"          # "sein"(기존 세인 빌드) / "judas"(쥬다스·각성 파이 빌드)
+    settings: dict | None = None  # 쥬다스 계산기의 스킬 순서·평타 순서·공통 설정
 
 
 @app.get("/calculator-data")
@@ -960,14 +973,21 @@ def save_calculator_data_endpoint(body: CalculatorSave):
     """계산기 입력값을 계정별로 저장."""
     check_login(body.username, body.password)
     all_data = load_calculator_data()
-    all_data[body.username] = {
+    entry = all_data.get(body.username, {})
+    payload = {
         "stats": body.stats,
         "rings": body.rings,
         "pet_potential": body.pet_potential,
         "theoretical_max": body.theoretical_max,
     }
+    if body.build == "judas":
+        payload["settings"] = body.settings or {}
+        entry["judas"] = payload          # 세인 빌드 값(최상위)과 따로 보관
+    else:
+        entry.update(payload)
+    all_data[body.username] = entry
     save_calculator_data(all_data)
-    add_activity_log("save", body.username, "파괴신 계산기 저장")
+    add_activity_log("save", body.username, "파괴신 계산기 저장" + (" (쥬다스)" if body.build == "judas" else ""))
     return {"message": "저장되었습니다."}
 
 @app.get("/all-calculator-data")
@@ -985,7 +1005,7 @@ EXTRACT_PROMPT = """이 이미지는 게임 캐릭터 스탯 화면입니다.
 다음 항목을 정확히 읽어서 JSON으로만 출력하세요. 다른 설명은 하지 마세요.
 
 {
-  "character_name": "화면에 보이는 캐릭터 이름 (예: 헤브니아, 아일린, 세인, 샤오, 비스킷)",
+  "character_name": "화면에 보이는 캐릭터 이름 (예: 헤브니아, 아일린, 세인, 샤오, 비스킷, 파이, 레이첼, 쥬다스)",
   "physical_atk": 숫자 또는 null (물리 공격력),
   "magic_atk": 숫자 또는 null (마법 공격력, 비스킷처럼 마법형 캐릭터일 때만),
   "defense": 숫자 또는 null (방어력, 비스킷처럼 방어형 캐릭터일 때만),
