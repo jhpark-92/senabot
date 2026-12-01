@@ -163,7 +163,9 @@
       <li>약점 확률 = 스탯창(100%에서 자름) + 반지 + 레이첼 패시브 27% + 장비 강화 54% (+ 파이 6초월 100%). 치명+약점 동시 발생 가능.</li>
       <li>지속 피해: 보스 평타 차례 시작에 들어감. 건 순간의 공격력·피해량 증가로 고정, 들어가는 순간의 방어력·취약으로 계산. 확률은 기댓값으로 반영.</li>
       <li>파이 화상 추가 피해: 연주·홍염의 대지·아그니아의 창은 화상을 먼저 걸고 때림(항상 적용). 평타는 그 순간 화상이 걸려 있을 확률만큼 적용.</li>
-      <li>사망 후 부활한 영웅은 평타 순서의 이번 바퀴 맨 뒤(다음 행동자 바로 앞)로 들어갑니다.</li>
+      <li>사망 후 부활한 영웅은 평타 순서의 이번 바퀴 맨 뒤(다음 행동자 바로 앞)로 들어갑니다. 아일린은 부활할 때 청천벽력·진이 발동합니다.</li>
+      <li>파괴신 2라운드는 받는 마법 피해 90% 감소(비스킷 딜).</li>
+      <li>쥬다스·아일린·파이는 각성 계수와 각성 기초 공격력(1,457·1,457·1,712)을 씁니다.</li>
     </ul>
   </details>
   <details class="box" style="margin-top:10px;">
@@ -224,9 +226,10 @@ const SKILLS = {
     down:{label:'아래 · 염화', hits:2, comps:[{atk:1.22}], targets:3, post:[{burn:{chance:1.0, pct:0.80, turns:3}}]},
   },
   judas: {
-    basic:{label:'평타', comps:[{atk:1.00},{atk:0.45, tag:'낙인'}], targets:1},
-    down:{label:'아래 · 파멸의 소용돌이', hits:2, comps:[{atk:0.40},{atk:0.72, tag:'낙인'}], targets:5},
-    up:{label:'위 · 최후의 권좌', hits:3, comps:[{atk:0.26},{atk:0.48, tag:'낙인'},{atk:1.41, tag:'최대생명력'}], ignore:0.40, targets:5},
+    // 각성 쥬다스(세기의 종점) 계수
+    basic:{label:'평타', comps:[{atk:1.20},{atk:0.60, tag:'낙인'}], targets:1},
+    down:{label:'아래 · 파멸의 소용돌이', hits:2, comps:[{atk:0.47},{atk:0.85, tag:'낙인'}], targets:5},
+    up:{label:'위 · 최후의 권좌', hits:3, comps:[{atk:0.31},{atk:0.56, tag:'낙인'},{atk:1.71, tag:'최대생명력'}], ignore:0.40, targets:5},
     ult:{label:'각성 · 심판의 날', hits:2, comps:[{atk:0.60},{atk:0.90, tag:'낙인'}], ignore:0.40, targets:4},
   },
 };
@@ -241,11 +244,11 @@ const DEFAULT_EVENTS = '14:레이첼, 42:아일린';
 
 // 기본값: 사용자 제공 스탯 화면(26.12.1) 값
 const DEFAULT_STATS = {
-  pi:     { atk:5362, cc:99, cd:276, wc:0,  amp:16, base:1500, forma:0 },
+  pi:     { atk:5362, cc:99, cd:276, wc:0,  amp:16, base:1712, forma:0 },
   biscuit:{ matk:2389, defense:2259, cc:13, cd:168, wc:0, amp:8.8, base:1095, forma:0 },
-  ailin:  { atk:4634, cc:89, cd:252, wc:30, amp:16, base:1306, forma:0 },
+  ailin:  { atk:4634, cc:89, cd:252, wc:30, amp:16, base:1457, forma:0 },
   rachel: { atk:4436, cc:100, cd:246, wc:40, amp:12, base:1306, forma:0 },
-  judas:  { atk:4387, cc:91, cd:288, wc:20, amp:16, base:1306, forma:0 },
+  judas:  { atk:4387, cc:91, cd:288, wc:20, amp:16, base:1457, forma:0 },
 };
 const RING_DEFS = {
   none:{label:'없음/생존용(권능·불사 등)'}, tobeol:{label:'토벌(보스 피해 +12%)', du:0.12}, gongseong:{label:'공성(1~3인기 +10%)', du13:0.10},
@@ -362,7 +365,7 @@ function simulate(){
         raw = (coef + bonus) * atk;
       }
       if (sk.curHpBonus) raw *= 1 + sk.curHpBonus*(G.bossHpPct/100);
-      const n = raw / defCoef(sk.ignore) * (1+vulnOf(sk.magic)) * (1+du) * amp;
+      const n = raw / defCoef(sk.ignore) * (1+vulnOf(sk.magic)) * (1+du) * amp * (sk.magic ? 0.10 : 1);   // 파괴신 2라운드: 받는 마법 피해 90% 감소
       tot.n += n; tot.c += n*cd; tot.w += n*wk; tot.cw += n*cd*wk;
       if (sk.ailinStack) ailinStacks = Math.min(4, ailinStacks+1);
       if (sk.postHitBurn) addBurn(h, sk.postHitBurn, du, amp);
@@ -435,6 +438,7 @@ function simulate(){
       order.splice(ni,0,h);                                 // 다음 행동자 바로 앞 = 이번 바퀴 맨 뒤
       ptr = (ni+1) % order.length;
       rows.push({t, h, evt:true, label:`${NAME[h]} 사망 → 부활 (평타 순서: ${order.map(x=>NAME[x]).join(' > ')}, 다음 ${NAME[order[ptr]]})`});
+      if (h==='ailin') attack('ailin', {...SKILLS.ailin.up, label:'부활 · 청천벽력·진 (패시브 발동)'}, t, 'passive');
     });
   }
   return rows;
