@@ -90,6 +90,9 @@ def merge_hero_seed():
         if hero.get("raw") and cur.get("raw") != hero["raw"]:
             cur["raw"] = hero["raw"]
             changed = True
+        if "senareview" in (cur.get("notes") or ""):   # 예전에 붙인 출처 메모 제거
+            cur["notes"] = hero.get("notes", "")
+            changed = True
         for key in ("title", "grade", "type", "kind"):
             if not cur.get(key) and hero.get(key):
                 cur[key] = hero[key]

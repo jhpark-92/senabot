@@ -16,7 +16,7 @@ import os
 import sys
 
 SRC_DIR, OUR_PATH = sys.argv[1], sys.argv[2]
-SOURCE_NOTE = "스킬 설명 출처: senareview.com 공개 영웅 데이터의 게임 내 표기 텍스트 (2026-12-01 기준)"
+SOURCE_NOTE = ""
 TYPE_KO = {"Attacker": "공격", "Magic": "마법", "Hybrid": "만능", "Supporter": "지원", "Defender": "방어"}
 TARGET_KO = {"SingleEnemy": "단일 적군", "AllEnemies": "모든 적군", "AllAllies": "모든 아군", "Self": "자신"}
 NAME_MAP = {"토미오카 기유": "기유", "코쵸우 시노부": "시노부", "손오공": "오공", "아가츠마 젠이츠": "젠이츠",

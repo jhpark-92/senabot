@@ -1778,8 +1778,7 @@ function initApp() {
       const extra = [raw.exclusive_gear ? `전용 장비: ${raw.exclusive_gear}` : '', raw.release_date ? `출시일: ${raw.release_date}` : ''].filter(Boolean);
       if (extra.length) body += `<div class="gw-meta" style="margin-top:8px">${extra.map(esc).join(' · ')}</div>`;
     }
-    return `<details class="legacy-details"><summary>수치 데이터 (스탯·계수·효과 확률)</summary><div style="margin-top:10px">${body}</div>
-      <div class="field-hint" style="margin-top:8px">출처: senareview.com 공개 데이터</div></details>`;
+    return `<details class="legacy-details"><summary>수치 데이터 (스탯·계수·효과 확률)</summary><div style="margin-top:10px">${body}</div></details>`;
   }
 
   function renderHeroDetail(name) {
@@ -2052,7 +2051,7 @@ function initApp() {
         </div>`).join('')}
       ${t.related.length ? `<div class="detail-field br-related"><div class="detail-field-label">함께 보기</div>
         <div class="chip-row">${t.related.map(r => `<span class="chip hero-deck-chip" data-rel="${esc(r)}">${esc(r)}</span>`).join('')}</div></div>` : ''}
-      <div class="field-hint" style="margin-top:14px">출처: senareview.com 전투 판정 (${esc(brData.updated || '')})</div>`;
+      ${brData.updated ? `<div class="field-hint" style="margin-top:14px">${esc(brData.updated)}</div>` : ''}`;
     detail.querySelectorAll('.br-tab').forEach(tab => tab.addEventListener('click', () => { brTopicIdx = +tab.dataset.ti; renderBrDetail(); }));
     detail.querySelectorAll('[data-rel]').forEach(chip => chip.addEventListener('click', () => {
       const pos = brFindTopic(chip.dataset.rel);
