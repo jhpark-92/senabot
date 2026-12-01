@@ -61,6 +61,48 @@ def path(filename: str) -> str:
     return os.path.join(DATA_DIR, filename)
 
 
+def merge_hero_seed():
+    """
+    저장소의 heroes.json(영웅 도감 원천 데이터)을 Volume의 heroes.json에 합친다.
+    Volume에 이미 파일이 있으면 위의 복사가 건너뛰어지므로, 배포마다 여기서 채운다.
+    - Volume에 없는 영웅·펫은 추가
+    - 스킬이 비어 있으면 저장소 스킬로 채움
+    - 수치 데이터(raw)는 저장소 값으로 갱신
+    - 사이트에서 직접 고친 스킬·칭호·사진·메모는 유지, 줄임말은 합침
+    """
+    seed_path, dest = "heroes.json", path("heroes.json")
+    if not os.path.exists(seed_path) or os.path.abspath(seed_path) == os.path.abspath(dest):
+        return
+    with open(seed_path, "r", encoding="utf-8") as f:
+        seed = json.load(f)
+    with open(dest, "r", encoding="utf-8") as f:
+        current = json.load(f)
+    changed = False
+    for name, hero in seed.items():
+        cur = current.get(name)
+        if cur is None:
+            current[name] = hero
+            changed = True
+            continue
+        if not cur.get("skills") and hero.get("skills"):
+            cur["skills"] = hero["skills"]
+            changed = True
+        if hero.get("raw") and cur.get("raw") != hero["raw"]:
+            cur["raw"] = hero["raw"]
+            changed = True
+        for key in ("title", "grade", "type", "kind"):
+            if not cur.get(key) and hero.get(key):
+                cur[key] = hero[key]
+                changed = True
+        aliases = sorted(set(cur.get("aliases", [])) | set(hero.get("aliases", [])))
+        if aliases != cur.get("aliases", []):
+            cur["aliases"] = aliases
+            changed = True
+    if changed:
+        with open(dest, "w", encoding="utf-8") as f:
+            json.dump(current, f, ensure_ascii=False, indent=2)
+
+
 def ensure_data_files():
     """
     서버 시작 시 1회 실행.
@@ -105,6 +147,8 @@ def ensure_data_files():
                 # 아무 데이터도 없으면 빈 값으로 새로 생성
                 with open(dest, "w", encoding="utf-8") as f:
                     json.dump(empty_value, f, ensure_ascii=False, indent=2)
+
+    merge_hero_seed()
 
     # ---- 1회성 마이그레이션: 예전 deck_history.json -> 새 history.json ----
     # history.json이 비어있는 상태에서, 예전 형식의 deck_history.json이
