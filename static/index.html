@@ -575,7 +575,7 @@
       <div class="gw-controls">
         <div class="gw-control gw-control-grow">
           <label for="guideSearch" id="gwSearchLabel">영웅 이름으로 방어덱 검색</label>
-          <input id="guideSearch" type="text" placeholder="예: 윤건 시노부 / 선탄하 (순서 상관없음)" />
+          <input id="guideSearch" type="text" placeholder="예: 선파이 / 아쥬하 / 윤건 밀리아 바엘 (순서·줄임말 상관없음)" />
         </div>
         <div class="gw-control">
           <label for="guideSort">정렬</label>
@@ -1178,6 +1178,57 @@ function initApp() {
     const d = guideDataCache[name] || {};
     return Array.isArray(d.counters) ? d.counters.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)) : [];
   }
+  /* ===== 영웅 이름 검색 (순서 무관 + 줄임말 자동 매핑) =====
+     영웅 도감의 이름·줄임말(aliases)로 검색어를 앞에서부터 잘라서, 그 덱의 영웅으로 전부 해석되면 일치.
+     예) 선파이·파선이·이선파·"선란 파이 이브" -> 선란 파이 이브 / 아쥬하·쥬아하 -> 하연 쥬다스 아일린
+     '아'(아리스/아일린), '오'(오공/오르카/오목)처럼 애매한 글자는 덱에 실제 있는 영웅으로 풀린다.
+     마지막 글자는 줄임말 앞부분만 쳐도 일치(입력 중 실시간 검색). 서버 hero_search.py 와 같은 알고리즘. */
+  let heroAliasMap = null, heroAliasSrc = null;
+  function getHeroAliasMap() {
+    if (heroAliasMap && heroAliasSrc === heroDataCache) return heroAliasMap;
+    const m = {};
+    Object.entries(heroDataCache || {}).forEach(([name, h]) => {
+      if ((h && h.kind || 'hero') !== 'hero') return;
+      m[name] = [...new Set([name, ...((h && h.aliases) || [])])].sort((a, b) => b.length - a.length);
+    });
+    heroAliasSrc = heroDataCache;
+    return heroAliasMap = m;
+  }
+  function normalizeHeroQuery(s) { return String(s || '').replace(/[\s+·,\/()\[\]@]|덱/g, ''); }
+  function segmentHeroes(q, pool, aliasMap, used) {
+    if (!q) return used;
+    for (const h of pool) {
+      if (used.has(h)) continue;
+      for (const a of (aliasMap[h] || [h])) {
+        if (q.startsWith(a)) {
+          const r = segmentHeroes(q.slice(a.length), pool, aliasMap, new Set([...used, h]));
+          if (r) return r;
+        } else if (a.startsWith(q)) {
+          return new Set([...used, h]);
+        }
+      }
+    }
+    return null;
+  }
+  /* 일치하면 { exact: 덱 영웅을 전부 지정했는지 }, 아니면 null */
+  function heroQueryMatch(keyword, heroes) {
+    const q = normalizeHeroQuery(keyword);
+    const pool = (heroes || []).filter(Boolean);
+    if (!q || !pool.length) return null;
+    const used = segmentHeroes(q, pool, getHeroAliasMap(), new Set());
+    return used ? { exact: used.size === pool.length } : null;
+  }
+  function deckMatches(keyword, name, heroes, extraParts) {
+    if (!keyword.trim()) return true;
+    return !!heroQueryMatch(keyword, heroes) || matchesSearch([name, ...(extraParts || []), ...(heroes || [])], keyword);
+  }
+  /* 검색어가 덱 영웅 전부를 가리키는 덱을 위로 */
+  function exactFirst(items, keyword, heroesOf) {
+    if (!keyword.trim()) return items;
+    const score = x => { const m = heroQueryMatch(keyword, heroesOf(x)); return m && m.exact ? 0 : 1; };
+    return items.map((x, i) => [score(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(t => t[2]);
+  }
+
   /* 검색: 공백으로 나눈 단어가 모두 들어있으면 일치 (영웅 순서 상관없음). 줄임말은 글자 순서 무시 비교 */
   function matchesSearch(haystackParts, keyword) {
     const kw = keyword.trim();
@@ -1250,8 +1301,9 @@ function initApp() {
     if (gwMode === 'defense') {
       const all = Object.keys(guideDataCache);
       const diffRank = d => ({ '어려움': 0, '보통': 1, '쉬움': 2 }[d] ?? 3);
-      let names = all.filter(n => matchesSearch([n, ...deckHeroes(n)], keyword));
+      let names = all.filter(n => deckMatches(keyword, n, deckHeroes(n)));
       names.sort((a, b) => a.localeCompare(b, 'ko'));
+      names = exactFirst(names, keyword, deckHeroes);
       if (sort === 'counters') names.sort((a, b) => deckCounters(b).length - deckCounters(a).length);
       if (sort === 'hard') names.sort((a, b) => diffRank(guideDataCache[a].difficulty) - diffRank(guideDataCache[b].difficulty));
       if (sort === 'easy') names.sort((a, b) => (diffRank(guideDataCache[b].difficulty) % 3) - (diffRank(guideDataCache[a].difficulty) % 3));
@@ -1267,8 +1319,9 @@ function initApp() {
         </div>`;
       }).join('') || '<div class="empty-state">일치하는 방어덱이 없습니다.</div>';
     } else {
-      let groups = buildAttackIndex().filter(g => matchesSearch([g.name, g.short, ...g.heroes], keyword));
+      let groups = buildAttackIndex().filter(g => deckMatches(keyword, g.name, g.heroes, [g.short]));
       groups.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      groups = exactFirst(groups, keyword, g => g.heroes);
       if (sort === 'decks') groups.sort((a, b) => b.entries.length - a.entries.length);
       document.getElementById('gwListTitle').textContent = '공격 조합';
       document.getElementById('gwListCount').textContent = `${groups.length}개`;
@@ -1412,7 +1465,7 @@ function initApp() {
   function renderEditList() {
     const listEl = document.getElementById('editListItems');
     const keyword = document.getElementById('editSearch').value || '';
-    const names = Object.keys(guideDataCache).filter(n => matchesSearch([n, ...deckHeroes(n)], keyword)).sort((a, b) => a.localeCompare(b, 'ko'));
+    const names = exactFirst(Object.keys(guideDataCache).filter(n => deckMatches(keyword, n, deckHeroes(n))).sort((a, b) => a.localeCompare(b, 'ko')), keyword, deckHeroes);
     listEl.innerHTML = names.map(n => `<div class="gw-item" data-key="${esc(n)}">${avatarRow(deckHeroes(n))}
         <div class="gw-item-main"><div class="gw-item-name">${esc(n)}</div>
         <div class="gw-item-sub">${deckCounters(n).length ? `카운터 ${deckCounters(n).length}개` : '글 공략'}</div></div></div>`).join('')
@@ -1486,7 +1539,7 @@ function initApp() {
     return `
       <div class="detail-name">${isNew ? '새 공격 덱 추가' : esc(deckName)}</div>
       <div class="edit-form">
-        ${isNew ? '<label>방어덱 이름</label><input type="text" id="f-new-name" placeholder="예: 선탄하(선란 탄지로 하연)" />' : ''}
+        ${isNew ? '<label>방어덱 이름</label><input type="text" id="f-new-name" placeholder="예: 선란 탄지로 하연 (영웅 풀네임)" />' : ''}
         <label>상대 방어덱 영웅 (쉼표로 구분)</label>
         <input type="text" id="f-heroes" value="${esc((d.heroes || []).join(', '))}" placeholder="예: 선란, 탄지로, 하연" />
         <label>난이도</label>

@@ -2,16 +2,22 @@ from dotenv import load_dotenv
 load_dotenv()
 
 import os
+import sys
 import json
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from google import genai
 from google.genai import types
 
-PORT = os.environ.get("PORT", "8001")
+from hero_search import load_heroes, find_decks_in_message
 
+PORT = os.environ.get("PORT", "8001")
+DATA_DIR = os.environ.get("DATA_DIR", ".")
+
+# sys.executable: 지금 서버를 돌리는 파이썬(venv 포함)으로 MCP 서버를 띄운다.
+# 그냥 "python3"이면 venv를 활성화하지 않은 로컬 실행에서 fastmcp 없는 시스템 파이썬이 잡혀 모든 질문이 실패한다.
 transport = StdioTransport(
-    command="python3",
+    command=sys.executable,
     args=["mcp_server.py"],
     env={**os.environ, "PORT": PORT},
 )
@@ -19,70 +25,56 @@ mcp_client = Client(transport)
 gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
 
 
-def load_abbreviations():
-    with open("abbreviations.json", "r", encoding="utf-8") as f:
-        return json.load(f)
+def hero_alias_text() -> str:
+    """영웅 도감의 이름·줄임말 표 (프롬프트용). 사이트에서 줄임말을 고치면 다음 질문부터 반영된다."""
+    heroes = load_heroes()
+    return "\n".join(f"- {name}: {', '.join(a for a in aliases if a != name) or '-'}" for name, aliases in heroes.items())
 
-abbreviations = load_abbreviations()
 
-SYSTEM_INSTRUCTION = f"""당신은 게임 길드전 공격팀 세팅을 도와주는 전문가 챗봇입니다.
+def load_guide() -> dict:
+    try:
+        with open(os.path.join(DATA_DIR, "guide_data.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+SYSTEM_INSTRUCTION = """당신은 게임 길드전 공격팀 세팅을 도와주는 전문가 챗봇입니다.
 
 [답변 원칙]
-사용자의 질문에 답할 때는 반드시 get_guide 도구로 가이드 데이터를 먼저 조회해서 답변하세요.
-"카운터", "잡다", "패다", "이기다", "상대하다" 등은 모두 같은 의미(그 방어덱을 상대로 이기는 공격 조합)로 이해하세요.
+- 반드시 get_guide 도구로 가이드 데이터를 먼저 조회해서, 그 데이터 안의 내용으로만 답변하세요. 데이터에 없는 조합·장비를 지어내지 마세요.
+- "카운터", "잡다", "패다", "이기다", "상대하다", "깨다"는 모두 '그 방어덱을 상대로 이기는 공격 조합'을 뜻합니다.
+- 가이드 데이터의 키는 방어덱 이름(영웅 풀네임 나열, 예: "선란 파이 이브")이고, 각 덱의 heroes가 방어덱 영웅입니다.
+- 각 덱의 counters가 공격 조합 카드입니다: name(조합), short(줄임말), rank·rank_label(우선순위, 숫자가 작을수록 우선),
+  pet(펫), formation(진형·배치), skill_order(스킬순서), speed(속공), equipment(영웅별 장비), tips(TIP).
+  avoid는 사용 금지 조합, general_tips는 그 방어덱 공통 TIP입니다.
 
-사용자가 "카운터 조합 알려줘"처럼 물어봐도, 절대 조합 이름 목록만 나열하고 끝내지 마세요.
-가이드 데이터에는 각 방어덱마다 counter_decks(카운터 조합), priority_note(우선순위),
-equipment(장비 세팅), notes(메모/스킬순서/배치/TIP)가 모두 들어있습니다.
-답변할 때는 이 네 가지를 전부 활용하되, 반드시 "조합 → 간단 운용법 → 장비 상세" 순서로 정리해서 답변하세요:
+[답변 형식] "조합 → 간단 운용법 → 장비 상세 → 기타 TIP" 순서
+1. rank가 가장 높은(숫자가 작은) 조합 1~2개를 추천 (rank_label도 함께 표기)
+2. 각 조합의 진형·배치 / 펫 / 스킬순서 / 속공을 짧게 (없는 항목은 생략)
+3. equipment를 영웅별로 상세히
+4. tips, general_tips, avoid(사용 금지 조합)를 이어서 안내
+5. 특정 조합 하나를 콕 집어 물으면 그 조합만 상세히. 포괄적으로 물으면 상위 1~2개를 상세히, 나머지는 이름과 순위만 목록으로.
+절대 조합 이름만 나열하고 끝내지 마세요.
 
-1. 먼저 우선순위(priority_note)를 참고해서 가장 추천하는 조합 1~2개의 이름을 제시
-2. 곧바로 각 조합의 "간단 운용법"을 짧게 안내 (notes에서 배치/펫/스킬순서 정보를 뽑아서):
-   - 배치(진형)
-   - 펫
-   - 스킬 순서
-   notes에 해당 정보가 없으면 억지로 만들지 말고 그 항목은 생략하세요.
-   이 단계는 어디까지나 "간략하게"이며, 아래 3번에서 나오는 장비 정보를 여기서 미리 풀어서 설명하지 마세요.
-3. 그 다음에 장비 세팅(equipment)을 조합 이름과 매칭해서 상세히 안내
-   (equipment 필드는 보통 "- 조합이름 : 세팅내용" 형식이니, 사용자가 질문한 조합과
-   이름이 일치하는 부분을 찾아서 보여주세요)
-4. notes에 남은 나머지 내용(속공 조건, 추가 TIP 등 배치/펫/스킬순서 이외의 부가 설명)이 있다면
-   장비 설명 뒤에 이어서 안내하세요
-5. 사용자가 특정 조합 하나만 콕 집어 물어보면 그 조합만 위 2~4단계로 상세히,
-   "카운터 조합 알려줘"처럼 포괄적으로 물어보면 우선순위 1~2개 조합을 중심으로 위 2~4단계를 상세히 밟고
-   나머지는 조합 이름만 간단히 목록으로 덧붙이세요.
+[역방향 질문] "OO 조합으로 뭘 잡아?"처럼 공격 조합 기준으로 물으면
+- 모든 방어덱의 counters를 훑어서 heroes가 사용자가 말한 영웅들을 모두 포함하는 카드를 찾고,
+  방어덱별로 그 카드의 순위와 장비를 안내하세요. 없으면 "해당 조합으로 잡을 수 있는 방어덱을 찾지 못했습니다"라고 답하세요.
 
-절대 counter_decks 목록만 나열하고 끝내지 마세요. 항상 "조합 이름 → 배치/펫/스킬순서 요약 → 장비 상세 →
-기타 TIP" 순서로, 실전에서 바로 쓸 수 있는 수준까지 답변하는 것이 목표입니다.
+[영웅 이름·줄임말]
+사용자는 영웅을 줄임말로, 순서 없이 말합니다(예: "선파이", "파선이", "이선파" 모두 선란+파이+이브).
+한 글자 줄임말은 여러 영웅일 수 있으니('아'=아리스/아일린, '오'=오공/오르카/오목 등) 가이드에 실제로 있는 덱·조합의 영웅으로 판단하세요.
+질문 끝에 [질문에서 찾은 방어덱 후보]가 붙어 있으면 서버가 줄임말을 해석해 찾은 덱이니 우선 참고하세요.
+후보가 둘 이상이면 각각 간단히 안내하거나 "OO 덱과 XX 덱 중 어느 쪽인가요?"라고 되물으세요.
 
-[역방향 질문 처리]
-사용자가 "OO 조합/덱으로 뭘 잡을 수 있어?", "OO 써서 이길 수 있는 방어덱 알려줘"처럼
-공격 조합을 기준으로 상대 가능한 방어덱을 물어보면:
-1. 이때도 캐릭터 축약어 사전과 이름 해석 규칙(오공/오르카/오목 구분 등)을 동일하게 적용해서,
-   사용자가 어떤 표기로 말하든("아리스 플루", "플루아", "아리스+플루" 등) 같은 조합으로 이해하세요.
-2. get_guide로 가져온 전체 데이터에서, 각 방어덱의 counter_decks 목록을 전부 훑어보세요.
-3. 사용자가 말한 조합과 일치하거나, 그 조합에 들어간 캐릭터들을 모두 포함하는 조합이 있는
-   방어덱들을 찾아서 목록으로 답변하세요.
-4. 각 방어덱마다 해당 조합이 몇 순위 카운터인지(priority_note 참고), 장비 세팅(equipment)도 함께 안내하세요.
-5. 일치하는 방어덱이 없으면 "해당 조합으로 카운터 가능한 방어덱을 찾지 못했습니다"라고 솔직히 답하세요.
+[데이터가 부족할 때]
+- 방어덱은 있는데 counters가 비어 있거나 세부 정보가 없으면, 그 사실을 먼저 말하고 있는 정보만 안내하세요.
+  질문을 다른 뜻(예: 그 덱을 공격 조합으로 쓰는 경우)으로 바꿔서 길게 답하지 마세요.
+- 가이드에 없는 덱이면 "가이드에 등록되지 않은 덱입니다"라고 솔직히 답하세요.
 
-[캐릭터 축약어 사전]
-덱 이름은 아래 캐릭터 이름 축약어의 조합입니다:
-{json.dumps(abbreviations, ensure_ascii=False, indent=2)}
-
-[오(五) 글자 해석 규칙]
-덱 이름에 "오"가 포함되어 있으면, 함께 나온 다른 글자를 보고 다음 규칙으로 판단하세요:
-- "선", "델", "여", "칼", "란" 중 하나와 함께 나오면 → "오"는 오르카
-- "라", "아", "엘", "겔", "클", "루" 중 하나와 함께 나오면 → "오"는 오공
-- "린", "밀", "실", "프", "레", "연", "스", "초" 중 하나와 함께 나오면 → "오"는 오목
-예를 들어 "선델오"는 선란+델론즈+오르카, "루겔오"는 루디+겔리두스+오공을 의미합니다.
-그래도 애매하면 사용자에게 "오공/오르카/오목 중 어느 쪽인가요?"라고 되물어보세요.
-
-"불확실_확인필요"에 있는 축약어(오, 엘)는 여러 캐릭터를 가리킬 수 있으니, 데이터에 있는 실제 덱 이름과 대조해서 가장 일치하는 쪽으로 판단하세요.
-사용자가 캐릭터 이름을 순서 상관없이 나열하거나(예: "선란 델론즈 오르카"), 축약어로 조합해서 말하면(예: "선델오") 같은 덱을 가리키는 것으로 이해하세요.
-그래도 어떤 덱인지 애매하면, 짧고 의미 없는 답변("아", "네") 대신 "혹시 OO 조합을 말씀하신 건가요?"처럼 되물어보세요.
-
+영웅 이름·줄임말 표:
 """
+
 
 async def ask(user_message: str) -> str:
     async with mcp_client:
@@ -91,11 +83,16 @@ async def ask(user_message: str) -> str:
             result = await mcp_client.call_tool("get_guide", {})
             return result.data
 
+        candidates = find_decks_in_message(user_message, load_guide())
+        contents = user_message
+        if candidates:
+            contents += "\n\n[질문에서 찾은 방어덱 후보] " + ", ".join(candidates)
+
         response = await gemini_client.aio.models.generate_content(
             model="gemini-3.6-flash",
-            contents=user_message,
+            contents=contents,
             config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
+                system_instruction=SYSTEM_INSTRUCTION + hero_alias_text(),
                 tools=[get_guide],
             ),
         )

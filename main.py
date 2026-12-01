@@ -29,6 +29,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from chat_logic import ask
+from guide_merge import apply_migration
 
 app = FastAPI()
 
@@ -140,6 +141,47 @@ def merge_guide_seed():
             json.dump(current, f, ensure_ascii=False, indent=2)
 
 
+def run_guide_migrations():
+    """
+    guide_migrations/*.json 에 정의된 공격 가이드 정리(덱 이름 통일, 같은 덱 합치기)를
+    Volume의 guide_data.json 에 1회만 적용한다.
+    - 적용 기록: guide_migrations_applied.json (같은 마이그레이션은 다시 적용하지 않음)
+    - 적용 직전 원본을 guide_data_backup_<마이그레이션id>.json 으로 백업
+    - 실제 합치기 로직은 guide_merge.py (배포 순간의 최신 데이터에 그대로 적용됨)
+    """
+    mig_dir = "guide_migrations"
+    dest = path("guide_data.json")
+    if not os.path.isdir(mig_dir) or not os.path.exists(dest):
+        return
+    applied_path = path("guide_migrations_applied.json")
+    applied = {}
+    if os.path.exists(applied_path):
+        with open(applied_path, "r", encoding="utf-8") as f:
+            applied = json.load(f)
+    heroes_path = path("heroes.json") if os.path.exists(path("heroes.json")) else "heroes.json"
+    with open(heroes_path, "r", encoding="utf-8") as f:
+        heroes_dex = json.load(f)
+
+    for fname in sorted(os.listdir(mig_dir)):
+        if not fname.endswith(".json") or fname.startswith("preview"):
+            continue
+        with open(os.path.join(mig_dir, fname), "r", encoding="utf-8") as f:
+            migration = json.load(f)
+        mig_id = migration.get("id")
+        if not mig_id or mig_id in applied:
+            continue
+        with open(dest, "r", encoding="utf-8") as f:
+            guide = json.load(f)
+        shutil.copy(dest, path(f"guide_data_backup_{mig_id}.json"))
+        new_guide, log = apply_migration(guide, migration, heroes_dex)
+        with open(dest, "w", encoding="utf-8") as f:
+            json.dump(new_guide, f, ensure_ascii=False, indent=2)
+        applied[mig_id] = {"applied_at": now_kst(), "decks_before": len(guide), "decks_after": len(new_guide), "log": log}
+        with open(applied_path, "w", encoding="utf-8") as f:
+            json.dump(applied, f, ensure_ascii=False, indent=2)
+        print(f"[가이드 정리] {mig_id}: 방어덱 {len(guide)}개 -> {len(new_guide)}개, 변경 {len(log)}건")
+
+
 def ensure_data_files():
     """
     서버 시작 시 1회 실행.
@@ -186,6 +228,7 @@ def ensure_data_files():
                     json.dump(empty_value, f, ensure_ascii=False, indent=2)
 
     merge_hero_seed()
+    run_guide_migrations()   # 덱 이름 정리/중복 합치기 (시드 병합보다 먼저 — 옛 이름 덱이 되살아나지 않게)
     merge_guide_seed()
 
     # ---- 1회성 마이그레이션: 예전 deck_history.json -> 새 history.json ----
@@ -586,6 +629,10 @@ def create_deck(body: DeckCreate):
     guide_data = load_guide_data()
     if body.deck_name in guide_data:
         raise HTTPException(status_code=400, detail="이미 존재하는 덱 이름입니다.")
+    if body.heroes and len(body.heroes) >= 3:
+        same = [n for n, d in guide_data.items() if set(d.get("heroes") or []) == set(body.heroes)]
+        if same:
+            raise HTTPException(status_code=400, detail=f"같은 영웅 구성의 덱이 이미 있습니다: {same[0]} (그 덱에 카운터를 추가해주세요)")
 
     after = {
         "counter_decks": body.counter_decks,
