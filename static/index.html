@@ -85,43 +85,30 @@
   }
   .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
 
-  /* ===== 탭 메뉴 ===== */
-  .tabs {
+  /* ===== 탭 메뉴 (2단: 묶음 → 세부 탭) ===== */
+  .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .tab-groups, .tabs {
     display: flex; gap: 2px; padding: 0 28px;
-    border-bottom: 1px solid var(--border); background: var(--bg);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
   }
-  .tab {
+  .tab-groups::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
+  .tab-group {
     padding: 13px 18px; color: var(--text-dim); cursor: pointer;
-    font-size: 14px; border-bottom: 2px solid transparent; user-select: none; transition: color .15s;
-    white-space: nowrap; flex-shrink: 0;
+    font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; user-select: none;
+    transition: color .15s; white-space: nowrap; flex-shrink: 0;
   }
-  .tab:hover { color: var(--text); }
-  .tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); }
-
-  .tab-dropdown { display: inline-block; position: relative; }
-  .dropdown-menu {
-    display: none;
-    position: fixed;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    min-width: 140px;
-    z-index: 100;
-    box-shadow: 0 8px 24px rgba(0,0,0,.4);
-    overflow: hidden;
+  .tab-group:hover { color: var(--text); }
+  .tab-group.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tabs { gap: 6px; padding-top: 8px; padding-bottom: 8px; background: var(--panel); border-top: 1px solid var(--border); }
+  .tabs.hidden { display: none; }
+  .tab {
+    padding: 5px 14px; color: var(--text-dim); cursor: pointer; font-size: 13px;
+    border: 1px solid var(--border); border-radius: 999px; user-select: none;
+    transition: color .15s, border-color .15s, background .15s; white-space: nowrap; flex-shrink: 0;
   }
-  .dropdown-menu.open { display: block; }
-  .dropdown-item {
-    padding: 11px 16px;
-    font-size: 13.5px;
-    color: var(--text-dim);
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .dropdown-item:hover { background: var(--panel-hover); color: var(--gold); }
-  .dropdown-item.active { color: var(--gold); }
+  .tab:hover { color: var(--text); border-color: var(--text-dim); }
+  .tab.active { color: var(--bg); background: var(--gold); border-color: var(--gold); font-weight: 600; }
+  .tab.off { display: none; }
 
   main { max-width: 1080px; margin: 0 auto; padding: 24px 28px; }
   .view { display: none; }
@@ -446,8 +433,14 @@
     .emblem { width: 28px; height: 28px; }
     .logout-btn { padding: 5px 10px; font-size: 11px; }
 
-    .tabs { padding: 0 12px; }
-    .tab { padding: 11px 12px; font-size: 13px; }
+    .tab-groups { padding: 0 24px 0 8px; }
+    .tab-groups, .tabs {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    }
+    .tab-group { padding: 11px 11px; font-size: 13.5px; }
+    .tabs { padding: 7px 28px 7px 12px; }
+    .tab { padding: 5px 12px; font-size: 12.5px; }
 
     main { padding: 14px 12px; }
 
@@ -470,7 +463,7 @@
 
   @media (max-width: 420px) {
     .topbar h1 { font-size: 15px; }
-    .tab { padding: 10px 9px; font-size: 12.5px; }
+    .tab-group { padding: 10px 9px; font-size: 13px; }
     .bubble { max-width: 92%; }
   }
   
@@ -520,32 +513,35 @@
     <button class="logout-btn" id="logoutBtn">로그아웃</button>
   </div>
 
-  <div class="tabs">
-    <div class="tab active" data-view="chat">챗봇</div>
-    <div class="tab" data-view="notices">공지사항</div>
-    <!-- 탭 명칭 변경: 가이드 보기 -> 공격 가이드, 덱 수정 -> 공격 가이드 수정 -->
-    <div class="tab" data-view="guide">공격 가이드</div>
-    <div class="tab" data-view="edit">공격 가이드 수정</div>
-    <!-- 방어 가이드 탭 추가 -->
-    <div class="tab" data-view="defense">방어 가이드</div>
-    <div class="tab" data-view="heroes">영웅 도감</div>
-    <div class="tab" data-view="rules">전투 판정</div>
-    
-    <div class="tab" data-view="raid-강림">강림</div>
-    <div class="tab" data-view="raid-파괴신">파괴신</div>
-    <div class="tab" data-view="calculator">파괴신 계산기</div>
-    <div class="tab" data-view="raid-돌발레이드">돌발레이드</div>
-    <div class="tab" data-view="corrections">정정 내역</div>
-    <div class="tab-dropdown" id="adminDropdown" style="display:none;">
-      <div class="tab" id="adminDropdownToggle">관리자 전용 ▾</div>
-      <div class="dropdown-menu" id="adminDropdownMenu">
-        <div class="dropdown-item" data-view="memo">메모장</div>
-        <div class="dropdown-item" data-view="admin">사용자 관리</div>
-        <div class="dropdown-item" data-view="activitylog">활동 로그</div>
-        <div class="dropdown-item" data-view="calcdata">계정별 스탯</div>
-      </div>
+  <nav class="nav">
+    <div class="tab-groups">
+      <div class="tab-group active" data-group="chat">챗봇</div>
+      <div class="tab-group" data-group="notices">공지사항</div>
+      <div class="tab-group" data-group="gw">길드전</div>
+      <div class="tab-group" data-group="raid">레이드</div>
+      <div class="tab-group" data-group="info">게임 정보</div>
+      <div class="tab-group" data-group="corrections">정정 내역</div>
+      <div class="tab-group" data-group="admin" id="adminGroup" style="display:none;">관리자</div>
     </div>
-  </div>
+    <div class="tabs">
+      <div class="tab active" data-group="chat" data-view="chat">챗봇</div>
+      <div class="tab" data-group="notices" data-view="notices">공지사항</div>
+      <div class="tab" data-group="gw" data-view="guide">공격 가이드</div>
+      <div class="tab" data-group="gw" data-view="defense">방어 가이드</div>
+      <div class="tab" data-group="gw" data-view="edit">공격 가이드 수정</div>
+      <div class="tab" data-group="raid" data-view="raid-강림">강림</div>
+      <div class="tab" data-group="raid" data-view="raid-파괴신">파괴신</div>
+      <div class="tab" data-group="raid" data-view="calculator">파괴신 계산기</div>
+      <div class="tab" data-group="raid" data-view="raid-돌발레이드">돌발레이드</div>
+      <div class="tab" data-group="info" data-view="heroes">영웅 도감</div>
+      <div class="tab" data-group="info" data-view="rules">전투 판정</div>
+      <div class="tab" data-group="corrections" data-view="corrections">정정 내역</div>
+      <div class="tab" data-group="admin" data-view="memo">메모장</div>
+      <div class="tab" data-group="admin" data-view="admin">사용자 관리</div>
+      <div class="tab" data-group="admin" data-view="activitylog">활동 로그</div>
+      <div class="tab" data-group="admin" data-view="calcdata">계정별 스탯</div>
+    </div>
+  </nav>
 
   <main>
 
@@ -999,82 +995,76 @@ function initApp() {
 
   const currentUsername = localStorage.getItem('sena_bot_username');
   if (currentUsername === 'admin') {
-    document.getElementById('adminDropdown').style.display = 'block';
+    document.getElementById('adminGroup').style.display = '';
   }
 
   const tabs = document.querySelectorAll('.tab');
   const views = document.querySelectorAll('.view');
+  const groups = document.querySelectorAll('.tab-group');
+  const subRow = document.querySelector('.nav .tabs');
+  const lastInGroup = {};
+
+  // 묶음을 활성화하고, 그 묶음의 세부 탭만 보이게 한다 (세부 탭이 1개면 아래 줄 숨김)
+  function showGroup(group) {
+    groups.forEach(g => g.classList.toggle('active', g.dataset.group === group));
+    let count = 0;
+    tabs.forEach(t => { const on = t.dataset.group === group; t.classList.toggle('off', !on); if (on) count++; });
+    subRow.classList.toggle('hidden', count < 2);
+  }
+
+  groups.forEach(g => {
+    g.addEventListener('click', () => {
+      const group = g.dataset.group;
+      const target = document.querySelector(`.tab[data-view="${lastInGroup[group]}"]`)
+        || document.querySelector(`.tab[data-group="${group}"]`);
+      if (target) target.click();
+    });
+  });
+
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      if (tab.id === 'adminDropdownToggle') return;   // 드롭다운 토글 버튼은 별도 처리
+      const view = tab.dataset.view;
       tabs.forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('active'));
       views.forEach(v => v.classList.remove('active'));
       tab.classList.add('active');
-      document.getElementById('view-' + tab.dataset.view).classList.add('active');
+      document.getElementById('view-' + view).classList.add('active');
+      showGroup(tab.dataset.group);
+      lastInGroup[tab.dataset.group] = view;
+      try { localStorage.setItem('sena_bot_view', view); } catch (e) {}
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
-      if (tab.dataset.view === 'guide') loadGuide('guide');
-      if (tab.dataset.view === 'edit') loadGuide('edit');
-      if (tab.dataset.view === 'defense') loadDefense(); // 방어 가이드 호출
-      if (tab.dataset.view === 'heroes') loadHeroes();
-      if (tab.dataset.view === 'rules') loadBattleRules();
-      if (tab.dataset.view === 'corrections') loadCorrections();
-      if (tab.dataset.view === 'raid-강림') loadRaidList('강림');
-      if (tab.dataset.view === 'raid-돌발레이드') loadRaidList('돌발레이드');
-      if (tab.dataset.view === 'raid-파괴신') loadRaidSingle('파괴신');
-      if (tab.dataset.view === 'notices') loadNotices();
-      if (tab.dataset.view === 'calculator') {
+      if (view === 'guide') loadGuide('guide');
+      if (view === 'edit') loadGuide('edit');
+      if (view === 'defense') loadDefense(); // 방어 가이드 호출
+      if (view === 'heroes') loadHeroes();
+      if (view === 'rules') loadBattleRules();
+      if (view === 'corrections') loadCorrections();
+      if (view === 'raid-강림') loadRaidList('강림');
+      if (view === 'raid-돌발레이드') loadRaidList('돌발레이드');
+      if (view === 'raid-파괴신') loadRaidSingle('파괴신');
+      if (view === 'notices') loadNotices();
+      if (view === 'calculator') {
         const { username, password } = getAuth();
         document.getElementById('calculatorFrame').src =
           `/calculator?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
       }
+      if (view === 'admin') loadAdminData();
+      if (view === 'memo') loadMemo();
+      if (view === 'activitylog') loadActivityLogData();
+      if (view === 'calcdata') loadCalculatorDataTab();
     });
   });
 
-  // 관리자 전용 드롭다운: 토글 버튼 클릭 시 열고 닫기
-  const dropdownToggle = document.getElementById('adminDropdownToggle');
-  const dropdownMenu = document.getElementById('adminDropdownMenu');
-  if (dropdownToggle) {
-    dropdownToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = dropdownMenu.classList.contains('open');
-      if (isOpen) {
-        dropdownMenu.classList.remove('open');
-      } else {
-        // 버튼의 실제 화면 위치를 계산해서, 그 바로 아래에 메뉴가 뜨도록 좌표 지정
-        const rect = dropdownToggle.getBoundingClientRect();
-        dropdownMenu.style.top = rect.bottom + 'px';
-        dropdownMenu.style.left = rect.left + 'px';
-        dropdownMenu.classList.add('open');
-      }
-    });
-    document.addEventListener('click', () => {
-      dropdownMenu.classList.remove('open');
-    });
-  }
+  showGroup('chat');
 
-  // 드롭다운 항목 클릭 -> 해당 관리자 전용 뷰로 전환
-  document.querySelectorAll('.dropdown-item').forEach(item => {
-    item.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const viewName = item.dataset.view;
+  // 새로고침해도 마지막으로 보던 탭 유지 (관리자 탭은 관리자만)
+  setTimeout(() => {
+    let saved = null;
+    try { saved = localStorage.getItem('sena_bot_view'); } catch (e) {}
+    const t = saved ? document.querySelector(`.tab[data-view="${saved}"]`) : null;
+    if (t && saved !== 'chat' && (t.dataset.group !== 'admin' || currentUsername === 'admin')) t.click();
+  }, 0);
 
-      tabs.forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('active'));
-      views.forEach(v => v.classList.remove('active'));
-
-      item.classList.add('active');
-      document.getElementById('view-' + viewName).classList.add('active');
-      dropdownMenu.classList.remove('open');
-
-      if (viewName === 'admin') loadAdminData();
-      if (viewName === 'memo') loadMemo();
-      if (viewName === 'activitylog') loadActivityLogData();
-      if (viewName === 'calcdata') loadCalculatorDataTab();
-    });
-  });
-
-  /* -------------------- 3. 챗봇 -------------------- */
   const chatLog = document.getElementById('chatLog');
   const chatInput = document.getElementById('chatInput');
   const sendBtn = document.getElementById('sendBtn');
