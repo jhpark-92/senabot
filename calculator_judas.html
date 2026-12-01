@@ -203,6 +203,9 @@ const SKILLS = {
       post:[{burn:{chance:0.40, pct:1.20, turns:2}}]},
     up:{label:'위 · 염룡의 연주', comps:[{atk:4.10},{hp:0.26, cap:4.5}], burnBonus:0.70, burnBonusMode:'pre', targets:1,
       pre:[{burn:{chance:1.0, pct:1.20, turns:3}}]},
+    // 염룡의 연주 '주 스킬 대상과 동일 열' 타격: 파괴신은 혼자라 같은 대상이 한 번 더 맞음(실측 확인)
+    upRow:{label:'위 · 염룡의 연주 (동일 열 타격)', comps:[{atk:1.50},{hp:0.18, cap:1.5}], burnBonus:0.70, burnBonusMode:'pre', targets:1,
+      pre:[{burn:{chance:0.60, pct:1.20, turns:2}}]},
     down:{label:'아래 · 아그니아의 창', hits:2, comps:[{atk:0.75}], burnBonus:0.35, burnBonusMode:'prehit', preHitBurn:{chance:0.70, pct:1.20, turns:2}, targets:5,
       post:[{debuff:{key:'piDef', type:'turnDef', val:0.29, turns:3}}]},
     ult:{label:'각성 · 홍염의 대지', hits:2, comps:[{atk:0.90},{hp:0.09, cap:1.0}], burnBonus:0.35, burnBonusMode:'prehit', preHitBurn:{chance:1.0, pct:1.20, turns:2},
@@ -240,17 +243,16 @@ HEROES.forEach(h=>['up','down','ult'].forEach(s=>{ if (SKILLS[h][s]) SKILL_CHOIC
 const DEFAULT_ROTATION = ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult',
   'judas.up','biscuit.down','pi.up','rachel.up','judas.up','judas.ult','judas.down','judas.up'];
 const DEFAULT_ORDER = '파괴신,파이,비스킷,아일린,레이첼,쥬다스';
-// 사망→부활(불사 포함) 턴: 길드 공지·채팅(26.11.14~29) 기준 초고점 택틱
-//  14턴 레이저 아일린·레이첼 맞음(파이 X) → 아일린 17턴 첫 사망, 레이첼 권능(4턴) 뒤 18턴 전체기 사망,
-//  비스킷 34턴 생명력 전환에 사망, 파이 권능 풀린 뒤 38턴 사망, 아일린 42턴 두 번째 사망(불사), 레이첼 42턴 불사
-const DEFAULT_EVENTS = '17:아일린, 18:레이첼, 34:비스킷, 38:파이, 42:아일린, 42:레이첼';
+// 사망→부활(불사 포함) 턴: case1(초고점) 실측 영상에서 확인
+//  17 아일린(부활 청천벽력), 42 아일린(불사, 청천벽력), 46 레이첼, 57 파이 — 평타 순서 변화로 확인
+const DEFAULT_EVENTS = '17:아일린, 42:아일린, 46:레이첼, 57:파이';
 
 // 기본값: 사용자 제공 스탯 화면(26.12.1) 값
 const DEFAULT_STATS = {
-  pi:     { atk:5362, cc:99, cd:276, wc:0,  amp:16, base:1712, forma:0 },
-  biscuit:{ matk:2389, defense:2259, cc:13, cd:168, wc:0, amp:8.8, base:1095, forma:0 },
-  ailin:  { atk:4634, cc:89, cd:252, wc:30, amp:16, base:1457, forma:0 },
-  rachel: { atk:4436, cc:100, cd:246, wc:40, amp:12, base:1306, forma:0 },
+  pi:     { atk:5430, cc:95, cd:282, wc:0,  amp:16, base:1712, forma:0 },
+  biscuit:{ matk:2757, defense:2253, cc:17, cd:150, wc:5, amp:2.4, base:1095, forma:0 },
+  ailin:  { atk:4634, cc:97, cd:234, wc:35, amp:16, base:1457, forma:0 },
+  rachel: { atk:4280, cc:100, cd:222, wc:60, amp:16, base:1306, forma:0 },
   judas:  { atk:4387, cc:91, cd:288, wc:20, amp:16, base:1457, forma:42 },   // 보호 진형 후열(5번) 모든 공격력 +42%
 };
 const RING_DEFS = {
@@ -258,7 +260,7 @@ const RING_DEFS = {
   chihwak:{label:'치확 +10%', cc:10}, yakgong:{label:'약공 +12%', wc:12}, hwasang:{label:'화상 세공(평타 15%)', dot:'burn'}, chulhyeol:{label:'출혈 세공(평타 15%)', dot:'bleed'},
 };
 const RING_DEFAULTS = { pi:['none','none'], biscuit:['none','none'], ailin:['none','none'], rachel:['none','none'], judas:['tobeol','chihwak'] };   // 파이·레이첼 권능·불사, 비스킷 부활·불사, 아일린 불사(길드 택틱), 쥬다스 토벌·치확
-const DEFAULT_GLOBAL = { petPot:72, equipDu:70, bossDef:1733, bossHpPct:100, bossMaxHp:5000000, defFloor:true, ailinStackSum:true, weakMult:130 };
+const DEFAULT_GLOBAL = { petPot:72, equipDu:70, bossDef:1733, bossHpPct:0, bossMaxHp:5000000, defFloor:true, ailinStackSum:true, weakMult:130 };
 
 const clone = o => JSON.parse(JSON.stringify(o));
 let S = clone(DEFAULT_STATS), R = clone(RING_DEFAULTS), G = clone(DEFAULT_GLOBAL);
@@ -430,6 +432,7 @@ function simulate(){
       const [h, s] = rotMap[t].split('.');
       const sk = SKILLS[h][s];
       if (sk.buffOnly) castBuff(t); else attack(h, sk, t, 'skill');
+      if (h==='pi' && s==='up') attack('pi', SKILLS.pi.upRow, t, 'extra');
     }
     (events[t]||[]).forEach(h=>{
       heroBuffs[h] = [];                                    // 부활 시 버프 정리
@@ -481,7 +484,7 @@ function renderStatPanel(){
 
 const GLOBAL_FIELDS = [
   ['petPot','윈디 잠재(공격력%) 합계','number'], ['equipDu','장비 피해량 증가 합계(%)','number'],
-  ['bossDef','파괴신 방어력','number'], ['bossHpPct','파괴신 현재 생명력(%) · 홍염의 대지용','number'],
+  ['bossDef','파괴신 방어력','number'], ['bossHpPct','파괴신 현재 생명력(%) · 홍염의 대지용 (2라운드는 생명력 하한 1이라 0)','number'],
   ['weakMult','약점 피해 배율(%) · 추적자 4세트면 165','number'],
   ['defFloor','방어력 하한 10% 적용','checkbox'], ['ailinStackSum','아일린 방깎 중첩을 턴제 방깎과 함께 적용','checkbox'],
 ];
