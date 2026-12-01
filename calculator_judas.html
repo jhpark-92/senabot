@@ -143,7 +143,7 @@
   <div class="box">
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <button class="btn" id="mcBtn">500판 돌리기</button>
-      <span style="font-size:12px;">치명·약점·화상·막기·멸망의 빛 대상을 판마다 실제로 굴립니다. 사망 판정은 위 설정을 따릅니다.</span>
+      <span style="font-size:12px;">치명·약점·화상·막기·멸망의 빛 대상을 판마다 실제로 굴리고, 사망은 보스 공격으로 자동 판정합니다(위 파괴신 스킬 턴 사용).</span>
     </div>
     <div id="mcResult" style="margin-top:12px;"></div>
   </div>
@@ -176,6 +176,9 @@
       <li>사망 후 부활한 영웅은 평타 순서의 이번 바퀴 맨 뒤(다음 행동자 바로 앞)로 들어갑니다. 아일린은 부활·불사로 일어날 때마다 청천벽력·진이 발동합니다.</li>
       <li>파괴신 2라운드는 받는 마법 피해 90% 감소(비스킷 딜).</li>
       <li>쥬다스·아일린·파이는 각성 계수와 각성 기초 공격력(1,457·1,457·1,712)을 씁니다.</li>
+      <li>자동 사망 판정: 파괴신 공격력 4,231(평타마다 +10%, 최대 10중첩) × 계수 ÷ (1 + 영웅 방어력/467) × 감쇄 × (1 − 피해량 감소) × (1 − 받피감) × 막기. 영웅 방어력 = 스탯 + 펫 344 + 보호 진형 앞줄 기초×10.5%, 생명력 = 스탯 + 펫 1,895.</li>
+      <li>생존 순서: 권능(생명력 1, 보호막) → 부활(패시브, 반지) → 불사 반지 3턴 → 완전 사망. 손길은 생명력을 최대의 30%로 바꿈(보호막 무시). 멸망의 빛 대상은 앞줄 1 : 뒷줄 0.56 비율로 무작위.</li>
+      <li>파괴신 스킬 턴은 case1·2 영상에서 확인(6 징벌, 10 손길, 14 빛, 18 징벌, 26 손길, 30 징벌, 34 빛, 38 징벌, 42 손길, 46 징벌, 50 빛, 58 징벌, 62 손길, 66 징벌).</li>
     </ul>
   </details>
   <details class="box" style="margin-top:10px;">
@@ -236,7 +239,8 @@ const SKILLS = {
     basic:{label:'평타', comps:[{atk:1.20}], targets:1, post:[{burn:{chance:0.50, pct:0.80, turns:2}}]},
     up:{label:'위 · 불새', comps:[{atk:1.60}], targets:3,
       pre:[{debuff:{key:'rachelDef', type:'turnDef', val:0.36, turns:4}},{debuff:{key:'rachelVuln', type:'pvuln', val:0.28, turns:4}}]},
-    down:{label:'아래 · 염화', hits:2, comps:[{atk:1.22}], targets:3, post:[{burn:{chance:1.0, pct:0.80, turns:3}}]},
+    down:{label:'아래 · 염화', hits:2, comps:[{atk:1.22}], targets:3, post:[{burn:{chance:1.0, pct:0.80, turns:3}},
+      {debuff:{key:'rachelAtkDown', type:'bossAtkDown', val:0.22, turns:5}},{debuff:{key:'rachelDmgDown', type:'bossDown', val:0.17, turns:5}}]},
   },
   judas: {
     // 각성 쥬다스(세기의 종점) 계수
@@ -263,9 +267,10 @@ const CASES = {
     events: '17:아일린, 34:비스킷, 39:파이, 44:아일린, 46:파이, 58:레이첼, 60:비스킷, 61:아일린사망, 62:파이사망' },
 };
 const DEFAULT_EVENTS = CASES.case1.events;
-// 파괴신 스킬 턴(보스 스킬 차례 = 4로 나눈 나머지 2인 턴). 우선순위 징벌 > 손길 > 빛, 쿨타임 35/72/60초
-CASES.case1.bossSched = '6:징벌, 10:손길, 14:빛(아일린/레이첼/쥬다스), 18:징벌, 30:징벌, 34:손길, 38:빛, 42:징벌, 54:징벌, 58:손길, 62:빛, 66:징벌';
-CASES.case2.bossSched = '6:징벌, 10:손길, 14:빛(아일린/레이첼/파이), 18:징벌, 30:징벌, 34:손길, 38:빛, 42:징벌, 54:징벌, 58:손길, 62:빛, 66:징벌';
+// 파괴신 스킬 턴: case1·case2 영상에서 스킬 이름이 뜬 턴(두 판 동일, 22·54턴은 쿨타임으로 쉼)
+const BOSS_SCHED_VIDEO = '6:징벌, 10:손길, 14:빛, 18:징벌, 26:손길, 30:징벌, 34:빛, 38:징벌, 42:손길, 46:징벌, 50:빛, 58:징벌, 62:손길, 66:징벌';
+CASES.case1.bossSched = BOSS_SCHED_VIDEO.replace('14:빛', '14:빛(아일린/레이첼/쥬다스)');
+CASES.case2.bossSched = BOSS_SCHED_VIDEO.replace('14:빛', '14:빛(아일린/레이첼/파이)');
 const DEFAULT_BOSS_SCHED = CASES.case1.bossSched;
 
 // 기본값: 사용자 제공 스탯 화면(26.12.1) 값
@@ -277,6 +282,8 @@ const DEFAULT_STATS = {
   judas:  { atk:4387, cc:91, cd:288, wc:20, amp:16, base:1457, forma:42, hp:10561, def:1668, dr:0,  block:0,   bdef:728, front:0 },   // 보호 진형 후열(5번) 모든 공격력 +42%
 };
 // 생존 효과: 패시브 부활(아일린·레이첼·각성 파이 100%), 반지 부활(비스킷 6성 100%), 권능(파이·레이첼 세공 / 쥬다스 2초월), 불사 반지 6성 3턴
+let JUDAS_SHIELD_TURNS = 3;  // 쥬다스 패시브 보호막 지속(평타 횟수) · 설명은 2턴이나 실측 영상(쥬다스 무사망)에 맞춰 3
+let EMP_SHIELD_TURNS = 6;   // 권능 반지 보호막 지속(평타 횟수) · 반지 설명 4턴, 실측(case1 레이첼 46턴 첫 사망)에 맞춰 6
 const SURV = {
   pi:      { revivePassive:true,  reviveRing:false, empower:true,  immortalRing:true },
   biscuit: { revivePassive:false, reviveRing:true,  empower:false, immortalRing:true },
@@ -470,7 +477,7 @@ function simulate(opts){
       judasAttacks++;
       if (judasAttacks%2===0){
         judasStacks = Math.min(15, judasStacks + 1 + hybridOthers);
-        giveShield('judas', atkOf('judas')*1.1, 2);        // 모든 공격 2회마다 보호막 110% 2턴
+        giveShield('judas', atkOf('judas')*1.1, JUDAS_SHIELD_TURNS);        // 모든 공격 2회마다 보호막 110% 2턴
       }
     }
   }
@@ -544,8 +551,10 @@ function simulate(opts){
     let damp = 0;
     if (aoe && !dead.has('biscuit')) damp += 0.20;          // 비스킷 2초월: 5인 공격기 감쇄 20%
     if (h==='judas' && l.judasDampHits > 0){ damp += 0.08; l.judasDampHits--; }
-    const bossDown = (dead.has('judas') ? 0 : 0.13) + bossDebuffs.filter(d=>d.type==='bossDown').reduce((s,d)=>s+d.val,0);
-    let x = 4231 * (1 + 0.10*bossStacks) * coef / (1 + def*(1-ignore)/467) * Math.max(1-damp,0.1) * (1-bossDown) * (1-(st.dr||0)/100);
+    // 피해량 감소: 쥬다스 상시 13% + 턴제(비스킷 6%·레이첼 염화 17%) 중 큰 값 / 공격력: 중첩 +10%씩, 염화 −22%를 더해서 계산
+    const bossDown = (dead.has('judas') ? 0 : 0.13) + Math.max(0, ...bossDebuffs.filter(d=>d.type==='bossDown').map(d=>d.val));
+    const atkDown = Math.max(0, ...bossDebuffs.filter(d=>d.type==='bossAtkDown').map(d=>d.val));
+    let x = 4231 * Math.max(0.1, 1 + 0.10*bossStacks - atkDown) * coef / (1 + def*(1-ignore)/467) * Math.max(1-damp,0.1) * (1-bossDown) * (1-(st.dr||0)/100);
     const pb = Math.min(1, (st.block||0)/100);             // 막기: 피해 50% 감소 (보스는 치명타 없음)
     if (pb > 0) x *= RANDOM ? (rand() < pb ? 0.5 : 1) : 1 - 0.5*pb;
     x = Math.floor(x);
@@ -569,7 +578,7 @@ function simulate(opts){
     // 권능 발동 효과는 행동이 끝난 뒤
     pending.forEach(h=>{
       if (h==='judas'){ L.judas.hp = Math.min(L.judas.maxHp, 1 + Math.floor(atkOf('judas')*1.65)); judasStacks = Math.min(15, judasStacks + 1 + hybridOthers); }
-      else { L[h].empShield = Math.floor(atkOf(h)*1.5); L[h].empShieldT = 4; }
+      else { L[h].empShield = Math.floor(atkOf(h)*1.5); L[h].empShieldT = EMP_SHIELD_TURNS; }
       rows.push({t, h, evt:true, label:`${NAME[h]} 권능 발동 (${name})`});
     });
     return dying;
@@ -625,7 +634,7 @@ function simulate(opts){
     }
   }
 
-  if (AUTO) giveShield('judas', atkOf('judas')*1.6, 2);   // 전투 시작 보호막 160% 2턴
+  if (AUTO) giveShield('judas', atkOf('judas')*1.6, JUDAS_SHIELD_TURNS);   // 전투 시작 보호막 160% 2턴
   const rotMap = {}; ROT.forEach((s,i)=>{ if (s) rotMap[4+4*i] = s; });
   for (let t=4; t<=LAST_TURN; t++){
     if (t>=FIRST_BASIC){
@@ -697,7 +706,7 @@ function renderGlobalPanel(){
     : `<label>${label}<input type="number" step="any" data-g="${k}" value="${G[k]}" class="${G[k]!==DEFAULT_GLOBAL[k]?'changed':''}"></label>`
   ).join('') + `
     <label class="wide">평타 순서 (속공 빠른 순, 파괴신 포함 6명)<input type="text" id="orderInput" value="${ORDER_STR}" class="${ORDER_STR!==DEFAULT_ORDER?'changed':''}"></label>
-    <label class="wide">사망 판정<select id="deathModeSel"><option value="manual" ${G.deathMode!=='auto'?'selected':''}>직접 입력 (아래 사망 턴 사용)</option><option value="auto" ${G.deathMode==='auto'?'selected':''}>자동 판정 (보스 공격·생명력 계산, 베타)</option></select></label>
+    <label class="wide">사망 판정<select id="deathModeSel"><option value="manual" ${G.deathMode!=='auto'?'selected':''}>직접 입력 (아래 사망 턴 사용)</option><option value="auto" ${G.deathMode==='auto'?'selected':''}>자동 판정 (보스 공격·생명력 계산)</option></select></label>
     <label class="wide">파괴신 스킬 턴 (예: 6:징벌, 10:손길, 14:빛(아일린/레이첼/쥬다스) · 빛 대상 생략 시 무작위)<input type="text" id="bossSchedInput" value="${BOSS_SCHED_STR}" class="${BOSS_SCHED_STR!==DEFAULT_BOSS_SCHED?'changed':''}"></label>
     <label class="wide">사망 턴 (불사 발동 포함 · 예: 39:파이, 62:파이사망=부활 없이 완전 사망 · 부활하면 그 바퀴 맨 뒤로, 아일린은 일어날 때마다 청천벽력)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
   el.querySelectorAll('[data-g]').forEach(inp=> inp.oninput = e=>{
@@ -781,7 +790,7 @@ function renderAll(){
 function runMonteCarlo(n){
   const totals = [], deathCount = {}, heroSum = {};
   for (let i=0;i<n;i++){
-    const rows = simulate({random:true, seed:1000+i});
+    const rows = simulate({random:true, seed:1000+i, deathMode:'auto'});
     let tot = 0;
     rows.forEach(r=>{ if (r.ev!=null){ tot += r.ev; heroSum[r.h] = (heroSum[r.h]||0) + r.ev; } });
     totals.push(tot);
