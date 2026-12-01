@@ -1117,6 +1117,15 @@ def delete_hero(hero_name: str, body: HeroDelete):
     return {"message": f"{hero_name} 정보가 삭제되었습니다."}
 
 
+@app.get("/battle-rules")
+def get_battle_rules():
+    """전투 판정 규칙(분류 > 주제 > 판정 카드). 저장소의 battle_rules.json을 그대로 돌려줌."""
+    if not os.path.exists("battle_rules.json"):
+        return {"categories": []}
+    with open("battle_rules.json", "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 @app.get("/game-rings")
 def get_game_rings():
     """반지 데이터(효과·기본 스탯 보너스). 저장소의 rings_data.json을 그대로 돌려줌."""

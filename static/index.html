@@ -321,6 +321,19 @@
   .hero-deck-chip:hover { border-color: var(--gold-dim); color: var(--gold); }
   .import-box { border: 1px dashed var(--gold-dim); border-radius: 8px; padding: 12px 14px; margin-bottom: 6px; background: rgba(212,166,86,.05); }
 
+  /* ===== 전투 판정 ===== */
+  .br-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+  .br-tab { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); border-radius: 20px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .br-tab.active { background: var(--gold); border-color: var(--gold); color: #1a1a1a; font-weight: 600; }
+  .br-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; margin-bottom: 10px; }
+  .br-card h4 { margin: 0 0 8px; font-size: 14px; color: var(--gold); }
+  .br-card ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+  .br-example { margin-top: 10px; border-left: 3px solid var(--gold-dim); padding: 6px 10px; background: rgba(212,166,86,.06); border-radius: 0 6px 6px 0; font-size: 12.5px; color: var(--text-dim); line-height: 1.65; }
+  .br-example b { color: var(--gold); font-size: 11.5px; }
+  .br-summary { color: var(--text-dim); font-size: 13px; margin: -4px 0 12px; }
+  .br-related { margin-top: 6px; }
+  mark.br-hit { background: rgba(212,166,86,.35); color: inherit; border-radius: 2px; }
+
   /* ===== 챗봇 뷰 ===== */
   .chat-log {
     background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
@@ -516,6 +529,7 @@
     <!-- 방어 가이드 탭 추가 -->
     <div class="tab" data-view="defense">방어 가이드</div>
     <div class="tab" data-view="heroes">영웅 도감</div>
+    <div class="tab" data-view="rules">전투 판정</div>
     
     <div class="tab" data-view="raid-강림">강림</div>
     <div class="tab" data-view="raid-파괴신">파괴신</div>
@@ -629,6 +643,32 @@
         </div>
         <div class="gw-detail-card" id="heroDetail">
           <div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 전투 판정 탭 (게임 판정 규칙) ---------- -->
+    <section id="view-rules" class="view">
+      <div class="gw-head">
+        <div>
+          <h2 class="gw-title">전투 판정</h2>
+          <p class="gw-desc">턴 진행, 피해 계산, 치명·약점·막기, 디버프 확률, 행동 제어, 부활 같은 전투 판정을 효과별로 모았습니다.</p>
+        </div>
+        <div class="gw-stats" id="brStats"></div>
+      </div>
+      <div class="gw-controls">
+        <div class="gw-control gw-control-grow">
+          <label for="brSearch">판정 검색</label>
+          <input id="brSearch" type="text" placeholder="예: 감전 / 막기 / 부활 순서 / 탄성" />
+        </div>
+      </div>
+      <div class="gw-split">
+        <div class="gw-list-card">
+          <div class="gw-list-head"><span id="brListTitle">분류</span><span id="brListCount"></span></div>
+          <div id="brCatList" class="gw-list"></div>
+        </div>
+        <div class="gw-detail-card" id="brDetail">
+          <div class="detail-empty">왼쪽에서 분류를 선택하세요</div>
         </div>
       </div>
     </section>
@@ -977,6 +1017,7 @@ function initApp() {
       if (tab.dataset.view === 'edit') loadGuide('edit');
       if (tab.dataset.view === 'defense') loadDefense(); // 방어 가이드 호출
       if (tab.dataset.view === 'heroes') loadHeroes();
+      if (tab.dataset.view === 'rules') loadBattleRules();
       if (tab.dataset.view === 'corrections') loadCorrections();
       if (tab.dataset.view === 'raid-강림') loadRaidList('강림');
       if (tab.dataset.view === 'raid-돌발레이드') loadRaidList('돌발레이드');
@@ -1929,6 +1970,100 @@ function initApp() {
   }
 
   document.getElementById('newHeroBtn').addEventListener('click', () => renderHeroForm(null));
+
+  /* -------------------- 4-4. 전투 판정 -------------------- */
+  let brData = null;
+  let brCatIdx = 0, brTopicIdx = 0;
+
+  window.loadBattleRules = async function() {
+    if (!brData) brData = await (await fetch('/battle-rules')).json();
+    const cats = brData.categories || [];
+    const nTopics = cats.reduce((s, c) => s + c.topics.length, 0);
+    const nCards = cats.reduce((s, c) => s + c.topics.reduce((a, t) => a + t.cards.length, 0), 0);
+    document.getElementById('brStats').innerHTML = `분류 <b>${cats.length}</b> · 항목 <b>${nTopics}</b> · 판정 <b>${nCards}</b>`;
+    renderBrList();
+  };
+
+  function brHighlight(text, kw) {
+    const safe = esc(text);
+    if (!kw) return safe;
+    return kw.split(/\s+/).filter(Boolean).reduce((acc, k) => acc.split(esc(k)).join(`<mark class="br-hit">${esc(k)}</mark>`), safe);
+  }
+
+  function brTopicText(t) {
+    return [t.topic, t.summary, ...t.cards.flatMap(c => [c.title, ...c.rules, ...c.examples])].join(' ');
+  }
+
+  function renderBrList() {
+    const kw = document.getElementById('brSearch').value.trim();
+    const listEl = document.getElementById('brCatList');
+    const cats = brData.categories || [];
+    if (kw) {
+      const hits = [];
+      cats.forEach((c, ci) => c.topics.forEach((t, ti) => {
+        const text = brTopicText(t);
+        if (kw.split(/\s+/).every(k => text.includes(k))) hits.push({ ci, ti, c, t });
+      }));
+      document.getElementById('brListTitle').textContent = '검색 결과';
+      document.getElementById('brListCount').textContent = `${hits.length}개`;
+      listEl.innerHTML = hits.map(h => `<div class="gw-item" data-ci="${h.ci}" data-ti="${h.ti}">
+          <div class="gw-item-main"><div class="gw-item-name">${esc(h.t.topic)}</div><div class="gw-item-sub">${esc(h.c.category)}</div></div></div>`).join('')
+        || '<div class="empty-state">일치하는 판정이 없습니다.</div>';
+    } else {
+      document.getElementById('brListTitle').textContent = '분류';
+      document.getElementById('brListCount').textContent = `${cats.length}개`;
+      listEl.innerHTML = cats.map((c, ci) => `<div class="gw-item${ci === brCatIdx ? ' selected' : ''}" data-ci="${ci}" data-ti="0">
+          <div class="gw-item-main"><div class="gw-item-name">${esc(c.category)}</div><div class="gw-item-sub">항목 ${c.topics.length}개</div></div></div>`).join('');
+    }
+    listEl.querySelectorAll('.gw-item').forEach(item => item.addEventListener('click', () => {
+      listEl.querySelectorAll('.gw-item').forEach(i => i.classList.toggle('selected', i === item));
+      brCatIdx = +item.dataset.ci; brTopicIdx = +item.dataset.ti;
+      renderBrDetail();
+    }));
+    if (!kw) renderBrDetail();
+  }
+
+  function brFindTopic(name) {
+    const cats = brData.categories || [];
+    for (let ci = 0; ci < cats.length; ci++) {
+      const ti = cats[ci].topics.findIndex(t => t.topic === name);
+      if (ti >= 0) return { ci, ti };
+    }
+    for (let ci = 0; ci < cats.length; ci++) if (cats[ci].category === name) return { ci, ti: 0 };
+    return null;
+  }
+
+  function renderBrDetail() {
+    const c = (brData.categories || [])[brCatIdx];
+    if (!c) return;
+    const t = c.topics[brTopicIdx] || c.topics[0];
+    const kw = document.getElementById('brSearch').value.trim();
+    const detail = document.getElementById('brDetail');
+    detail.innerHTML = `
+      <div class="gw-detail-label">${esc(c.category)}</div>
+      <div class="br-summary">${esc(c.description)}</div>
+      <div class="br-tabs">${c.topics.map((x, i) => `<span class="br-tab${x === t ? ' active' : ''}" data-ti="${i}">${esc(x.topic)}</span>`).join('')}</div>
+      <div class="gw-detail-title">${esc(t.topic)}</div>
+      ${t.summary ? `<div class="br-summary">${brHighlight(t.summary, kw)}</div>` : ''}
+      ${t.cards.map(card => `<div class="br-card">
+          ${card.title ? `<h4>${brHighlight(card.title, kw)}</h4>` : ''}
+          <ul>${card.rules.map(r => `<li>${brHighlight(r, kw)}</li>`).join('')}</ul>
+          ${card.examples.length ? `<div class="br-example"><b>예시</b><br>${card.examples.map(e => brHighlight(e, kw)).join('<br>')}</div>` : ''}
+        </div>`).join('')}
+      ${t.related.length ? `<div class="detail-field br-related"><div class="detail-field-label">함께 보기</div>
+        <div class="chip-row">${t.related.map(r => `<span class="chip hero-deck-chip" data-rel="${esc(r)}">${esc(r)}</span>`).join('')}</div></div>` : ''}
+      <div class="field-hint" style="margin-top:14px">출처: senareview.com 전투 판정 (${esc(brData.updated || '')})</div>`;
+    detail.querySelectorAll('.br-tab').forEach(tab => tab.addEventListener('click', () => { brTopicIdx = +tab.dataset.ti; renderBrDetail(); }));
+    detail.querySelectorAll('[data-rel]').forEach(chip => chip.addEventListener('click', () => {
+      const pos = brFindTopic(chip.dataset.rel);
+      if (!pos) return;
+      brCatIdx = pos.ci; brTopicIdx = pos.ti;
+      document.getElementById('brSearch').value = '';
+      renderBrList();
+      detail.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }));
+  }
+  document.getElementById('brSearch').addEventListener('input', renderBrList);
 
 
   /* -------------------- 4-2. 방어 가이드 (단일 화면 통합) -------------------- */
