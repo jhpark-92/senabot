@@ -1,0 +1,3451 @@
+[
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_176",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "가시 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjdfMjY0/MDAxNzU2Mjc4NjgxNTU0.6gDFIIy1pJhEelAW5T9qHnEVcQ4Z1_kuTlHkAvjSzWIg.bDx3gqNSDJTkcOngNM53kl96R2_i74fAgur9jF1X0hgg.PNG/%EA%B0%80%EC%8B%9C%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "작은 가시에 찔린 것으로 생각했지만, \u003cBR/\u003e어째서인지 피가 멈추지 않았다.\u003cBR/\u003e\"누구나 제 손톱 밑의 가시가 제일 아픈 법이지. 자, 이제 게임을 시작해 볼까?\"\u003cBR/\u003e-초보 고문관-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 2턴간 출혈 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_175",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 가시 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjdfMTgy/MDAxNzU2Mjc4NjE5OTM5.zLMk4IHWhtOAOsQFMZ7RDMaQAzQpfNHyuXEIowVurkwg.QHEphm9zpo36Ta_gNiFrS57rhzjC2W3FQIITrgx0D-0g.PNG/%EA%B0%80%EC%8B%9C%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "작은 가시에 찔린 것으로 생각했지만, \u003cBR/\u003e어째서인지 피가 멈추지 않았다.\u003cBR/\u003e\"누구나 제 손톱 밑의 가시가 제일 아픈 법이지. 자, 이제 게임을 시작해 볼까?\"\u003cBR/\u003e-초보 고문관-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 15% 확률로 2턴간 출혈 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_147",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 공포의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MzFfMjQx/MDAxNzUzOTI0NjE4NDg0.-6I1RmWBJthUWvvtfaNBel4zXxOh3iJH4_6NKuPgZqsg.M8OwpSO0W5uVh7rW4bvhHDb6G50Z7kNfT-OMZEIJ05cg.PNG/%EA%B3%B5%ED%8F%AC%EC%9D%98_%EB%B0%98%EC%A7%80.png",
+                      "description":  "너무 큰 공포에 빠진 도적은 그것으로부터 도망치기 위해 스스로 눈을 찔렀다.\u003cBR/\u003e\"아얏!\"\u003cBR/\u003e-장님 도적-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 12% 확률로 1턴간 실명 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_84",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 권능의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfMjM2/MDAxNzQ5MDI3Njg4NTQ3.zeWkrCskzWkykUtPFQJPCDPmpqQlJfL58wjpYA_0ahAg.zT-AgBdrMWL3fTcvvSSOsWY_WM5l6SXi2f6TH5j2l-wg.PNG/new%EA%B6%8C%EB%8A%A5%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "여신님이 내린 소명을 아직 끝내지 못한\u003cBR/\u003e용사는, 때론 죽음이 피해 간다.\u003cBR/\u003e\"화살이 머리에 박혔는데 왜 안 죽냐고?\u003cBR/\u003e 내 뇌는 아주 작거든! 크하하!\"\u003cBR/\u003e-운이 좋지만, 머리가 나쁜 병사 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "권능, 권능 발동 후 공격력 150% 보호막 2턴 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_107",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 기회의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjZfODgg/MDAxNzUwOTEyODUzMzAx.vMcFN5uKcY47vw6jJOzuvnAY7xxh5SWwKKSgCbEH5vUg.eYYlq4-nPQ2No3DsXklG34kpos_5LSeXYTicjmiMt2Ug.PNG/%EA%B8%B0%ED%9A%8C%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "아주 잠깐이라도 적을 기절시킬 수만 있다면, 얼마든지 승리의 기회를 찾아낼 수 있을 것이다.\u003cBR/\u003e\"가끔 우리 애들에게 쓰고 싶어.\"\u003cBR/\u003e-다섯쌍둥이 아빠-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 1턴간 기절 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_168",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 꿈의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjFfMjIx/MDAxNzU1NzM4NTQ3Njgy.qqBgmDqp3TQLZ64NR5HKfJqixIr8NzKoks7d7ahId2Ig.1NBndkG_lPHkVtLA2PkonNzNlwHpDTzWHsTBW4UR4iQg.PNG/%EA%BF%88%EC%9D%98_%EB%B0%98%EC%A7%80_3.png",
+                      "description":  "불면증에 시달리던 마법사가 굉장한 반지를 만들었다. 하지만 오래지 않아 그 용도가 숙면보다 전투에 더 어울린다는 것을 알았다.\u003cBR/\u003e\"모닝스타로 뒤통수를 후려칠 때까지 깨지 않을걸?\"\u003cBR/\u003e-꿈을 뿌리는 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 12% 확률로 1턴간 수면 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_189",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 독사 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MTFfMyAg/MDAxNzU3NTUzNDk0MDg0.YRz8A3roI15ipZcw5LPHzxRHw8KYrjz9BiVKbodF_MEg.wiV0L1zOv30Duk2iENKMFRveSw8K0kh7jXNS5HeRwqkg.PNG/%EB%8F%85%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "아이사의 암살자들은 독사의 맹독을 반지에 숨겨, \u003cBR/\u003e암살 대상을 제거하기도 한다.\u003cBR/\u003e\"후후후, 피부에 조금만 닿아도 죽는 이 독으로 황제를... 응? 왜 반밖에 안 남아있지?\"\u003cBR/\u003e-황제를 암살하려던 암살자의 유언-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 15% 확률로 2턴간 중독 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_91",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 마법의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTJfMTE5/MDAxNzQ5NzA1NjYxMjk4.nVy-9tOM1udH_p7pyLVl6BmT-kvOF4OMypGkw9Pid2og.tnGX8ljK_G7WknGHMB5x5iwiQeyawh9ZXT98gN_CK9Ug.PNG/%EB%A7%88%EB%B2%95%EC%9D%98_%EB%B0%98%EC%A7%80_.png",
+                      "description":  "마법 반지의 힘을 빌리면, \u003cBR/\u003e상대의 몸에 깃든 축복 하나를 없앨 수 있다.\u003cBR/\u003e\"이로써 저놈은 평생 솔로인 건가?\"\u003cBR/\u003e-진심으로 적을 미워한 한 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 12% 확률로 버프 제거 1개"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_161",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 메두사의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTNfNDYg/MDAxNzU1MDUzMDQ2ODYz.FnQvO40UdVfyga59T0V4mpwQgcxVbz5ms_N6Kg9yjiYg.EfImbcr5ISmjR5UO5XMcYM-YDOpL3K38QBXIZpA-O3gg.PNG/%EB%A9%94%EB%91%90%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "생생한 조각상을 만들고 싶다는 열망에 빠진 조각가는 메두사의 눈으로 반지를 만들었다.\u003cBR/\u003e\"반짝반짝하게 닦아야지. 광이 나는구...\"\u003cBR/\u003e-가장 먼저 돌이 된 조각가-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 1턴간 석화 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_140",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 번뜩이는 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjRfODkg/MDAxNzUzMzI0NDY4MDQy.5RiU8D4IEJNf6tQnJt5T9s1ET5kqn6GfUlGlCYNnYgkg.ndUhKMFapmJ4Z2JgTu-UfJO7vsl4-7OpNQ9Pz-IAwfog.PNG/%EB%B2%88%EB%9C%A9%EC%9D%B4%EB%8A%94_%EB%B0%98%EC%A7%80.png",
+                      "description":  "번쩍이는 번개의 힘을 마법으로 보석에 가두는 연구는 꽤 오래전부터 진행되었다.\u003cBR/\u003e\"찌릿찌릿하게 만들어 주지!\"\u003cBR/\u003e-아일린을 동경하는 여명 용병단의 졸병-\u003cBR/\u003e",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 1턴간 감전 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_200",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 보호의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MjRfMjEg/MDAxNzU4NjgxMzA5NjEx.lmSkk5j6N4ys2FBbCOrtMWUod_OnS019gzSEqWOsGFog.9OS5WU-RUXNUBfPqBoNcp__blfkSapfsPzR7DJ68F5cg.PNG/%EB%B3%B4%ED%98%B8%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "여신의 축복이 담긴 반지는 위험으로부터 착용자를 지켜 주었다.\u003cBR/\u003e\"그 축복. 내가 시험해 보지!\" \u003cBR/\u003e-보급으로 나온 치킨을 훔쳐 먹다 걸린 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 방어력 10% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_195",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 복수의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MThfMjAz/MDAxNzU4MTU3NDU3NTg2.LxekhLsFujfL1QkonINWXbbCpeOOl_tCXZLH9cbLQ30g.H8P0qkb4bj-9fXwr78ogHBoK-rF44c8NQckOJCoqX3Ug.PNG/%EB%B3%B5%EC%88%98%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "원수를 향해 날리는 일격은 더 치명적이고 강력했다.\u003cBR/\u003e\"용서는 신께 빌어라. 난 신께 보내줄 테니.\"",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 피해량 6% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_68",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 부활의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjJfMjM0/MDAxNzQ3ODg4OTg5Mzc3.IjX6PkEUw0zHOLc60ZZhrYN8lOmp34uPYqT4eHId_ogg.XgErCnbU73Zb2qkDSwr_eFrbkOkwCW1B8RG_UKXrcAAg.PNG/%EB%B6%80%ED%99%9C%EC%9D%98_%EB%B0%98%EC%A7%80.png",
+                      "description":  "사신의 환심을 사면, 한 번은 죽음의 늪에서\u003cBR/\u003e빠져나온다는 미신이 있다.\u003cBR/\u003e\"바나나 껍질에 미끄러져 죽었다고? 와하하,\u003cBR/\u003e너, 정말 웃기는 녀석이구나?\"\u003cBR/\u003e- 사신을 만난 모험가 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "사망 시 생명력 100%로 1회 부활 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_77",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 불사의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MzBfMjY1/MDAxNzQ4NTkwMjY2MDEz.EXRtW3DPZLWF7xNSyNzjq-mt6g97mjA9s1j1fy1Mu3gg.UmLTx8JOAeHK8OGebFA6R5vLyaXxoiYlMy7XDpJiYlIg.PNG/%EB%B6%88%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "죽음조차 굴복시킬 수 없는 강한 의지는,\u003cBR/\u003e때론 심장이 멈춘 자의 몸을 움직이게 만들기도 한다.\u003cBR/\u003e\"물에 빠져도, 불구덩이에 떨어져도, 칼에 맞아도,\u003cBR/\u003e독을 먹어도 안 죽었으니, 이제 높은데서 떨어져 볼까?\"\u003cBR/\u003e- 네 번의 죽음을 극복했으나, 다섯 번째에는 죽은 모험가 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "사망 시 불사 3턴 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_182",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 샐러맨더의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDRfMjky/MDAxNzU2OTUwMzA1MjQ4.A0pDRGVjW5b2xMp0B7M8GItvLf-PTDA8THeabNkC_-cg.CInGVzNHj9_FgpjxsPoLjefpKfbWVjZM_yZAGuGtGawg.PNG/%EC%83%90%EB%9F%AC%EB%A7%A8%EB%8D%94%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "불의 도마뱀은 종종 마력이 담긴 반지 안에서 잠든다.\u003cBR/\u003e\"이 녀석이 깰 때마다 손을 데고 말아. \u003cBR/\u003e그래서 어지간한 불은 안뜨거워.\" \u003cBR/\u003e-샐러맨더를 키우는 소녀-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 15% 확률로 2턴간 화상 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_154",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 설원의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDdfMTk5/MDAxNzU0NTI5MjczNTM2.2hIQF8oZxK9_DFkNSejPWWJwfNEzG4KFsFvUO-czRiAg.pG1A4sFZjQ7DoYkLMFiT0_S_X5dkvUeHJVHXOZDjAJkg.PNG/%EC%84%A4%EC%9B%90%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "라니아 여왕은 그녀의 부하들이 설원 밖에서도 활동할 수 있도록 설원의 힘이 담긴 반지를 만들었다.\u003cBR/\u003e\"일사병 걸릴 것 같으면, 바로 돌아오너라.\"\u003cBR/\u003e-프루나를 겔리두스 탐색에 내보내며. 라니아-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 12% 확률로 1턴간 빙결 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_212",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 수호의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMTBfMTM1/MDAxNzYwMDc2NDE1MjA2.cnLbONsvzkYY0EzIH6Q6mvlS9-PHSWkmPJ4lySF_iiQg.imsEEQTZ4798cxKMFaCSvk786S73__vMXtG3yoNlPJIg.PNG/%EC%88%98%ED%98%B8%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "마법을 사용해 적의 공격으로부터 자신을 보호하는 건, \u003cBR/\u003e마법사들의 특권이었다.\u003cBR/\u003e그런데 일부 마법사가 그 마법을 반지에 담는 실험에 성공했다.",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 막기 확률 10% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_97",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 시간의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTlfOTEg/MDAxNzUwMjk3NDEyNzEx.KGBEgc4j0kuu7k-DMDWfomCoHjIx3RcQyuenDT6fFT8g.RC3Y_lbknEcrFlLpRqgVWnxb37mf63U0UFq-Pwe_Uo0g.PNG/%EC%8B%9C%EA%B0%84%EC%9D%98_%EB%B0%98%EC%A7%80_.png",
+                      "description":  "시간의 힘이 담긴 반지는 상대가 지닌 축복의 시간을 조작하여 줄여버리기도 한다.\u003cBR/\u003e\"아니, 상대방보다 내 나이를 10살만 젊게 해주면 좋겠는데...\" \u003cBR/\u003e-독신 기사의 넋두리-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 12% 확률로 턴제 버프 1턴 감소"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_221",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 자연의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjNfNzAg/MDAxNzYxMTgxMTc4NjA1._STLI0V-Z6kpi5LskEYvu7MUni8Nev-XlmFkO6MshE4g.JW6p1YReJj_quRs2CM4HTPxNViRgySe8d0Xgnkbme7wg.PNG/%EC%9E%90%EC%97%B0%EC%9D%98%EB%B0%98%EC%A7%801.png",
+                      "description":  "자연의 힘이 담긴 반지는 심신을 안정시키고 활력을 준다.\u003cBR/\u003e\"하지만 이런 반지보단 휴가가 필요하단 말이다!\"\u003cBR/\u003e-철야의 대가로 자연의 반지를 받은 직장인의 절규-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 생명력 10% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_131",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 재앙의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTdfMjQ1/MDAxNzUyNzE2Nzk1MDc0.ZC07prfSruSbD0SqMQ38sGONFXPoDV9xXZyiH1mjLvEg.JBeMtbAHMYTe4hLeXqb0BQivJX9mkn0U8_OyCZLc6SAg.PNG/%EC%9E%AC%EC%95%99%EC%9D%98_%EB%B0%98%EC%A7%80.png",
+                      "description":  "재앙은 눈에 보이지 않지만, 그 징조를 느낄 수 있다.\u003cBR/\u003e\"거대한 재앙과 만나면, 몸이 굳고 말아. \u003cBR/\u003e고양이 앞의 쥐처럼 말이야.\"\u003cBR/\u003e-꼬리 털을 정리하며, 데이지-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 1턴간 마비 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_112",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 저주의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDNfMjQg/MDAxNzUxNTEwNTI3Njcy.I1yEul50qMgFSgoVMeFHu_s0DOrQY2WIhJOFVB-Q-ZAg.TTKoKpBL-TzKqaIFyyUbzkUbX7urFJMan3vSOBOtzLog.PNG/%EC%A0%80%EC%A3%BC%EC%9D%98_%EB%B0%98%EC%A7%80.png",
+                      "description":  "그 저주받은 반지는 상대의 언어 체계를 순간 붕괴시켜 말을 못 하게 만들었다.\u003cBR/\u003e\"가끔 우리 대장에게 쓰고 싶어.\"\u003cBR/\u003e-말 많은 상사를 둔 수비병-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 12% 확률로 1턴간 침묵 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_231",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 저항의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMDNfMTE0/MDAxNzYyMTYzNTcxMTA3.cm3FZdq73QpUTKMXHBLX_bxVp2LbNkkC1sEZBWvVCnUg.iYweyvA_HNEcLSNFKNwbxVbVOBhPziYJQILxjZsHe10g.PNG/%EC%A0%80%ED%95%AD%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "전투 중, 실명하거나, 돌이 되거나, 잠에 빠진다면,\u003cBR/\u003e이는 자신 뿐 아니라, 아군 모두를 위험하게 만들 터였다.\u003cBR/\u003e\"따라 합니다! 잠들면 죽는다! 동기야 잠 깨라!\"\u003cBR/\u003e-기사단 조교-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 효과 저항 15% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_226",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 적중의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjhfMjk1/MDAxNzYxNjE0ODc1MzMw.DHRoK_Nb-PutmUcqD9gRaFtA7YGm5SQ4IuzY0mqro9kg.39g0Z27t1brS74lB455Sx8ft1BjB-NJYOD9NchTSaMgg.PNG/%EC%A0%81%EC%A4%91%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "매번 사냥감을 놓친 사냥꾼은 수상한 마법사에게서 백발백중의 마법 반지를 구입했다.\u003cBR/\u003e\"후후후, 좋은 물건 있어요.\"\u003cBR/\u003e-수상한 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 효과 적중 15% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_120",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 죽음의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTBfMjM4/MDAxNzUyMTIzNzM4MjE1.3d2-OJ_nqu70uUvd0KROXGQxDcckcRVpvYtjqNA-y_0g.5JWG8PT_Q38rrR8DSflMdTLzDmHlMKCSlwHG3s2cdMwg.PNG/%EC%A3%BD%EC%9D%8C%2C_%EC%9E%90%EC%97%B0%2C_%ED%96%89%EC%9A%B4%EC%9D%98%EB%B0%98%EC%A7%807.png",
+                      "description":  "죽음의 정령을 가둔 반지가 향한 자는, 반드시 죽음이 찾아온다는 전설이 있다.\u003cBR/\u003e\"풀어줘... 너무 무섭잖아...\"\u003cBR/\u003e-아침마다 혹시 반지를 똑바로 볼까 봐 겁에 질린 견습 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 6% 확률로 3턴간 즉사 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_215",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 집중의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMTZfNjMg/MDAxNzYwNTc2MzQ0Nzg2.tmsCSXe1uFQph8SkJxjTqqMM82QfDnKI3XM3o2APQwog.rH7Xl1ytTaVBEEbWbMpDjYJXD9hMwoZ7VsGDoSUYfxsg.PNG/%EC%A7%91%EC%A4%91%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "극한의 집중력을 가진 전사는 근육의 움직임과 \u003cBR/\u003e피의 흐름을 감지하고 그 속에서 약점을 찾았다.\u003cBR/\u003e\"네 녀석! 왼쪽 어깨에 담이 들었구나!\"\u003cBR/\u003e-퇴역 후 의사로 성공한 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 약점 공격 확률 12% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_207",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "고급 행운의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "고급",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMDJfMjcw/MDAxNzU5Mzg1MzQxMzE1.Qt2L1dm9_E_VqAhD1VlS3H03pJxtyt_bs6qzAqlVERcg.Ym3l-gv9c27Q54kbA13gSQc9Vii4BJ2gToMz1qK8Zy0g.PNG/%ED%96%89%EC%9A%B4%EC%9D%98%EB%B0%98%EC%A7%804.png",
+                      "description":  "충분한 행운이 따라준다면, \u003cBR/\u003e장님이 휘두른 칼에 용의 머리가 떨어질 수도 있다.\u003cBR/\u003e\"내가 돌부리에 걸려 넘어지며 검을 휘둘렀는데, 용 머리가 \u0027툭\u0027 떨어졌다니까?\"\u003cBR/\u003e- 대수해의 장님 검객-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "2.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 치명타 확률 10% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_148",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "공포의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MzFfMTIg/MDAxNzUzOTI0NjczMzkw.VJLzGwpD-mksuaiFuCMiyqmZD8ISYMgOjjoZ8C-hjaog.-Pjk4odAMaicz9mjYcrgt0G-WdcyXH_vsNVx1XTZXhAg.PNG/%EA%B3%B5%ED%8F%AC%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "너무 큰 공포에 빠진 도적은 그것으로부터 도망치기 위해 스스로 눈을 찔렀다.\u003cBR/\u003e\"아얏!\"\u003cBR/\u003e-장님 도적-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 8% 확률로 1턴간 실명 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_85",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "권능의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfMjAg/MDAxNzQ5MDI3ODI2MDEz.4M01e52y_DgHOfnILd5kc7FWHEujjm-AuokfT6doI8Eg.l22EvE8hb7ntZVTFWflHapJBoD55JoQWk6huHy6WWHwg.PNG/new%EA%B6%8C%EB%8A%A5%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "여신님이 내린 소명을 아직 끝내지 못한\u003cBR/\u003e용사는, 때론 죽음이 피해 간다.\u003cBR/\u003e\"화살이 머리에 박혔는데 왜 안 죽냐고?\u003cBR/\u003e 내 뇌는 아주 작거든! 크하하!\"\u003cBR/\u003e-운이 좋지만, 머리가 나쁜 병사 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "권능, 권능 발동 후 공격력 75% 보호막 2턴 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_106",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "기회의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjZfMzQg/MDAxNzUwOTEyNzcwNTgw.8V_m-kQeCL7iXLh5gpxUOtPxDkXIZTO2d9ZMhaOpiFMg.nKE2b9N6vpd664IZmrXPD6TYziT-8AEiHMGThsiEzKUg.PNG/%EA%B8%B0%ED%9A%8C%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "아주 잠깐이라도 적을 기절시킬 수만 있다면, 얼마든지 승리의 기회를 찾아낼 수 있을 것이다.\u003cBR/\u003e\"가끔 우리 애들에게 쓰고 싶어.\"\u003cBR/\u003e-다섯쌍둥이 아빠-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 6% 확률로 1턴간 기절 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_169",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "꿈의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjFfMjUz/MDAxNzU1NzM4NTkzNDQ1.RXTyD6jyo97FhvcdbZnHDp1sIaJ2I7focU7r3YyZuwQg.hPY_Pgph_vRCJPf_RihLVqp8Oy6HUuWGYEfkr4PeMw8g.PNG/%EA%BF%88%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "불면증에 시달리던 마법사가 굉장한 반지를 만들었다. 하지만 오래지 않아 그 용도가 숙면보다 전투에 더 어울린다는 것을 알았다.\u003cBR/\u003e\"모닝스타로 뒤통수를 후려칠 때까지 깨지 않을걸?\"\u003cBR/\u003e-꿈을 뿌리는 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 8% 확률로 1턴간 수면 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_177",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 가시 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjdfMjky/MDAxNzU2Mjc4NzQyMTI2.RlKEaDL8pnLUtmzxTMRw5_6wS9fnaQGDBqgkvjIcTJEg.ttHTd3YEk9vOxhUdE5fP6tabY7HY2UJtYaQXc-6EnFAg.PNG/%EA%B0%80%EC%8B%9C%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "작은 가시에 찔린 것으로 생각했지만, \u003cBR/\u003e어째서인지 피가 멈추지 않았다.\u003cBR/\u003e\"누구나 제 손톱 밑의 가시가 제일 아픈 법이지. 자, 이제 게임을 시작해 볼까?\"\u003cBR/\u003e-초보 고문관-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 5% 확률로 2턴간 출혈 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_149",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 공포의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MzFfMjU0/MDAxNzUzOTI0NzI1MTEy.Veet9Lrh8a6iNZ7bnT-wgA2JZrFvpeLiXdmUAwpYoY0g.4djLUUmZV9U4xOu-pL4NyylpqHEvrgZhq8VgFpPkbfIg.PNG/%EA%B3%B5%ED%8F%AC%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "너무 큰 공포에 빠진 도적은 그것으로부터 도망치기 위해 스스로 눈을 찔렀다.\u003cBR/\u003e\"아얏!\"\u003cBR/\u003e-장님 도적-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 1턴간 실명 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_86",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 권능의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MDRfMjE4/MDAxNzQ5MDI3OTA1MDEz.9h8FHhO_nTuCO3DwkXqmwtlGfwkPXL_-AVgrOLomWEog.ax623GRHOCm9htk9a5FLfGxjuop6w_aQUk_cjVC5D9gg.PNG/%EA%B6%8C%EB%8A%A5%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "여신님이 내린 소명을 아직 끝내지 못한\u003cBR/\u003e용사는, 때론 죽음이 피해 간다.\u003cBR/\u003e\"화살이 머리에 박혔는데 왜 안 죽냐고?\u003cBR/\u003e 내 뇌는 아주 작거든! 크하하!\"\u003cBR/\u003e-운이 좋지만, 머리가 나쁜 병사 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "권능, 권능 발동 후 공격력 30% 보호막 2턴 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_105",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 기회의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MjZfMjM3/MDAxNzUwOTEyNjkxNDY4.vvhNLj4JbBtshup8KFXwscslc47HJwqL8sB_aBJ32jYg.QcT0BVRyBTdxSi1vZtRIgPbumylGf45Xn4vbHKMhvvcg.PNG/%EA%B8%B0%ED%9A%8C%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "아주 잠깐이라도 적을 기절시킬 수만 있다면, 얼마든지 승리의 기회를 찾아낼 수 있을 것이다.\u003cBR/\u003e\"가끔 우리 애들에게 쓰고 싶어.\"\u003cBR/\u003e-다섯쌍둥이 아빠-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 3% 확률로 1턴간 기절 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_170",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 꿈의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MjFfMjE0/MDAxNzU1NzM4NjkwODcz.xxEc5NCfpuqO6ZUT4Zb5M6ww62CPNFdLXFwXTo7Hd0cg.vOVbAByf2u5woXOfl3vYymDIs1UIAnUfGtT8w2-Eyawg.PNG/%EA%BF%88%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "불면증에 시달리던 마법사가 굉장한 반지를 만들었다. 하지만 오래지 않아 그 용도가 숙면보다 전투에 더 어울린다는 것을 알았다.\u003cBR/\u003e\"모닝스타로 뒤통수를 후려칠 때까지 깨지 않을걸?\"\u003cBR/\u003e-꿈을 뿌리는 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 1턴간 수면 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_191",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 독사 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MTFfMjc0/MDAxNzU3NTUzNTg2MDIy.QS91RgqmDKJXnx8Bqx256-LRyjCA9okWl2NKa8Y-NWog.t_zrcavcsfmiY2By5q3ht0eDhtZ2HLIRT-muaW1Ln1wg.PNG/%EB%8F%85%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "아이사의 암살자들은 독사의 맹독을 반지에 숨겨, \u003cBR/\u003e암살 대상을 제거하기도 한다.\u003cBR/\u003e\"후후후, 피부에 조금만 닿아도 죽는 이 독으로 황제를... 응? 왜 반밖에 안 남아있지?\"\u003cBR/\u003e-황제를 암살하려던 암살자의 유언-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 5% 확률로 2턴간 중독 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_93",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 마법의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTJfMjE2/MDAxNzQ5NzA1ODIwNTY1.XP7p9-aO1un1fz1LgjhCBbiO5Z68K1aPbXt2grPvbpQg.hNFlnAo-M_lafxwOVblm7PPfcA4vzURBifULpmnG308g.PNG/%EB%A7%88%EB%B2%95%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "마법 반지의 힘을 빌리면, \u003cBR/\u003e상대의 몸에 깃든 축복 하나를 없앨 수 있다.\u003cBR/\u003e\"이로써 저놈은 평생 솔로인 건가?\"\u003cBR/\u003e-진심으로 적을 미워한 한 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 버프 제거 1개"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_163",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 메두사의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTNfMTMz/MDAxNzU1MDUzMTQ0NzYx.tfQ180NYvueuXk8oJnN_MYS6Pk-UAAted0tmTdkuKcQg.ENHhuDqxTLX0gxIJxwfBAQyvahIHhNxpt8dhOQsHGuAg.PNG/%EB%A9%94%EB%91%90%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "생생한 조각상을 만들고 싶다는 열망에 빠진 조각가는 메두사의 눈으로 반지를 만들었다.\u003cBR/\u003e\"반짝반짝하게 닦아야지. 광이 나는구...\"\u003cBR/\u003e-가장 먼저 돌이 된 조각가-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 3% 확률로 1턴간 석화 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_142",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 번뜩이는 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjRfMjIz/MDAxNzUzMzI0NjExOTAy.hLwPG5V5FEaGJF7btC0XrWdJxn8mZMQcwPsPMmNn2mgg.UEWa98dxRumE-LTq48WwgQJmki6e_KoXZ430q2UTQEQg.PNG/%EB%B2%88%EB%9C%A9%EC%9D%B4%EB%8A%94_%EB%B0%98%EC%A7%803.png",
+                      "description":  "번쩍이는 번개의 힘을 마법으로 보석에 가두는 연구는 꽤 오래전부터 진행되었다.\u003cBR/\u003e\"찌릿찌릿하게 만들어 주지!\"\u003cBR/\u003e-아일린을 동경하는 여명 용병단의 졸병-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 3% 확률로 1턴간 감전 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_202",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 보호의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MjRfMjU0/MDAxNzU4NjgxNDU5Mjg5.nSGmPyqIBDbiD5XPgdZjWf2iAUn2Qcz_iAgaqvN4vpsg.f_B1_exTuoVCP9UfDx8Pbf5Tiu1iqS-1fC_-9ruZTmwg.PNG/%EB%B3%B4%ED%98%B8%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "여신의 축복이 담긴 반지는 위험으로부터 착용자를 지켜 주었다.\u003cBR/\u003e\"그 축복. 내가 시험해 보지!\" \u003cBR/\u003e-보급으로 나온 치킨을 훔쳐 먹다 걸린 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 방어력 3% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_197",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 복수의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MThfMjY0/MDAxNzU4MTU3NjAyNTI0.8VDewv3FiHgAz9OPHO8LSjzepMom_B0Y2dRdADRVGNkg.oGOd5VHukNwMIrtdFtfouB8YnhcFuP-rzQvamhvsJn8g.PNG/%EB%B3%B5%EC%88%98%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "원수를 향해 날리는 일격은 더 치명적이고 강력했다.\u003cBR/\u003e\"용서는 신께 빌어라. 난 신께 보내줄 테니.\"",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 피해량 2% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_70",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 부활의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjJfMTky/MDAxNzQ3ODg5MjM2OTA5.7TakcXilf5UoWXza7EwqmrzH3DzRcHR6kXQQPSObHtYg.qhdX7L1i1TsnsFySOU8oK6wHfDwdHam1GCTLviBcylMg.PNG/%EB%B6%80%ED%99%9C%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "사신의 환심을 사면, 한 번은 죽음의 늪에서\u003cBR/\u003e빠져나온다는 미신이 있다.\u003cBR/\u003e\"바나나 껍질에 미끄러져 죽었다고? 와하하,\u003cBR/\u003e너, 정말 웃기는 녀석이구나?\"\u003cBR/\u003e- 사신을 만난 모험가 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "사망 시 생명력 25%로 1회 부활 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_79",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 불사의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MzBfOTcg/MDAxNzQ4NTkwNTgwMjM0.4Uc_F706MF8KZvKATjTDJqBTvBEQHUa7QJreptGkrvQg.fqjSHZOt38JkVDzU7yTaSJHToNSdmpqwZ_fPMA-mPTwg.PNG/%EB%B6%88%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%80.png",
+                      "description":  "죽음조차 굴복시킬 수 없는 강한 의지는,\u003cBR/\u003e때론 심장이 멈춘 자의 몸을 움직이게 만들기도 한다.\u003cBR/\u003e\"물에 빠져도, 불구덩이에 떨어져도, 칼에 맞아도,\u003cBR/\u003e독을 먹어도 안 죽었으니, 이제 높은데서 떨어져 볼까?\"\u003cBR/\u003e- 네 번의 죽음을 극복했으나, 다섯 번째에는 죽은 모험가 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "사망 시 불사 1턴 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_184",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 샐러맨더의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDRfMTEz/MDAxNzU2OTUwNDM4NDk3.SsqxJMtn-pOpHvcVbmQscfjQPv4UcnAbIlPDHqt-YG8g.sw4zn6Vxa618w2AOtl_RAaE6VhH57-i03Mxi6DMG_9gg.PNG/%EC%83%90%EB%9F%AC%EB%A7%A8%EB%8D%94%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "불의 도마뱀은 종종 마력이 담긴 반지 안에서 잠든다.\u003cBR/\u003e\"이 녀석이 깰 때마다 손을 데고 말아. \u003cBR/\u003e그래서 어지간한 불은 안뜨거워.\" \u003cBR/\u003e-샐러맨더를 키우는 소녀-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 5% 확률로 2턴간 화상 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_156",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 설원의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDdfMjgy/MDAxNzU0NTI5NzQ1NDg4.Dhc0gd_d8IawiH_h_j7e-kiHBPmbKZCCQAXvAuPKpDcg.iU0hBGm8eCvay-kXOBaU2i3Ut0e3JFTkEvkFGmzBTEsg.PNG/%EC%84%A4%EC%9B%90%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "라니아 여왕은 그녀의 부하들이 설원 밖에서도 활동할 수 있도록 설원의 힘이 담긴 반지를 만들었다.\u003cBR/\u003e\"일사병 걸릴 것 같으면, 바로 돌아오너라.\"\u003cBR/\u003e-프루나를 겔리두스 탐색에 내보내며. 라니아-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 1턴간 빙결 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_214",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 수호의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMTBfMTcx/MDAxNzYwMDc2NjY2MTAx.XQfOWAciF0jvB09j338589OMqMM3YKojMe46NmtkVtkg.VuNDNDSfF3H9l_vSQOkqv0FaXrXyRSRS-qs9fUnbCokg.PNG/%EC%88%98%ED%98%B8%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "마법을 사용해 적의 공격으로부터 자신을 보호하는 건, \u003cBR/\u003e마법사들의 특권이었다.\u003cBR/\u003e그런데 일부 마법사가 그 마법을 반지에 담는 실험에 성공했다.",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 막기 확률 3% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_99",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 시간의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTlfMTU1/MDAxNzUwMjk3NjM4NDY5.lwW0XJr3Y2z0P50R_Av43ACDnSmSP-8Gs-YLfn3oWhgg.QSh28zQg7j0uj9zYFOGRzHLG9D8oiKK1BFpJDTUt3X8g.PNG/%EC%8B%9C%EA%B0%84%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "시간의 힘이 담긴 반지는 상대가 지닌 축복의 시간을 조작하여 줄여버리기도 한다.\u003cBR/\u003e\"아니, 상대방보다 내 나이를 10살만 젊게 해주면 좋겠는데...\" \u003cBR/\u003e-독신 기사의 넋두리-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 턴제 버프 1턴 감소"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_223",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 자연의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjNfMjEz/MDAxNzYxMTgxMjc0NjQz.KDMnwXx3z7hpw-BIoClL0hjJ-1V1mxai9VZNU1PpKu8g.3vgF5cDNeZhFz-GiSqJVHBHd7lvgFuBJ3IT1cNyb2fog.PNG/%EC%9E%90%EC%97%B0%EC%9D%98%EB%B0%98%EC%A7%803.png",
+                      "description":  "자연의 힘이 담긴 반지는 심신을 안정시키고 활력을 준다.\u003cBR/\u003e\"하지만 이런 반지보단 휴가가 필요하단 말이다!\"\u003cBR/\u003e-철야의 대가로 자연의 반지를 받은 직장인의 절규-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 생명력 3% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_133",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 재앙의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTdfMTg0/MDAxNzUyNzE2OTQzODc5.zHHNH8XBvLvjEjmD_v6ldhqelzAbiO8VK5Al4pe3IWgg.ANXzZ6zjOB-WMywFci96CL7x66ppBfM19U6sGDwnXswg.PNG/%EC%9E%AC%EC%95%99%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "재앙은 눈에 보이지 않지만, 그 징조를 느낄 수 있다.\u003cBR/\u003e\"거대한 재앙과 만나면, 몸이 굳고 말아. \u003cBR/\u003e고양이 앞의 쥐처럼 말이야.\"\u003cBR/\u003e-꼬리 털을 정리하며, 데이지-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 3% 확률로 1턴간 마비 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_114",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 저주의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDNfMjQ2/MDAxNzUxNTEwODEyNTk0.wZyCnOGJwdqmRxQF04kTJex3GXVUuIfpDed2xKpv8ZIg.4wS7hE3QFCEcoFzINHhglIJPPxfJzNs0UfKond8-uAIg.PNG/%EC%A0%80%EC%A3%BC%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "그 저주받은 반지는 상대의 언어 체계를 순간 붕괴시켜 말을 못 하게 만들었다.\u003cBR/\u003e\"가끔 우리 대장에게 쓰고 싶어.\"\u003cBR/\u003e-말 많은 상사를 둔 수비병-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 1턴간 침묵 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_233",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 저항의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMDNfMTgz/MDAxNzYyMTYzNjYxMjk5.feMsEAEjkW7kOyUK0W4MTATo781ATq7NxNK-YzZ12ekg.sS2yvMzcZbWlgOe59qVxZ6LVvCoYkV8grFtRfSyfFJ4g.PNG/%EC%A0%80%ED%95%AD%EC%9D%98_%EB%B0%98%EC%A7%80_3.png",
+                      "description":  "전투 중, 실명하거나, 돌이 되거나, 잠에 빠진다면,\u003cBR/\u003e이는 자신 뿐 아니라, 아군 모두를 위험하게 만들 터였다.\u003cBR/\u003e\"따라 합니다! 잠들면 죽는다! 동기야 잠 깨라!\"\u003cBR/\u003e-기사단 조교-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 효과 저항 5% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_229",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 적중의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjhfNTIg/MDAxNzYxNjE1MDA0Njkx.V_zqW5BIvhxpZbx1QzYHP_2xKGO3eED-5B37B_Gag9sg.x_GHZLh32gR02UbOq02S3FGP18r83XHIJFMW9xSv7oYg.PNG/%EC%A0%81%EC%A4%91%EC%9D%98_%EB%B0%98%EC%A7%803.png",
+                      "description":  "매번 사냥감을 놓친 사냥꾼은 수상한 마법사에게서 백발백중의 마법 반지를 구입했다.\u003cBR/\u003e\"후후후, 좋은 물건 있어요.\"\u003cBR/\u003e-수상한 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 효과 적중 5% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_122",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 죽음의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTBfNTkg/MDAxNzUyMTIzOTA1MTUz.hnTO51-D9hWidLpkk_tCj4YHglr1XhGmvbkTDG3pItAg.8h-AdZmTRFXI0IwfyXvZCwGM6umYm4-3fGeNvNsQ-IYg.PNG/%EC%A3%BD%EC%9D%8C%2C_%EC%9E%90%EC%97%B0%2C_%ED%96%89%EC%9A%B4%EC%9D%98%EB%B0%98%EC%A7%809.png",
+                      "description":  "죽음의 정령을 가둔 반지가 향한 자는, 반드시 죽음이 찾아온다는 전설이 있다.\u003cBR/\u003e\"풀어줘... 너무 무섭잖아...\"\u003cBR/\u003e-아침마다 혹시 반지를 똑바로 볼까 봐 겁에 질린 견습 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 2% 확률로 3턴간 즉사 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_217",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 집중의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMTZfMjgy/MDAxNzYwNTc2NDg0NTg3.mAgWUXfczMmx6PYsXuEZRf5heXF4ZAbi2R0IjnUqmVMg.Hnem6cP5F2H1YSyj6Em9eNOqdCPluWN0rhtWUxp3dkUg.PNG/%EC%A7%91%EC%A4%91%EC%9D%98_%EB%B0%98%EC%A7%801.png",
+                      "description":  "극한의 집중력을 가진 전사는 근육의 움직임과 \u003cBR/\u003e피의 흐름을 감지하고 그 속에서 약점을 찾았다.\u003cBR/\u003e\"네 녀석! 왼쪽 어깨에 담이 들었구나!\"\u003cBR/\u003e-퇴역 후 의사로 성공한 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 약점 공격 확률 4% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_209",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "낡은 행운의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "낡은",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMDJfMTE0/MDAxNzU5Mzg1NDg5NjUw.dW4YQBb-HcJZL3uaP83ntWo_wV38XjDiDpGOA9Mwqdcg.zL77PYBLL9ydoGunPWdky_ziMtAvc2EdvYsj9pFvPOAg.PNG/%ED%96%89%EC%9A%B4%EC%9D%98%EB%B0%98%EC%A7%806.png",
+                      "description":  "충분한 행운이 따라준다면, \u003cBR/\u003e장님이 휘두른 칼에 용의 머리가 떨어질 수도 있다.\u003cBR/\u003e\"내가 돌부리에 걸려 넘어지며 검을 휘둘렀는데, 용 머리가 \u0027툭\u0027 떨어졌다니까?\"\u003cBR/\u003e- 대수해의 장님 검객-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "0.5%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 치명타 확률 3% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_190",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "독사 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MTFfMTI5/MDAxNzU3NTUzNTM5MjI4._RkwEOzHlBGof-YsM5J-z1Y1XEaVS9YvD55WHNLNSBkg.LhvBBKUFPj-410Cs14qfMt_NK2FdpYCciIzun97hOysg.PNG/%EB%8F%85%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "아이사의 암살자들은 독사의 맹독을 반지에 숨겨, \u003cBR/\u003e암살 대상을 제거하기도 한다.\u003cBR/\u003e\"후후후, 피부에 조금만 닿아도 죽는 이 독으로 황제를... 응? 왜 반밖에 안 남아있지?\"\u003cBR/\u003e-황제를 암살하려던 암살자의 유언-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 2턴간 중독 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_92",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "마법의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTJfMjIx/MDAxNzQ5NzA1NzU4MjE5.WLSdrngie5kka7wY4un5ufYwQ0-XYBhxufsK_dKhv6Ig.sKWEiTSYKruAb9RKcLg0Wr6eFwhsBBD4AnfwXno3rjEg.PNG/%EB%A7%88%EB%B2%95%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "마법 반지의 힘을 빌리면, \u003cBR/\u003e상대의 몸에 깃든 축복 하나를 없앨 수 있다.\u003cBR/\u003e\"이로써 저놈은 평생 솔로인 건가?\"\u003cBR/\u003e-진심으로 적을 미워한 한 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 8% 확률로 버프 제거 1개"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_162",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "메두사의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MTNfMTk3/MDAxNzU1MDUzMDkwNjQ1.aqJVCjFME8BmT2dZov_lQN_BdF-WJn4cddSkmhCXFCwg.gkXUkl8KECLEax14Zk38QBWRqPAZe2fBO0Dff2vbYUog.PNG/%EB%A9%94%EB%91%90%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "생생한 조각상을 만들고 싶다는 열망에 빠진 조각가는 메두사의 눈으로 반지를 만들었다.\u003cBR/\u003e\"반짝반짝하게 닦아야지. 광이 나는구...\"\u003cBR/\u003e-가장 먼저 돌이 된 조각가-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 6% 확률로 1턴간 석화 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_141",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "번뜩이는 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MjRfMjc0/MDAxNzUzMzI0NTQ2NTM4.q1jT7BIpdHmJ4hUElBC-AxoJf9dRP0UaAIHS_2TpWV0g.x9xZY0BUAENaegIHN-A_0RBm9vvRv9bcnTJkjwoJktEg.PNG/%EB%B2%88%EB%9C%A9%EC%9D%B4%EB%8A%94_%EB%B0%98%EC%A7%802.png",
+                      "description":  "번쩍이는 번개의 힘을 마법으로 보석에 가두는 연구는 꽤 오래전부터 진행되었다.\u003cBR/\u003e\"찌릿찌릿하게 만들어 주지!\"\u003cBR/\u003e-아일린을 동경하는 여명 용병단의 졸병-\u003cBR/\u003e",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 6% 확률로 1턴간 감전 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_201",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "보호의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MjRfOTMg/MDAxNzU4NjgxNDExNjM3.5XIZLC0shnbd2lIIteBHPNFXN1lIeBWNDnO1oTuOJ88g.XWgDS6bxASxvmtPQFWyFqZr3ZBiBXAFMC6QVDs-W-Bkg.PNG/%EB%B3%B4%ED%98%B8%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "여신의 축복이 담긴 반지는 위험으로부터 착용자를 지켜 주었다.\u003cBR/\u003e\"그 축복. 내가 시험해 보지!\" \u003cBR/\u003e-보급으로 나온 치킨을 훔쳐 먹다 걸린 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 방어력 6% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_196",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "복수의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MThfMTg3/MDAxNzU4MTU3NTIzNzEx.NLHxx9uavQGzQu4dlskVZUqZIo2lo-a5HQdY5B4vPRog.EoZFpuBC4_9pdz7oFdtDPm5JBY7lHNMHQCzJDrVSQz0g.PNG/%EB%B3%B5%EC%88%98%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "원수를 향해 날리는 일격은 더 치명적이고 강력했다.\u003cBR/\u003e\"용서는 신께 빌어라. 난 신께 보내줄 테니.\"",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 피해량 4% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_69",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "부활의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MjJfMTkg/MDAxNzQ3ODg5MTIwNzA1.LENODIKCnIiQmC9pdU9pizrP_GQ8J_zuKqdE9wu1WOIg.mRUCseWy5V0TC38_UB2Dc501pqFVSoNGPwYuHHzoNU0g.PNG/%EB%B6%80%ED%99%9C%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "사신의 환심을 사면, 한 번은 죽음의 늪에서\u003cBR/\u003e빠져나온다는 미신이 있다.\u003cBR/\u003e\"바나나 껍질에 미끄러져 죽었다고? 와하하,\u003cBR/\u003e너, 정말 웃기는 녀석이구나?\"\u003cBR/\u003e- 사신을 만난 모험가 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "사망 시 생명력 50%로 1회 부활 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_78",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "불사의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA1MzBfMjMy/MDAxNzQ4NTkwNDgwNDk1.58Mpr5DlNZyRbCSS1YPCi7r_HbtHXkI8LF_G3Mim_vsg._zT5DOIU71GAeDIF3Ec_orq2m0WVypDD60XTkLq94n8g.PNG/%EB%B6%88%EC%82%AC%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "죽음조차 굴복시킬 수 없는 강한 의지는,\u003cBR/\u003e때론 심장이 멈춘 자의 몸을 움직이게 만들기도 한다.\u003cBR/\u003e\"물에 빠져도, 불구덩이에 떨어져도, 칼에 맞아도,\u003cBR/\u003e독을 먹어도 안 죽었으니, 이제 높은데서 떨어져 볼까?\"\u003cBR/\u003e- 네 번의 죽음을 극복했으나, 다섯 번째에는 죽은 모험가 -",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "사망 시 불사 2턴 (영웅의 패시브와 중복 적용 불가)"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_183",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "샐러맨더의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA5MDRfMjQx/MDAxNzU2OTUwMzY2Mzk2.My4rOqoyL1tkw2qIBkM9hcWDZ7fUDnpLHCgvWAKY8gsg.krRu1HkbM_PrOVljpaxKtBYyfr3J8PHbQFUksmepx_4g.PNG/%EC%83%90%EB%9F%AC%EB%A7%A8%EB%8D%94%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "불의 도마뱀은 종종 마력이 담긴 반지 안에서 잠든다.\u003cBR/\u003e\"이 녀석이 깰 때마다 손을 데고 말아. \u003cBR/\u003e그래서 어지간한 불은 안뜨거워.\" \u003cBR/\u003e-샐러맨더를 키우는 소녀-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 10% 확률로 2턴간 화상 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_155",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "설원의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA4MDdfMjMy/MDAxNzU0NTI5NjkxNzAy.0FElfdhI3se-zc_S89Gitp6imbVD_2L93nRYqAH2Tdcg.A6obDvwYrWEe6gxQdyL8sRd4SZxOkR52er6_7mAR5AMg.PNG/%EC%84%A4%EC%9B%90%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "라니아 여왕은 그녀의 부하들이 설원 밖에서도 활동할 수 있도록 설원의 힘이 담긴 반지를 만들었다.\u003cBR/\u003e\"일사병 걸릴 것 같으면, 바로 돌아오너라.\"\u003cBR/\u003e-프루나를 겔리두스 탐색에 내보내며. 라니아-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 8% 확률로 1턴간 빙결 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_213",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "수호의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMTBfMjQ2/MDAxNzYwMDc2NTEyNTI4.ZyTNhWSNXLgXUQ_m096J6g0Kys7aKSHnUk7DeHox91kg.4ROyTMgJT8vQzaWh7smDk5mT5ot1uWQJAnR0GVzesiMg.PNG/%EC%88%98%ED%98%B8%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "마법을 사용해 적의 공격으로부터 자신을 보호하는 건, \u003cBR/\u003e마법사들의 특권이었다.\u003cBR/\u003e그런데 일부 마법사가 그 마법을 반지에 담는 실험에 성공했다.",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 막기 확률 6% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_98",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "시간의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA2MTlfNTkg/MDAxNzUwMjk3NTAzMzE0.fpqIi_NSAMEYK_SiUHuLnpvcMCeLU9K_T-r_2con9NMg.koJ1kFlhR26lUhZC2I8oOHFrctksl0nDZ654H_Ccf3gg.PNG/%EC%8B%9C%EA%B0%84%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "시간의 힘이 담긴 반지는 상대가 지닌 축복의 시간을 조작하여 줄여버리기도 한다.\u003cBR/\u003e\"아니, 상대방보다 내 나이를 10살만 젊게 해주면 좋겠는데...\" \u003cBR/\u003e-독신 기사의 넋두리-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 8% 확률로 턴제 버프 1턴 감소"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_222",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "자연의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjNfMTM0/MDAxNzYxMTgxMjE2MzM4.RuUok9momWrvH6oG7X_Xz3Xe7Vx6Xs7InvihHWpqmAcg.HKdrPih3zemFpowoSMYn_zyZ2jUkPDeG61SYOKaLzSog.PNG/%EC%9E%90%EC%97%B0%EC%9D%98%EB%B0%98%EC%A7%802.png",
+                      "description":  "자연의 힘이 담긴 반지는 심신을 안정시키고 활력을 준다.\u003cBR/\u003e\"하지만 이런 반지보단 휴가가 필요하단 말이다!\"\u003cBR/\u003e-철야의 대가로 자연의 반지를 받은 직장인의 절규-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 생명력 6% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_132",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "재앙의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTdfMTU0/MDAxNzUyNzE2ODYwNjQ4.90OkqxdnT6kFXXG7MwnPzOTJ7ay3gRUR9I3ZT7skMyUg.WpeYQCzhMojMjEzTnNXFW62PnQlqgw-mCTNMhsue6lAg.PNG/%EC%9E%AC%EC%95%99%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "재앙은 눈에 보이지 않지만, 그 징조를 느낄 수 있다.\u003cBR/\u003e\"거대한 재앙과 만나면, 몸이 굳고 말아. \u003cBR/\u003e고양이 앞의 쥐처럼 말이야.\"\u003cBR/\u003e-꼬리 털을 정리하며, 데이지-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 6% 확률로 1턴간 마비 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_113",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "저주의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MDNfMTc4/MDAxNzUxNTEwNzU3MzI3.K5w3JvrfUSiFM8WilALfNAe875RXE5DxWKg0YdbcAeEg.1yRmFQSM90ReTvQGQ1Jr525g0Da2JC5ms16IfC0CZIIg.PNG/%EC%A0%80%EC%A3%BC%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "그 저주받은 반지는 상대의 언어 체계를 순간 붕괴시켜 말을 못 하게 만들었다.\u003cBR/\u003e\"가끔 우리 대장에게 쓰고 싶어.\"\u003cBR/\u003e-말 많은 상사를 둔 수비병-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 8% 확률로 1턴간 침묵 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_232",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "저항의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTExMDNfNzQg/MDAxNzYyMTYzNjExMjIw.EPaLL7cqU0csyGPrFcM8f5VAWh6DtD9l9f26xEVB1Ncg.lOXwHpeYrsCPemX58aMM30OEL06CCkRfuJcE32hRi38g.PNG/%EC%A0%80%ED%95%AD%EC%9D%98_%EB%B0%98%EC%A7%80_2.png",
+                      "description":  "전투 중, 실명하거나, 돌이 되거나, 잠에 빠진다면,\u003cBR/\u003e이는 자신 뿐 아니라, 아군 모두를 위험하게 만들 터였다.\u003cBR/\u003e\"따라 합니다! 잠들면 죽는다! 동기야 잠 깨라!\"\u003cBR/\u003e-기사단 조교-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 효과 저항 10% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_227",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "적중의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMjhfMTk0/MDAxNzYxNjE0OTM2Mzk1.IYv8Iz7239fzBSj6puHfPN49xVOuqDuyJpIbfp2ZDmEg.2H_6voSZvhf5XMDkkGbs0BJmyL0zUjEHU5KHLJbMz64g.PNG/%EC%A0%81%EC%A4%91%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "매번 사냥감을 놓친 사냥꾼은 수상한 마법사에게서 백발백중의 마법 반지를 구입했다.\u003cBR/\u003e\"후후후, 좋은 물건 있어요.\"\u003cBR/\u003e-수상한 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 효과 적중 10% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_121",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "죽음의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTA3MTBfMTQ2/MDAxNzUyMTIzODQ0ODc2.aLyu2EL4JIbqpVmtI5oRjVkl16En6on0BCi9pEp74xEg.jf0PQYKG9_gJbG6epijptgbg0uUp1GOUe02OS9no-iMg.PNG/%EC%A3%BD%EC%9D%8C%2C_%EC%9E%90%EC%97%B0%2C_%ED%96%89%EC%9A%B4%EC%9D%98%EB%B0%98%EC%A7%808.png",
+                      "description":  "죽음의 정령을 가둔 반지가 향한 자는, 반드시 죽음이 찾아온다는 전설이 있다.\u003cBR/\u003e\"풀어줘... 너무 무섭잖아...\"\u003cBR/\u003e-아침마다 혹시 반지를 똑바로 볼까 봐 겁에 질린 견습 마법사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "기본 공격 시 4% 확률로 3턴간 즉사 효과를 부여"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_216",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "집중의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMTZfMjI1/MDAxNzYwNTc2NDA4NjUx.qEOArRKtESkdb8udBT2McAdAipN6epUSIj2f46d0XRog.yqf8XZGd_XqmJ4n01P_RMQQZcRIQnmBTqki7HL6tXWgg.PNG/%EC%A7%91%EC%A4%91%EC%9D%98_%EB%B0%98%EC%A7%802.png",
+                      "description":  "극한의 집중력을 가진 전사는 근육의 움직임과\u003cBR/\u003e피의 흐름을 감지하고 그 속에서 약점을 찾았다.\u003cBR/\u003e\"네 녀석! 왼쪽 어깨에 담이 들었구나!\"\u003cBR/\u003e-퇴역 후 의사로 성공한 병사-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "방어력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 약점 공격 확률 8% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "IT_AD_16325_208",
+                      "dataType":  "Accessories",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "행운의 반지",
+                      "category":  "장신구",
+                      "equipPart":  "장신구",
+                      "grade":  "일반",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNTEwMDJfMTY4/MDAxNzU5Mzg1NDI1NzIz.Mqb6bt1DhtXFUCnqV0j6aWSXJfitFr7MQuyQT0AjqLkg.w_oYGoqmKD6D6IJj0xacI0F6LROSObx7A1od0R33nvIg.PNG/%ED%96%89%EC%9A%B4%EC%9D%98%EB%B0%98%EC%A7%805.png",
+                      "description":  "충분한 행운이 따라준다면, \u003cBR/\u003e장님이 휘두른 칼에 용의 머리가 떨어질 수도 있다.\u003cBR/\u003e\"내가 돌부리에 걸려 넘어지며 검을 휘둘렀는데, 용 머리가 \u0027툭\u0027 떨어졌다니까?\"\u003cBR/\u003e- 대수해의 장님 검객-",
+                      "mobileBgColor":  "#170100"
+                  },
+        "effect":  [
+                       {
+                           "effectName":  "모든 공격력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectName":  "생명력(%)",
+                           "effectValue":  "1%"
+                       },
+                       {
+                           "effectValue":  "전투 시작 시 치명타 확률 6% 상승"
+                       }
+                   ],
+        "fetchSet":  {
+                         "group":  [
+
+                                   ],
+                         "effect":  [
+
+                                    ]
+                     },
+        "material":  [
+
+                     ],
+        "props":  [
+
+                  ]
+    }
+]

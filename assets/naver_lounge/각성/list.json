@@ -1,0 +1,1523 @@
+[
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_299",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMjNfMjk2/MDAxNzk1NDAwMzM5MDA5.9rmD9Rjw34VyWax1XOwrhaN0l4vYd1vLld7g5stycRog.qleg3hhNvJqY0U4fmpegCWd3Id_Av-jXP8bRin7eJgYg.JPEG/261117_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%ED%8C%8C%EC%9D%B4%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "파이",
+                      "nameOther":  "전설의 재래",
+                      "description":  "타오르는 승리의 깃발이여!",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "164cm / 54kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "01월 06일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "염소자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMjNfMjAg/MDAxNzk1NDAwMzQ0MTg3.GuA9FSajcZVJy7R9FB1UnIkpeaDNvVJmaY1pVZ1rExcg.akrXDhI-b3RLRI1O0BsPvFo1pfykdzAkjJinf_Un1Tkg.JPEG/261117_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%ED%8C%8C%EC%9D%B4%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/-_2Z6vvn3fo",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMjA0/MDAxNzk1NTkwMDI5Nzk3.LhOFr7SDfMcHQXUXjS5glrqMTcpBemPorJVZJc4F5O0g.mAhlGoB842-Dcl_ormAfqvI9KEl62OdqhSMQ7Y8A_4kg.JPEG/261123_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_3_%ED%8C%8C%EC%9D%B4_1920x1080_EN.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "엘프를 중심으로 한 인간 연합과 수인이 남부 사막 지역의 패권을 두고 \u003cBR/\u003e전쟁을 벌이던 고대 시대의 여기사이자 아그니아의 영주.\u003cBR/\u003e \u003cBR/\u003e막강한 군사력을 가진 고대 수인 왕국에 비해 터무니없이\u003cBR/\u003e약한 전력을 보유한 인간 연합을 이끌고 백전백승한 전설적인 인물이다.\u003cBR/\u003e\u003cBR/\u003e남부 사막 지역의 엘프 명문 기사 가문에서 태어난 그녀는 어려서부터 \u003cBR/\u003e창술과 전술에 두각을 나타냈고\u003cBR/\u003e이를 통해 자연스럽게 고대 인간 왕국의 기사로 성장했다.\u003cBR/\u003e\u003cBR/\u003e그녀가 수인 왕국과의 전쟁에 참전한 이후, \u003cBR/\u003e인간 왕국은 매번 승전고를 울렸다.\u003cBR/\u003e\u003cBR/\u003e선봉에 우뚝 솟은 그녀의 붉은 대장기를 보면 \u003cBR/\u003e수인들이 부리나케 도망친다는 소문까지 돌았을 정도.\u003cBR/\u003e\u003cBR/\u003e특히 수인 왕국의 대군에게 포위 당한 절체절명의 상황에서 \u003cBR/\u003e그녀의 뛰어난 용병술과 강력한 화염의 힘으로 적들을 몰살한 일화는 유명하다.\u003cBR/\u003e\u003cBR/\u003e이로 인해 남부 사막 지역 일대의 이름이 \u0027화염의 사막\u0027이라고 불리게 되었다.\u003cBR/\u003e\u003cBR/\u003e역사서에 따르면 [홍염의 기사, 파이 아그니]는 고대 수인 왕과 \u003cBR/\u003e마지막 전투를 치렀고 끝내 수인 왕국을 멸망시켰다고 한다.\u003cBR/\u003e\u003cBR/\u003e하지만 이후로 그녀의 행적은 어디서도 찾아볼 수 없다.\u003cBR/\u003e\u003cBR/\u003e그 이유는, 그녀가 수인 우두머리와의 마지막 전투 직후, \u003cBR/\u003e흑마법에 의해 에반의 시대로 시간 이동하였기 때문.\u003cBR/\u003e\u003cBR/\u003e하지만 누가 그녀를 옮긴 것인지, \u003cBR/\u003e어떤 마법에 의한 것인지는 아직 밝혀지지 않았다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "파이",
+                           "objectId":  "CH_AD_16325_299",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_300",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMjNfMjk3/MDAxNzk1NDAwNTIyNjI2.-mI3ZLaImHu2XUpM3I6d7pWy5xlV5B9JgcEPY2eo9O4g.h88rs9MVISW-am1D-cpmxJh0-wJ6DvmB4YbmothQkvUg.JPEG/261105_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%EB%B0%94%EC%97%98%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "바엘",
+                      "nameOther":  "비틀린 심판의 권속",
+                      "description":  "길몽을 걷어내고, 심연의 나락에서 영원히 잠들어라...",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "172cm / 250kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "03월 25일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "양자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMjNfMTM1/MDAxNzk1NDAwNTI2NTYy.SNjCOXF_5K8qudxFfU6JFIpzK6Icj9liZ5pXptlkAbog.pU9jCC0JcgT5fXBM24ky4Pa7q65TEGWBJRmjgI79SbQg.JPEG/261105_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%851%EC%A2%85%28%EB%B0%94%EC%97%98%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/Q4sL4D8q-js",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMjVfNTkg/MDAxNzk1NTkwMDU4OTI4.-MM_CC_RF45hbu8BogyTJbLY765EDcSXX46BhoJ6uisg.JpA7dWv6fWHCLLitUWYj9EtPzHJueUZv-8eJUqh9wjog.JPEG/261123_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_2_%EB%B0%94%EC%97%98_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "고대 신화 시대, 세상의 모든 지식을 갈망하던 마도사였다.\u003cBR/\u003e\u003cBR/\u003e자신의 욕망을 만족시키기 위해 불사의 몸을 얻고자 \u003cBR/\u003e숲속의 거대한 거미 괴물을 제물로 삼아 목숨을 연장하는 끔찍한 마법을 시도했으나, \u003cBR/\u003e그 부작용으로 거미 괴물과 융합된 채 극심한 허기에 시달렸다. \u003cBR/\u003e\u003cBR/\u003e흉측해진 외모를 감추기 위해 마법을 사용했지만, \u003cBR/\u003e그럴 때마다 허기는 걷잡을 수 없이 커졌다.\u003cBR/\u003e\u003cBR/\u003e결국, 인간과 마족을 가리지 않고 먹어 치우며 허기를 달랬다.\u003cBR/\u003e\u003cBR/\u003e그러나 얼마 가지 않아 쥬다스에게 제압당하고, \u003cBR/\u003e짐승처럼 철저히 하대당했다. \u003cBR/\u003e그의 막강한 권능을 알기에 굴욕 속에서도 \u003cBR/\u003e조용히 숨죽인 채 복수의 때를 기다린다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "바엘",
+                           "objectId":  "CH_AD_16325_300",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_283",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MDVfMzAw/MDAxNzg1OTA5OTI0NTk5.Iu5HHP9pxJKjATdFeGBC_zbu1olYY-lUVg8jHE1VySsg.aRiO9E1lEx_6PFcnX4QiHVIXRUUq7FLjaHihyAm6FKkg.JPEG/260805_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%85%B9%EC%8A%A4_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "녹스",
+                      "nameOther":  "지옥의 화신",
+                      "description":  "지옥을 선사하마.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "187/72"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "06월 05일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "쌍둥이자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MDVfNDQg/MDAxNzg1OTA5OTI4MDEz.43t3sFDzKTZjVmV_Y7HKy8Cqvp3nRs0qMLVWWuj8xk4g.DQ8kOZLzNYyjSrWh5xp3S4tM-FPVu1pBHnf08xR6FwYg.JPEG/260805_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%85%B9%EC%8A%A4_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/lciZENrns7A",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MDVfMjc4/MDAxNzg1OTA5OTY5MjI4.3cbSIlwNKEpgtDAdx-sy01FCmkZl38REUVCcki5EW-Eg.pqht2CUOl3aLZcRTd1X4GJgZZH8mq5sXGKZMFYsRessg.JPEG/260805_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EB%85%B9%EC%8A%A4_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "녹스는 정처 없이 걷고 있었다.\u003cBR/\u003e어디인지조차 알 수 없었다.\u003cBR/\u003e황량한 사막 같다가도 축축한 늪처럼 느껴졌고,\u003cBR/\u003e어느 순간엔 비 내리는 숲 같았다.\u003cBR/\u003e왜 걷고 있는지도 기억나지 않았고, \u003cBR/\u003e다리는 진창에 빠진 것처럼 무거웠지만 그는 쉬지 않고 걸었다.\u003cBR/\u003e\u003cBR/\u003e하지만 한 걸음 내디딜 때마다 소중한 무언가가 하나씩 사라져 갔다.\u003cBR/\u003e누군가는 얼굴이, 누군가는 이름이, 누군가는 목소리가 점점 흐려졌다.\u003cBR/\u003e그것이 섭리를 거스른 대가.\u003cBR/\u003e\u003cBR/\u003e그때, 그의 머릿속에 어떤 목소리가 들렸다.\u003cBR/\u003e모든 것이 불확실하고 불안했지만, \u003cBR/\u003e그 따스하고 자애로운 목소리만은 또렷했다.\u003cBR/\u003e\"당신의 시간은 끝났습니다. \u003cBR/\u003e이제 그 발걸음을 멈추고 쉬어도 됩니다.\"\u003cBR/\u003e녹스는 잠시 멈춰 섰다.\u003cBR/\u003e그렇다. 그는 망자였다.\u003cBR/\u003e누구보다도 녹스 자신이 잘 알고 있었다.\u003cBR/\u003e하지만 명예로운 기사였던 자신이 죽음을 거부하면서까지 \u003cBR/\u003e다시 일어난 이유가 무엇이었을까?\u003cBR/\u003e분명 이유가 있을 터였다.\u003cBR/\u003e\"이름... 그 이름을...\"\u003cBR/\u003e어떤 이름을 떠올려야 했다.\u003cBR/\u003e하지만 머릿속에 짙은 안개가 낀 것처럼 아무리 생각해도 \u003cBR/\u003e기억이 나지 않았다.\u003cBR/\u003e\"이제 떠날 때입니다.\"\u003cBR/\u003e하지만 녹스는 다시 몸을 일으켰다.\u003cBR/\u003e그리고 걷기 시작했다.\u003cBR/\u003e"
+                      },
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "\"멈추십시오. 더 나아간다면, \u003cBR/\u003e당신은 영원히 안식을 맞이할 수 없습니다.\"\u003cBR/\u003e목소리는 더 이상 자애롭지 않았다.\u003cBR/\u003e언데드가 된 녹스를 공포로 얼어붙게 만들 만큼 차갑고 \u003cBR/\u003e소름 끼치는 목소리였다.\u003cBR/\u003e하지만 공포라는 \u0027감정\u0027이 살아난 덕분에 떠올릴 수 있었다.\u003cBR/\u003e\"크리스.\"\u003cBR/\u003e\"뭐?\"\u003cBR/\u003e그 순간, 녹스의 검과 방패가 빛나기 시작했다.\u003cBR/\u003e\"그것이 내가 섬기는 주군의 이름이며, 내가 죽음에서 돌아온 이유다!\"\u003cBR/\u003e크리스의 이름을 떠올리는 순간, 녹스의 몸에 새로운 힘이 깃들었다.\u003cBR/\u003e\"아직 나의 충성은 끝나지 않았다.\""
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "녹스",
+                           "objectId":  "CH_AD_16325_283",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_276",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MTBfMTAw/MDAxNzgxMDc3NTY2NTk5.O1USiOB5jw3HuqZDGWqL3oLlJDjWNsePSMkkj5N_rnkg.W6BqlLm3sHklrZu8wL5CDEM80g7gTFB4OnWg4KHq8V4g.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%8D%B8%EB%A1%A0%EC%A6%88_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "델론즈",
+                      "nameOther":  "파멸의 기사",
+                      "description":  "파괴의 힘을 받아들여라!",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "185cm / 90kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "05월 01일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "황소자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MTBfMjY3/MDAxNzgxMDc3NTYxNzYz.0lsXaou72KEG0PbbZlhqsT4O2Pzg4xSTj-srPR5EgjEg.Rkq_znuk-j7u1kuu04tLCNM4MVj3n1Eu3xV74pvoSJEg.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%8D%B8%EB%A1%A0%EC%A6%88_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/F7nyF2x7Mbo",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MTBfNTkg/MDAxNzgxMDc3NTc4NDM2._0wetfEihLt_TKcpMTxhzsAQbz6xBiK2_33op4k2k10g._oz5HPBSHk_oVKlhqOyhDLnM7LFc1NTtAYWRAnamKaQg.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EB%8D%B8%EB%A1%A0%EC%A6%88_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "델론즈는 다크나이츠와 함께 끝내 카린을 빼앗는 데 성공했다.\u003cBR/\u003e카린의 몸에 응축된 파괴의 힘은 이미 새로운 파괴석이 형성되기 시작할 정도로 거대했다.\u003cBR/\u003e그리고 그 힘은 델론즈에겐 너무나 익숙한 것이었다.\u003cBR/\u003e오래전에 잃어버렸지만, 단 한 번도 잊은 적 없던 힘.\u003cBR/\u003e\u003cBR/\u003e흘러넘치는 파괴의 힘을 받아들이며 \u003cBR/\u003e델론즈의 존재 자체가 변하기 시작했다.\u003cBR/\u003e그의 마력은 폭주라도 하는 것처럼 점점 증폭되었고, \u003cBR/\u003e육체도 더할 나위 없이 강인해졌다.\u003cBR/\u003e그의 변화를 지켜본 멜키르는 경악했다. 동시에 확신했다. \u003cBR/\u003e이 힘을 연구한다면, 멸망해 가는 텔루스를 구할 수 있으리라고.\u003cBR/\u003e\u003cBR/\u003e델론즈는 망설임 없이 자신의 몸을 실험체로 내주었다.\u003cBR/\u003e혈액 채취는 물론, \u003cBR/\u003e자신의 복제체를 만드는 위험한 연구조차 거부하지 않았다.\u003cBR/\u003e살을 찢고 마력을 뒤흔드는 잔혹한 실험 속에서도 \u003cBR/\u003e그는 단 한 번 비명을 지르지 않았다.\u003cBR/\u003e마취조차 필요 없다는 듯, 담담히 실험대 위에 몸을 맡겼다.\u003cBR/\u003e\u003cBR/\u003e그 광기 어린 집념에 멜키르마저 말을 잃었다.\u003cBR/\u003e그리고 그렇게, 델론즈는 점점 더 인간의 영역을 벗어난 존재로 변해갔다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "델론즈",
+                           "objectId":  "CH_AD_16325_276",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_284",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MDVfMTgz/MDAxNzg1OTEwMjQzMjQw.qF5QRJebaviyGRqX4t4iRriEoXbjSBsIysbvjUgHYqkg.Zpo2tEtE0B-3hMvwaWrnX-2cBxKXzLYpHyu8U5IaRw0g.JPEG/260805_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%8F%99%EC%98%81_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "동영",
+                      "nameOther":  "저승사자",
+                      "description":  "그분의 결정은 절대적입니다. 거스르지 마시죠!",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "189cm / 70kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "04월 02일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "양자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MDVfMjk2/MDAxNzg1OTEwMjQ3ODM0.unbO-0QpEODjJaNGZN3bV-dboMJMGRH21h2k4-IbS-sg.ncViy40gjUPrTeQtx3GRwD9R2fx8bKiMthTYDht_FPwg.JPEG/260805_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%8F%99%EC%98%81_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/ZeEt3VdkZwk",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MDVfMjgw/MDAxNzg1OTEwMjc0NzI4.a6fyH0LbUD-_IBZX2Oi0Rg_etjH1mjdOl2vA1qhIzrIg.UJ4EF6WBzeikHnBQ2mSrbpvFwMFDipJoxHLtNfyUBGMg.JPEG/260805_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EB%8F%99%EC%98%81_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "오백 년 전, 동영은 신지의 한 지방을 다스리던 관리였다.\u003cBR/\u003e그는 타인의 고통을 탐닉하는 냉혈한이었으며, \u003cBR/\u003e백성들의 고혈을 짜내어 \u003cBR/\u003e자신의 황금 성벽을 쌓아 올리는데 망설임이 없었다.\u003cBR/\u003e\u003cBR/\u003e하지만 권세가 영원할 것이라 믿었던 그의 오만은 \u003cBR/\u003e마을을 지나던 한 이름 없는 무사의 칼날 앞에 허망하게 꺾이고 말았다.\u003cBR/\u003e\u003cBR/\u003e그러나 죽음은 그에게 안식을 허락하지 않았다.\u003cBR/\u003e그에게 희생당해 억울하게 구천을 떠돌던 수많은 원령들이 피 냄새를 \u003cBR/\u003e맡고 몰려들었기 때문이다.\u003cBR/\u003e원령들은 비명을 지르며 동영의 시신을 뜯어내고 \u003cBR/\u003e들러붙어 그를 집어삼켰다.\u003cBR/\u003e그들의 원념은 동영을 죽음의 경계에서 끌어올려, \u003cBR/\u003e심연의 마물로 다시 태어나게 했다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "동영",
+                           "objectId":  "CH_AD_16325_284",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_280",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MDhfMjg0/MDAxNzgzNDc1NDg2ODY0.Y0mrXm7BaKpsjF2AAE_Ibtja_2_x4kqVmi62B8GkYZUg.QI9YNcnnsFzvNX3wotKLOHAqeC4Y1NS2Rz1wW3QStv8g.JPEG/260703_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%A3%A8%EB%94%94_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "루디",
+                      "nameOther":  "선구자",
+                      "description":  "나의 선택으로 이 세계를 구원하겠다.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "185cm / 83kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "10월 10일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "천칭자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MDhfNzEg/MDAxNzgzNDc1NDkyMjY0.AUwSOhqTvj1ViZxY64TFzNhHlPAofHkoPRqxfexZiuEg.JMa-Ab9J6qMemTo0fG8tCGL5OJQ6pIrQGd7pFzAjt6Eg.JPEG/260703_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EB%A3%A8%EB%94%94_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/qKXjQx_EvhA",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MDhfMjY2/MDAxNzgzNDkxMjI4NDYy.e2L0QwSRMrBl0vXHhzIMU-wgj2tzWPMGj45uRpPjU-4g.74YWNI0VIp3U5eyWtzv599ezri9_ahbtb8xGYX5NrScg.JPEG/260707_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EA%B0%81%EC%84%B1%EB%A3%A8%EB%94%94_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "“만약 제가 실패한다면…… 루디 님이 저를…….”\u003cBR/\u003e\u003cBR/\u003e소녀는 소년을 구하기 위해, \u003cBR/\u003e스스로 파괴의 힘을 받아들이겠다고 말했다.\u003cBR/\u003e파괴신을 제어해 보이겠다며, 옅은 미소를 지었다.\u003cBR/\u003e\u003cBR/\u003e루디는 그녀를 말렸다.\u003cBR/\u003e그 말로가 무엇인지, 누구보다 잘 알고 있었기 때문이다.\u003cBR/\u003e황제도, 장군도, 그 어떤 강자조차도\u003cBR/\u003e파괴의 힘을 완전히 다루지 못했다.\u003cBR/\u003e\u003cBR/\u003e그런데 저토록 어리고 여린 소녀가,\u003cBR/\u003e해내 보이겠다고 말하고 있었다.\u003cBR/\u003e권력을 위한 것도, 욕망 때문도 아니었다.\u003cBR/\u003e오직 한 소년을 구하고 싶다는 마음 하나뿐이었다.\u003cBR/\u003e그리고 끝내 제어에 실패한다면……\u003cBR/\u003e그때는 자신을 죽여 달라고.\u003cBR/\u003e소녀는 떨리는 목소리로, 그러나 분명한 의지로 간청하고 있었다.\u003cBR/\u003e\u003cBR/\u003e루디는 흔들렸다.\u003cBR/\u003e한 소녀의 생명과 세계의 구원 사이에서, 끝없이 갈등했다.\u003cBR/\u003e그는 빛의 서약서를 움켜쥔 채\u003cBR/\u003e간절히 엘레나 여신을 불렀다.\u003cBR/\u003e\u003cBR/\u003e“부디… 저를 인도하여 주소서……”\u003cBR/\u003e\u003cBR/\u003e하지만 루디의 간절한 기도에도\u003cBR/\u003e엘레나 여신은 끝내 아무런 대답도 주지 않았다.\u003cBR/\u003e차가운 공허와 깊은 절망이\u003cBR/\u003e서서히 루디의 가슴을 잠식해 갔다.\u003cBR/\u003e이것이……\u003cBR/\u003e정녕 제 믿음의 끝이란 말입니까……\u003cBR/\u003e그렇다면 저는……!"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "루디",
+                           "objectId":  "CH_AD_16325_280",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_296",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMjBfMTA1/MDAxNzkyNDc5MjUyOTM4.cc0S3Z05POTfXBivNKstGrMN-Ok6nO7bRtd-EFVvADYg.8Qj2UjuJnYBPSsh84iPSwhNB52PR7tE4CqYm52AoQdog.JPEG/261020_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%EB%A6%AC%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "리",
+                      "nameOther":  "금지된 마공",
+                      "description":  "수행의 성과를 보여주지!\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "키/몸무게",
+                                        "description":  "175cm / 71kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "06월 22일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "게자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMjBfMjY4/MDAxNzkyNDc5MjY3ODM0.rsbWtD2LssSBt5lOXCpvo-i04UzAuiXN9wfmMOco4OQg.yknPUqkTA3oalO27ZnJ4CGQ9lqk-NEPkYeY_inxp5N4g.JPEG/261020_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%851%EC%A2%85%28%EB%A6%AC%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/HsEYboBjok4",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMDRfNDYg/MDAxNzkzNzY4MTQyOTMz.89pvLKyIHVrAFxBX6aVAXII2j04rk-037m-T87MQy5og.B-MJ6tm6dvsLs2ETZGzvXhGa-u0BqxdwxcM8r05WA5sg.JPEG/261023_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_2_%EB%A6%AC_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "에반과 함께 하는 동안 자신의 나약함을 느껴 금지된 마공을 수련한다. \u003cBR/\u003e그러던 중 이형의 힘이 스며들어 더욱 사악한 힘을 갖게 된다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "리",
+                           "objectId":  "CH_AD_16325_296",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_287",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MDJfMTMy/MDAxNzg4MzM3MjU3OTA2.gCk1UcZPgOj948lomD8ctss1dFwKNwmlEr94mndrdHEg.JSkqPbA53K0DnQdjUKRuLkJm3wN-B64Of4SM4KYFKDEg.JPEG/260831_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%852_%EB%B2%A8%EB%A6%AC%EC%B9%B4_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "벨리카",
+                      "nameOther":  "흑월의 마녀",
+                      "description":  "달빛으로 적을 태우리라!\t",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "171cm / 54kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "09월 24일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "천칭자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MDJfMTQx/MDAxNzg4MzM3MjYyMjM1.fxP2u9sxaJhQA4MaHD1UkhoTzKAdYRoeb-hZ2yhzq3sg.9hNkSThwkS8JrOmWVjDgKQLKbfoQ0WHxHjZVcbhVji0g.JPEG/260831_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%851%EC%A2%85%28%EB%B2%A8%EB%A6%AC%EC%B9%B4%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/wID3dRVaSR4",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MDJfNjgg/MDAxNzg4MzM3Mjk4MDU4.A16earOvjLFvSMMn8i_2nyP5WpTGuDApqlKCvWCySUUg.z5hpxZGL34zY4j2RLpNmtUJ8q9I6lIRIesa0d73TXRcg.JPEG/260901_SKRE_%EB%B2%A8%EB%A6%AC%EC%B9%B4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_1920x1080.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "파괴의 힘이 지상에 퍼지기 시작할 무렵.\u003cBR/\u003e벨리카는 거부할 수 없는 호기심에 이끌려 파괴의 힘을 조사하기 시작한다.\u003cBR/\u003e그러나 제아무리 뛰어난 흑마법사라 할지라도\u003cBR/\u003e 파괴의 힘은 감당할 수 없는 영역이었고, \u003cBR/\u003e곧 파괴의 저주가 벨리카의 몸을 파고든다.\u003cBR/\u003e엄청난 고통 속에서 벨리카는 가까스로 이성의 끈을 붙잡으려 노력한다.\u003cBR/\u003e\u003cBR/\u003e\"크읏... 고통은 잠시뿐이야. 이 힘만 통제할 수 있다면...!\"\u003cBR/\u003e\u003cBR/\u003e고통에 몸부림치던 그때, 델론즈가 그녀의 앞에 나타난다.\u003cBR/\u003e델론즈는 그녀에게 파괴의 힘을 온전히 받아들인다면 \u003cBR/\u003e고통이 사라질 거라고 말한다.\u003cBR/\u003e선택의 여지가 없던 벨리카는 파괴의 힘을 받아들였고, \u003cBR/\u003e금세 강력한 마력의 힘을 손에 넣는다.\u003cBR/\u003e이 달콤한 힘을 맛본 벨리카는 망설임 없이 그의 협력자가 되어 \u003cBR/\u003e파괴의 힘에 대한 연구와 궁극의 생명체를 만들기 위한 \u003cBR/\u003e실험을 이어 나간다.\u003cBR/\u003e\u003cBR/\u003e\"오호호! 우주의 진리에 한 걸음 더 다가간 것 같아!\""
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "벨리카",
+                           "objectId":  "CH_AD_16325_287",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_282",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MjFfMTI1/MDAxNzg0NjExNDQwMTE1.yAN-MlsaHpYl2eVMITT3dO36UKaR4vePdHrDy2bQPIog.x7X9OG4huO7h3kTM9p23a9IYdMUI1v8OUFxCr3DO8dwg.JPEG/260708_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%84%A0%EB%9E%80_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "선란",
+                      "nameOther":  "천검",
+                      "description":  "검 끝이 달빛을 향하는구나.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "172cm / 55kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "10월 31일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "전갈자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MjFfMjYy/MDAxNzg0NjExNDQ0ODkz.l6DZnlJ5Obio8pulyiTKITN9Nb9m3SZqqlNTQQwkq2Ag.TF-ajTdocuPrZv2IgERPMQ-T7EoANRt8sVtbIu1bzmgg.JPEG/260708_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%84%A0%EB%9E%80_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/wNarV1LnWXM",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MjJfMTky/MDAxNzg0NzAzODM4NTk2.q1uXgh8wBy-KoO58hBCyI-QAPIn0JRCPpMdZiEXSGoMg.ZwX8wGTtdbSRS77yF6RzXoOitmJ6OFj3d12ZLzh3hYog.JPEG/260722_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%84%A0%EB%9E%80_1920x1080.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "먼 옛날, \u003cBR/\u003e네스트라 봉인 전쟁 당시 나이트 엘프들은 \u003cBR/\u003e네스트라의 장군이었던 쥬다스를 봉인하기 위해 \u003cBR/\u003e심연과 연결된 균열을 만들었다.\u003cBR/\u003e\u003cBR/\u003e덕분에 쥬다스 봉인에 성공했지만, \u003cBR/\u003e그 균열은 지금도 남아 있었다. \u003cBR/\u003e\u003cBR/\u003e쥬다스를 봉인한 영웅의 후손이자, \u003cBR/\u003e고대인의 피가 흐르는 선란은 경계의 수호자들을 이끌고 지금까지도\u003cBR/\u003e 균열을 지키는 책임을 다하고 있다. \u003cBR/\u003e\u003cBR/\u003e선대 수호대감으로부터 태오와 함께 귀면갑과 흑도를 이어받았으며,\u003cBR/\u003e그녀의 검은 하늘을 가를 정도라고 칭송 받았다.\u003cBR/\u003e\u003cBR/\u003e그렇게 강한 그녀지만, \u003cBR/\u003e가슴 한구석에는 과거 균열이 열렸을 때 \u003cBR/\u003e차마 구해내지 못했던 친동생에 대한 시린 후회와 슬픔이 \u003cBR/\u003e깊게 새겨져 있다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "선란",
+                           "objectId":  "CH_AD_16325_282",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_273",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA1MjJfMjEx/MDAxNzc5NDE2MTE3MzQx.vV07CdLo52Kf38gOHXVDFONEdz8I5mB_SbVwvbneamAg.9nWubQACOmrNZ0xwP_15OyhvFnmO84NzEyos8hagF8Eg.JPEG/260521_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%8A%A4%EC%BF%A8%EB%93%9C_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "스쿨드",
+                      "nameOther":  "예지의 제3석",
+                      "description":  "그럼 시작해볼까~ \u003cBR/\u003e멸망의 놀이~ 하아 예뻐~",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "147cm/33kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "???"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "???"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA1MjJfMTI3/MDAxNzc5NDE2MTIzMjc5.bqEh5ll_dTPA317swkBwyKI5JgumHb0NzC_F6s5ZFQMg.ZipG8gLZPOICjNQD4nptm8rW--0Pp_AIB4vEOkYvPhog.JPEG/260521_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%8A%A4%EC%BF%A8%EB%93%9C_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/XqcHWkxW3RA",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA1MjdfMTcz/MDAxNzc5ODgzMzUxNTM3.ZNk7FrDo515v1PjffXA2YN5HP-sqfiLWMoK89vjyvJkg.B8MatzMfWDdopuO3msYRhVxy6gAkhXpWAxSvJ3qrr5Eg.JPEG/260527_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%8A%A4%EC%BF%A8%EB%93%9C_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "과거 천상의 전쟁 이전에는 과거를 보는 큰언니, \u003cBR/\u003e현재를 보는 둘째 언니와 더불어 운명의 세 자매로 불렸다고 한다. \u003cBR/\u003e\u003cBR/\u003e그러나 천상의 전쟁 중 두 언니를 잃고 프레이야의 손에 구조되어 \u003cBR/\u003e프레이야와 함께 천상의 수호자를 창설하게 된다. \u003cBR/\u003e\u003cBR/\u003e그 이후에도 중간중간 예언으로 프레이야에게 도움을 주었으나, \u003cBR/\u003e딱히 천상의 수호자의 일에 크게 관여하지는 않는 관조자의 위치를 고수해왔다.\u003cBR/\u003e"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "스쿨드",
+                           "objectId":  "CH_AD_16325_273",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_274",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA1MjJfMTU3/MDAxNzc5NDE2MjU2Mzgy.cETrtUDWj8f5J-kNwXQXwDxXe1-zcSWE8Yq2YYE_JYgg.KJjjCAX3FFApNm-mnznoIk0qvIebJH_40JtLJhniLA8g.JPEG/260521_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EA%B0%81%EC%84%B1%EC%8B%A4%EB%B2%A0%EC%8A%A4%ED%83%80_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "실베스타",
+                      "nameOther":  "검은 정의",
+                      "description":  "악을 멸하고 어둠을 정화하는 모험! \u003cBR/\u003e나와 함께해 주지 않겠나?                ",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "183cm / 78kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "08월 18일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "사자자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA1MjJfMTcy/MDAxNzc5NDE2MjYxNTk5.UaLzlR-S_daLsMdkjKFq1pEN-TVcjTfo5kJiGc0MN6Yg.cRXVgZkvJa7t2i1Rfs-IsxtI8IJWdhV1bOiCG82YLeog.JPEG/260521_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EA%B0%81%EC%84%B1%EC%8B%A4%EB%B2%A0%EC%8A%A4%ED%83%80_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/4k4k6Pcp9Gg",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA1MjdfMjg0/MDAxNzc5ODgzMzMxMzcz.cXctxBAGmAkEucr4YvoC9UGoxGGa93YzCJo4v_Qr3Vsg.mISoGDp4G3ZWZaR4sRUYlAlMVydK6U1XbtB6OaGCjLEg.JPEG/260527_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%8B%A4%EB%B2%A0%EC%8A%A4%ED%83%80_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "치열한 결전 끝에, 실베스타는 마침내 파괴신을 정화 직전까지 몰아붙였다.\u003cBR/\u003e\u003cBR/\u003e하지만 마지막 순간, 알게 되었다.\u003cBR/\u003e\u003cBR/\u003e파괴신을 완전히 정화하기 위해서는 \u003cBR/\u003e에반의 목숨이 제물로 필요하다는 것을.\u003cBR/\u003e실베스타는 망설이지 않았다.\u003cBR/\u003e\u003cBR/\u003e세계를 구하는 대신, \u003cBR/\u003e단 한 사람을 살리는 길을 선택했다.\u003cBR/\u003e\u003cBR/\u003e정화는 실패했고, \u003cBR/\u003e그 반동은 재앙이 되어 폭발했다.\u003cBR/\u003e\u003cBR/\u003e타들어가는 육신 속에서 실베스타는 조용히 죽음을 받아들였다.\u003cBR/\u003e\u003cBR/\u003e에반을 지켜냈다는 사실 하나만으로 충분하다고 생각하며.\u003cBR/\u003e\u003cBR/\u003e하지만 죽음은 그를 데려가지 못했다.\u003cBR/\u003e\u003cBR/\u003e이름 모를 액체가 그의 몸속으로 흘러들었고, \u003cBR/\u003e불타버린 육신을 억지로 재생시켰다.\u003cBR/\u003e\u003cBR/\u003e기억은 뜯겨나가고, 뒤섞이고, 다시 조립되었다.\u003cBR/\u003e\u003cBR/\u003e과거도, 감정도, 신념도 더 이상 온전하지 않았다.\u003cBR/\u003e\u003cBR/\u003e그리고 다시 눈을 뜬 순간—\u003cBR/\u003e그는 더 이상 실베스타가 아니었다.\u003cBR/\u003e\u003cBR/\u003e남은 것은 단 하나.\u003cBR/\u003e“파괴의 힘을 정화하겠다.”\u003cBR/\u003e그 집착만으로 움직이는, \u003cBR/\u003e명령에 복종하는 인형이자 정화를 갈망하는 괴물이 되었다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "실베스타",
+                           "objectId":  "CH_AD_16325_274",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_291",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MjlfMTA3/MDAxNzkwNjY1Mjc1NzM0.Qrb6UPuwjEsLSEB_JU9ogqb0XOXEhxbBYYjYJQfkSIYg.dRG2hkvyevDDyvHlD4itRJbj8Rd-wlPIcTgYgfsMOwcg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%A0%A0%EC%9D%B4%EC%B8%A0_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "아가츠마 젠이츠",
+                      "nameOther":  "번개의 호흡",
+                      "description":  "할아버지가 가르쳐 준 것. 내게 쏟아 준 시간은 헛된 게 아니야.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "164cm / 58kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "09월 03일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "처녀자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MjlfOTgg/MDAxNzkwNjY1MjgxOTQ3.Y0CTsTYe75a9C3wxaZCNQQWsfmjZfUUH4Kno5egB44kg._jpyRJkGUIfVexmo93IvE1ihHRMSIC-gFKdkqQsVyVEg.JPEG/260703_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%A0%A0%EC%9D%B4%EC%B8%A0_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_KR.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "탄지로와 동기 귀살대원. \u003cBR/\u003e\u003cBR/\u003e\"번개의 호흡\"의 사용자. 매우 겁쟁이로, \u003cBR/\u003e극도의 공포 상태에 빠지면 기절하며 진정한 실력을 발휘한다. \u003cBR/\u003e\u003cBR/\u003e남들보다 청각이 뛰어나다. 여자를 매우 좋아한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "아가츠마 젠이츠",
+                           "objectId":  "CH_AD_16325_291",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_281",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MDhfMTk1/MDAxNzgzNDc1NjEwMjAy.VKtiyH-DAYhHe8XeaGGMGhhYnuQv1gen1nhvc-tORRkg.87xwpQAgXQz2RK62Q93t_0QDLpqwU69V_LkbEbzhnuMg.JPEG/260703_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%95%84%EB%A6%AC%EC%8A%A4_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "아리스",
+                      "nameOther":  "고고한 황연",
+                      "description":  "승부는 여기서 끝내주지.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "155cm / 45kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "05월 26일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "쌍둥이자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MDhfMTcg/MDAxNzgzNDc1NjE0MzE3.EjS1djwq22gpoQqyTWj1CBJENWhVoK_y9H0IIUe5eCQg.n4cN06Wo2AkF0nlVIw3p-vaGVA4z9OLbp880mhSxHHUg.JPEG/260703_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%95%84%EB%A6%AC%EC%8A%A4_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/J3TL6tlTuvo",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA3MDhfMTc5/MDAxNzgzNDkxMTk5NTQx.vnsx7ZKvjzA4nuQUX38b8mTZcYN-WjbaOoaZXXzD5Bwg.r75MbgEjUM_DIikK9gmWrGpdUMpcYZSwwkDgcJov8XYg.JPEG/260707_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%95%84%EB%A6%AC%EC%8A%A4_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "여성들만으로 이루어진 황홀한 비탄의 길드장.\u003cBR/\u003e\u003cBR/\u003e전쟁에서 길드를 지키기 위해 지룡과 계약을 했다.\u003cBR/\u003e\u003cBR/\u003e이후 길드장이었던 어머니가 돌아가시자 길드장이 되어\u003cBR/\u003e길드를 이끌게 되었다.\u003cBR/\u003e\u003cBR/\u003e황홀한 비탄은 테라 왕국 이전부터 존재해 온 가장 오래된 길드로, \u003cBR/\u003e유랑단들이 자신의 몸을 지키기 위해 전투 능력을 키우면서 만들어졌다.\u003cBR/\u003e\u003cBR/\u003e아리스는 대륙에 퍼져 있던 유랑극단을 규합하여 \u003cBR/\u003e자신의 길드를 더욱 부강하게 만들었다. \u003cBR/\u003e루시 역시 그 유랑극단 소속이었다.\u003cBR/\u003e\u003cBR/\u003e어머니의 친구였던 클레미스를 잘 따르며 \u003cBR/\u003e클레미스와 자하라와 함께 에메랄드 타블렛을 찾으러 심연에 들어가지만, \u003cBR/\u003e찾지 못한 채로 심연에서 나오게 된다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "아리스",
+                           "objectId":  "CH_AD_16325_281",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_288",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MTZfNzEg/MDAxNzg5NTM3OTIxOTY1.aEly6tz2O3GvUug-mGxmLqu1rz4NoH5-GAxFWkPWg4Mg.Z8Z0k3vRmn6LOPtiGlRoULTBQ4ia40vYHwu_Q9lC6XIg.JPEG/260708_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%95%84%EC%9D%BC%EB%A6%B0_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "아일린",
+                      "nameOther":  "불멸의 여제",
+                      "description":  "소중한 것들을, 지켜내겠다.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "175cm / 65kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "09월 20일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "처녀자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MTZfMyAg/MDAxNzg5NTM3OTMyMzA1.tEfueB2sd2Bnlk0ciiU9OqY_hyeT66P9iakg_AXhHdYg.E0iRYFWWNk5Q5-sojcSZaun6WA3A_B3Aaqe_HILMU-wg.JPEG/260708_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%95%84%EC%9D%BC%EB%A6%B0_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/poZWQVzQDfM",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MTdfMTMg/MDAxNzg5NjE0Mjc2NzA1.RdMsOr1M04_ld6t3UxquuR6apgGYI2-tQkEzuTZZdSEg.AwBA5DdgxWmYvx-8jhwuUgs9b33t-xlXo6FFSsj4umQg.JPEG/260911_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_2_%EC%95%84%EC%9D%BC%EB%A6%B0_1920x1080.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "전장을 뒤흔드는 포효와 함께 \u003cBR/\u003e겔리두스의 공격이 사나운 기세로 덮쳐왔다. \u003cBR/\u003e휘몰아치는 공격으로 아일린이 위기에 처하자, \u003cBR/\u003e레이첼은 망설임 없이 자신의 몸을 던져 그 일격을 대신 맞았다.\u003cBR/\u003e망연자실한 아일린은 아그니의 불꽃 속에서 \u003cBR/\u003e서서히 스러져가는 레이첼을 향해 손을 뻗었다. \u003cBR/\u003e레이첼은 나지막한 목소리로 희미하게 미소 지었다.\u003cBR/\u003e\u003cBR/\u003e\"아일린은 역시... 울보라니까...\"\u003cBR/\u003e\"어째서 너는... 항상...\"\u003cBR/\u003e\u003cBR/\u003e차마 말을 다 잇지 못하고 흐느끼는 아일린의 뺨에 \u003cBR/\u003e레이첼의 다정한 손길이 닿았다가 이내 힘없이 떨어졌다. \u003cBR/\u003e아일린은 레이첼의 온기를 붙잡으려 절박하게 손을 뻗었다. \u003cBR/\u003e그러나 그녀의 손에 닿은 것은 \u003cBR/\u003e레이첼의 의지가 느껴지는 레이피어 뿐이었다.\u003cBR/\u003e요동치던 슬픔은 이내 겔리두스를 향한 분노로 번져갔다. \u003cBR/\u003e레이피어를 쥔 아일린의 손가락 마디마디에 힘이 들어갔다.\u003cBR/\u003e\u003cBR/\u003e\"너의 불의 의지... 내가 이어가겠다. 함께 가자, 레이첼!\"\u003cBR/\u003e\u003cBR/\u003e제어할 수 없이 폭발하는 분노 속에서, \u003cBR/\u003e아일린의 전신에 뜨거운 불꽃의 힘이 고개를 들기 시작했다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "아일린",
+                           "objectId":  "CH_AD_16325_288",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_277",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMjI4/MDAxNzgyMjc5NjM5MTQz.jfuUoGBuyJm02zT9r9qQ6hrE4F9KQk7fabppA4Fa_m0g.rpP_I10q_h8VDQFDdc9QUL0fVCsb-wEuHqei2Km37yIg.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%98%A4%EB%A5%B4%EC%B9%B4_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "오르카",
+                      "nameOther":  "잔혹한 선고",
+                      "description":  "부와 권력을 가진 나의 결정이, 곧 답이다.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "180cm / 67kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "07월 23일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "사자자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfNjIg/MDAxNzgyMjc5ODk3NTY4.FaUVO5p1afJZdJQdBMBbJP7_d2vDSJPqAgmN5P3SqEsg.Xq1tJOTBujoi0vWUBBa88pzg7QONllYMi5uw0QRDgNgg.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%98%A4%EB%A5%B4%EC%B9%B4_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/ejXhbDvAoFU",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMjYx/MDAxNzgyMjc5Njg3OTEz.CDABWRElOxp89TN8EvieXbU045-IC-QsTw65N1A2viog.c-tYfLjT_TkYwNWL39l0qDAs9yKbhpgsUem8OoezlVUg.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%98%A4%EB%A5%B4%EC%B9%B4_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "가문 내 세력이 가장 약한 여섯째 부인의 아들로 태어났다. \u003cBR/\u003e\u003cBR/\u003e어린 시절 모친과 함께 암살당할 위기에 처하지만, \u003cBR/\u003e잔혹한 본성을 드러내며 가주의 눈에 들었다. \u003cBR/\u003e\u003cBR/\u003e그는 복수심을 숨긴 채 완벽한 후계자로 연기하며 성장했다.\u003cBR/\u003e\u003cBR/\u003e시간이 흘러 열다섯 살에 최연소 가주의 자리에 올라 가문을 장악했고, \u003cBR/\u003e규율을 병적으로 지키는 귀족의 모습 뒤로 폭력적인 본성을 감추며 \u003cBR/\u003e대륙 전역의 밀무역과 해상 무역권을 독점했다. \u003cBR/\u003e\u003cBR/\u003e더불어 에메랄드 타블렛을 찾는 세자르와 손을 잡게 되고, \u003cBR/\u003e그의 도움을 받아 테라 왕국의 해상 무역권까지 독점했다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "오르카",
+                           "objectId":  "CH_AD_16325_277",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_285",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MTlfMTkx/MDAxNzg3MTE4NDQ4MDI0.ZxxXzaG60lZp5UJdJkLNHAZi_46ecNrb4ucHf8ZGUpcg.bk4q0JDyTGbh4SkP6KrI-3mZzyUbeaKUxAygKRbpVKQg.JPEG/260819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%9C%A4%EA%B1%B4_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "윤건",
+                      "nameOther":  "천도대행",
+                      "description":  "총통 준비! 쓸어버려!",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "182cm / 88kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "09월 19일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "처녀자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MTlfMTIx/MDAxNzg3MTE4NDUxMzMx.F1bkh8WxTgGAnuN3RDaeFmnjRVjFjh2Nrt9446MDp2kg.Lb-nl5TSi1Vilu0tOFUXKhbeuPMzjLVp_rlkRGcg6Q4g.JPEG/260819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%9C%A4%EA%B1%B4_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/nJlpIZ3YLE8",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA4MTlfMjI5/MDAxNzg3MTIwNjkwOTgz.l5uVd2fFGV8uQ_gV4KtnQd8tbVaaVOgGzcsQaABg6g4g.Trw7-8IvZT_NCmsoXCOirUKzt_J708i4sjsU5TelQ24g.JPEG/260819_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%9C%A4%EA%B1%B4_1920x1080.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "문과와 무과에 모두 급제한 윤건은 관직에 오른 후 백성들을 위해\u003cBR/\u003e일하겠노라 결심했다.\u003cBR/\u003e\u003cBR/\u003e비리 앞에 귀족과 외척을 가리지 않고 \u003cBR/\u003e벌하는 서슬 퍼런 칼날이 되었고, \u003cBR/\u003e그 대가로 여러 번 파직을 겪어야 했다.\u003cBR/\u003e\u003cBR/\u003e그러나 그 출중한 재능을 아낀 왕은 그를 매번 다시 불러들였고, \u003cBR/\u003e반복되는 좌천과 복직 끝에 마침내 진천루를 다스리라는 명을 받았다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "윤건",
+                           "objectId":  "CH_AD_16325_285",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_298",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMTFfMTg1/MDAxNzk0Mzc2NDU2MDIx.PF397hW1E-tKjPN_uTYjRiTwzgEVE01whxUF8eogbT0g.yCBxeb6WaQER8EKtSRoKuS8fI7i7FO2o3E1M-D_Haekg.JPEG/261110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%EC%9D%B4%EB%B8%8C%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "이브",
+                      "nameOther":  "낙원 회귀의 비원",
+                      "description":  "춤추자꾸나.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "138cm / 29kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "09월 26일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "천칭자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMTFfMTU5/MDAxNzk0Mzc2NDYwMDUx.HeWdymRA_Q33uNMmZFskSxfZFqExHjaXoM8BR40MDFAg.zE5vA6o6WCijuMpDNB85A8WV32ebbo_Wc-7mMZfRPJUg.JPEG/261110_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%EC%9D%B4%EB%B8%8C%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/dc0LJzF3fMs",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMTJfMTMx/MDAxNzk0NDQ5MDUxNDUz.folUCV3oEJp4FmUI37TqL7ieBph8LYh-khuiI8odz3Ag.p0CgH7jVkW_wapqmhQ625qJROe_yCFVIXnSv5I7ieUsg.JPEG/261109_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%9D%B4%EB%B8%8C_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "숲속 깊은 저택에서 살아가던 이브는 \u003cBR/\u003e믿었던 인간의 배신으로 가족을 모두 잃고, \u003cBR/\u003e증오로 인해 마을 사람들을 몰살했다. \u003cBR/\u003e\u003cBR/\u003e그리고 무작정 인간에게 마음을 주었던 지난 일을 후회하며 \u003cBR/\u003e과거의 순수했던 자신을 닮은 인형을 만들어 낙원을 꾸몄다.\u003cBR/\u003e\u003cBR/\u003e그러나 자신을 닮은 인형이 또다시 인간 아이와 교류하자 분노에 휩싸였다.\u003cBR/\u003e \u003cBR/\u003e결국, 인형은 자신의 의지와 상관없이 인간 아이의 목숨을 앗았고, \u003cBR/\u003e그 아이가 살던 마을까지 공격하고 말았다. \u003cBR/\u003e\u003cBR/\u003e어머니의 살육이 이해되지 않았던 인형은 최대한의 거부 의사를 전하며 \u003cBR/\u003e어머니를 붙잡은 채 함께 심연으로 떨어졌다.\u003cBR/\u003e\u003cBR/\u003e이후 심연에서 쥬다스를 만난 이브는 \u003cBR/\u003e이번에야말로 완벽한 낙원을 만들고자 약속한다.\u003cBR/\u003e"
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "이브",
+                           "objectId":  "CH_AD_16325_298",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_297",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMjBfMTY2/MDAxNzkyNDc5NTE0NTAy.SU8--zOldpOFgPuIzZPbCOWyP1hzr6QSgDs---u66vIg.JDRhm7NtrbVOESxxMcTvYpcRVLH-DSWxVT-X6rPXBfog.JPEG/261008_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85%28%EC%A5%AC%EB%8B%A4%EC%8A%A4%29_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "쥬다스",
+                      "nameOther":  "세기의 종점",
+                      "description":  "명한다. 종말을 선사하라.\t\t\t",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "181cm / 77kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "09월 26일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "천칭자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMjBfMTYg/MDAxNzkyNDc5NTE4MjEw.nKAGv8JMJsgs88fj2jfJsLJrgrzmr95SS0hb0MlWIPkg.3T8-HvW7b0lOR7YgGxVrnKoog63p6mmIAmI4o1RJFLQg.JPEG/261008_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%851%EC%A2%85%28%EC%A5%AC%EB%8B%A4%EC%8A%A4%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/E25qJytw_uM",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjExMDRfMTYw/MDAxNzkzNzY4MTY1NjA3.D2-cUNJI06AhveaPBKs2FxNqiKCgUWrgwSS0kc1mxkEg.VMds3OknNimOJCDj33Sh46xyCW68RBuXdYX3m4EoSbsg.JPEG/261023_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_1_%EC%A5%AC%EB%8B%A4%EC%8A%A4_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "마족의 서자 출신 제2왕자인 쥬다스는 압도적인 무력을 지녔음에도, \u003cBR/\u003e왕궁의 인정을 받지 못하고 변방으로 유배되었다.\u003cBR/\u003e\u003cBR/\u003e그곳에서 인간들에게 핍박받던 동족들을 본 쥬다스는 무능한 마왕가를 거부하고 마족의 구원자가 되기로 결심한다.\u003cBR/\u003e\u003cBR/\u003e인간과의 전면전을 선포하고 싸움을 이어가던 쥬다스는, \u003cBR/\u003e인간에게 배신당해 부모를 잃은 소녀 이브와 허기에 미쳐 날뛰던 괴물 마도사 바엘을 굴복시켜 부하로 거둔다.\u003cBR/\u003e\u003cBR/\u003e쥬다스는 네스트라 신전 앞까지 진격하는 데 성공하고 시공의 수호자 연희와 맞서 싸운다.\u003cBR/\u003e\u003cBR/\u003e하지만 나이트 엘프와 인간 연합의 봉인 술식으로 인해 차원의 균열이 열렸고, \u003cBR/\u003e쥬다스는 부하들과 함께 차원의 균열을 통해 심연으로 빠진다.\u003cBR/\u003e\u003cBR/\u003e이후 수백 년 동안 심연에 갇힌 채 복수만을 꿈꾸던 쥬다스는 균열을 통해 바엘이 만든 실을 이브에게 잇게 만든다. \u003cBR/\u003e그리고 그 실을 통해 \u0027검은 달\u0027이라는 균열을 띄워 마물들을 방출한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "쥬다스",
+                           "objectId":  "CH_AD_16325_297",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_290",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MjlfMjY3/MDAxNzkwNjY1MTQyNDE0.XQIHLqcyhnd-ilxTqa7CdzoExm6XHS7Djb6XXiUV4_kg.aJl5tiZtCBg3TuvpOeV9CSurdj8shYasXVp1RLKdeggg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%83%84%EC%A7%80%EB%A1%9C_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300_KR.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "카마도 탄지로",
+                      "nameOther":  "히노카미 카구라",
+                      "description":  "내 힘이 통한다. 싸울 수 있어.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "165cm / 61kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "07월 14일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "게자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MjlfMjUw/MDAxNzkwNjY1MTQ4MDY4.yx89M5soAertin4-kAjMQWPbiAH3DHj-_pW06008pgcg.MDcFJMVv7HHHmhCNA_mc-R20jruD7wo1753o6iD0f4Yg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%83%84%EC%A7%80%EB%A1%9C_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_KR.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "마음씨 착한 소년. \u003cBR/\u003e귀신이 되어버린 여동생을 인간으로 되돌리기 위해 귀살대에 입대한다. \u003cBR/\u003e\u003cBR/\u003e\"물의 호흡\" 외에도 \"히노카미 카구라\"를 사용한다. \u003cBR/\u003e후각이 남들보다 뛰어나다. \u003cBR/\u003e\u003cBR/\u003e\"무한성\"으로 떨어지면서도 숙적 키부츠지 무잔에게 \u003cBR/\u003e\"반드시 쓰러뜨리겠다\"고 단언한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "카마도 탄지로",
+                           "objectId":  "CH_AD_16325_290",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_294",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMTRfMjg2/MDAxNzkxOTQ1NDM4Mjgz.ZY6ZE2DWZtZS4fpzhLAq7fWq63bqQpiWJbjPFXQVxDEg.VWROcT3WloHoDGiyFGlS3HYvxSDHLM-GKnYh9XeFyoUg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%8B%9C%EB%85%B8%EB%B6%80_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "코쵸우 시노부",
+                      "nameOther":  "충주",
+                      "description":  "제발 부탁이야… 언니.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "151cm / 37kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "02월 24일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "물고기자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMTRfMjk0/MDAxNzkxOTQ1NDQ0OTg1.p6-eWMXCw3kF4ziIjoA9jRml12r3V9HGpRh1G97mFWYg.ld2ejCvXrjj17E7iXHUrKLJ2Z7Kwzt8oeB0Rdz98djMg.JPEG/260703_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EC%8B%9C%EB%85%B8%EB%B6%80_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576_KR.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "귀살대 최고위 검사 \"주(柱)\" 중 한 명. 충주(蟲柱). \u003cBR/\u003e\u003cBR/\u003e약학 지식이 풍부하며, \u003cBR/\u003e귀신을 쓰러뜨릴 수 있는 특수한 독을 사용해 싸운다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "코쵸우 시노부",
+                           "objectId":  "CH_AD_16325_294",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_275",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MTBfMjc2/MDAxNzgxMDc0NTI3ODky.0ODxCd-dJG0Jmksk5NqSAfYS16AZ1pYBU99HKM6FQeog.jihNlPkdz6rE-8Adu3kjeTHe0LsrabgBlrf26iCXEA8g.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%81%B4%EB%A0%88%EB%AF%B8%EC%8A%A4_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "클레미스",
+                      "nameOther":  "속죄의 발걸음",
+                      "description":  "내 손을 잡는 순간, 고통은 끝날 거야.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "174cm / 61kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "06월 07일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "쌍둥이자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MTBfMjA5/MDAxNzgxMDc0NTU3MDAw.GBUdeCk-8UxlLc1fmIinlSmWbv6_jD5jy3bJ9OLXNP8g.bomqI2YvmU6dcuGxfwTwrMByt1P6D--irdUPwBkxqnYg.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%81%B4%EB%A0%88%EB%AF%B8%EC%8A%A4_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/o5KGFxkxWQg",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MTBfMjc2/MDAxNzgxMDc1MjQxMjM4.FcIDNShDlFLRA2lFA9h3SCxev8Y9LgNJw74E03YVY-kg.w4oBuzVW_XsTrwzqimxiO5h-nvxnGciQilPaksTqjaIg.JPEG/260610_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%ED%81%B4%EB%A0%88%EB%AF%B8%EC%8A%A4_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "비상한 지능과 연금술 실력을 지닌, \u003cBR/\u003e탐험가들의 전설.\u003cBR/\u003e\u003cBR/\u003e남편의 병을 고치기 위해 떠난 탐험에서 아들과 남편을 차례로 잃고, \u003cBR/\u003e슬픔을 잊기 위해 조각에만 몰두하며 태고의 끌을 이끈다. \u003cBR/\u003e\u003cBR/\u003e그러던 중 유일한 술친구였던 아리스의 모친마저 전쟁으로 잃는다. \u003cBR/\u003e과거의 트라우마와 죄책감에 휩싸이던 그녀는 결국, \u003cBR/\u003e잃어버린 아들을 되찾기로 결심한다.\u003cBR/\u003e\u003cBR/\u003e심연으로 갈 수 있는 단서를 찾아 헤매던 그녀는 심연을 \u003cBR/\u003e탐사할 수 있는 \u0027섭리의 지팡이\u0027에 대해 알게 된다. \u003cBR/\u003e이후 지팡이 제작에 필요한 재료를 찾는 과정에서 \u003cBR/\u003e세자르의 제안으로 펜타곤에 합류하게 되고, \u003cBR/\u003e그의 도움을 받아 마침내 섭리의 지팡이를 완성한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "클레미스",
+                           "objectId":  "CH_AD_16325_275",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_295",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjEwMTRfMTg0/MDAxNzkxOTQ1NTU2Mjg0.-1JtlGHxhMuJEAOXzycsY4HNSEULWh__iYJmf7Eg6Acg.ob1dcu4h__ynpClprsoCKhxUwK4L0YoSYN7f36FlLyEg.JPEG/260907_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%EA%B8%B0%EC%9C%A0_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "토미오카 기유",
+                      "nameOther":  "수주",
+                      "description":  "혈귀에게 댈 이름 따윈 없다.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "176cm / 69kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "2월 8일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "물병자리"
+                                    }
+                                ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "귀살대 최고위 검사 \"주(柱)\" 중 한 명. 수주(水柱). 탄지로를 귀살대로 이끈 인물. \u003cBR/\u003e과묵한 검사. \u003cBR/\u003e\u003cBR/\u003e자신은 주가 될 자격이 없다고 생각했지만, \u003cBR/\u003e옛 친구 사비토로부터 부탁받은 것을 떠올리고, 그 뜻을 이어가기로 결심한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "토미오카 기유",
+                           "objectId":  "CH_AD_16325_295",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_286",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MDJfMTc3/MDAxNzg4MzM2NjQxMjYy.QlUMnK-J7UEvRRc71W08UAp8iPJjZ7Zprcwm65fRPP0g.nTwsxTJ_hb63W7fRpmIb2Dlwajyduq8zmS9HhA2O1_Ag.JPEG/260831_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%852_%ED%95%98%EC%97%B0_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "하연",
+                      "nameOther":  "최후의 신녀",
+                      "description":  "하늘이여 잠드소서.",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "172cm / 52kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "10월 31일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "전갈자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MDJfOTkg/MDAxNzg4MzM2NjQ3ODg3.ozmjHxEEGwIR-13m82ZMoYfjLANr5hPHhdsLEeBwAR8g.rdnkd3z20NokHjDZ4Wr9t1JcArtorpGuIBG1wJkYrtgg.JPEG/260831_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%851%EC%A2%85%28%ED%95%98%EC%97%B0%29_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/1JiK5bb3m5U",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA5MDJfMjQ3/MDAxNzg4MzM2ODA2Njkx.YGR_rbyVdpUp_3erRslJajjU-Qy7T7jQAB-2KPJZD2Ug.RF-b8HdonBg3NIwuiXaZKUaTWa5s4JSF8rQ-z513kJEg.JPEG/260901_SKRE_%ED%95%98%EC%97%B0_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_1920x1080.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "심연의 끝자락으로 추락한 하연은 기나긴 세월 동안 언니가 \u003cBR/\u003e자신을 구원하러 와주기만을 기다렸다.\u003cBR/\u003e\u003cBR/\u003e그러나 차가운 심연의 기운에 몸과 마음이 풍화되어 \u003cBR/\u003e어둠의 일부로 스러져갈 때까지도 끝내 언니는 나타나지 않았다.\u003cBR/\u003e\u003cBR/\u003e그때 한 악마가 그녀에게 접근했다. \u003cBR/\u003e악마는 그녀가 심연에서 견딜 수 있는 방법을 알려주었다.\u003cBR/\u003e\u003cBR/\u003e그것은 심연의 대악마와 계약하는 것.\u003cBR/\u003e\u003cBR/\u003e하연은 언니와 다시 만나고 싶다는 마음에 그 계약을 받아들이고 말았다.\u003cBR/\u003e\u003cBR/\u003e덕분에 심연에 잠식당하는 저주에서 벗어나 지상을 향한 발걸음을 \u003cBR/\u003e내디딜 수 있게 되었지만, \u003cBR/\u003e그녀의 몸 안에는 대악마의 어두운 권능이 독처럼 퍼져 나가고 있었다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "하연",
+                           "objectId":  "CH_AD_16325_286",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_279",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMTgz/MDAxNzgyMjc5OTE2NTMx.nDAqM934gwUKiZ65Ka0x7213Oo-ncN_Hf3GDXciPj8Yg.JYaRdfgolDg5KlxvvQbsvXBKDuiCRsFQZTnWjv_8RPMg.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%97%A4%EB%B8%8C%EB%8B%88%EC%95%84_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "헤브니아",
+                      "nameOther":  "혹한의 신성",
+                      "description":  "희망의 빛은 결코 사라지지 않아요!",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "170cm / 53kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "10월 10일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "천칭자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMTcw/MDAxNzgyMjc5OTIwMzUz.blgDTMeYvEzb8HgTR-7EBODuIlMSUfuuCvTlDsPZZm8g.FrIYzPnJucFu8-6ipaaDfiKGR1V5WvFWuqBj8cZzROQg.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%97%A4%EB%B8%8C%EB%8B%88%EC%95%84_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/zeFWbdwjoGM",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMjM1/MDAxNzgyMjc5OTQ4NTQ5.kgcqAOABTCwJyjQNG06mUOrd9Kr_JLyeGvUjw8n4v-4g.HBpYVK8HSLBOHt4A7cHD9Be2kzTk0bhJqsPlb52rVsAg.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%ED%97%A4%EB%B8%8C%EB%8B%88%EC%95%84_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "헤브니아는 어려서 몸이 허약했으나, \u003cBR/\u003e언니 헬레니아가 스쿨드와 맺은 비밀스런 계약 덕분에\u003cBR/\u003e몸이 건강해질 수 있게 되었다.\u003cBR/\u003e이후 헤브니아는 헬레니아와 함께 발키리들이 실종되는 사건을 조사, \u003cBR/\u003e늪지의 폐저택에서 울프헤딘의 마법사를 격퇴한다.\u003cBR/\u003e헤브니아는 그 공로를 인정받아 사관학교를 수석으로 졸업하고\u003cBR/\u003e발키리의 일원으로 거듭난다.\u003cBR/\u003e\u003cBR/\u003e그 후 수년이 흐르고, \u003cBR/\u003e에반원정대의 일원으로 임무를 수행하던 중 \u003cBR/\u003e더욱 강해지고 싶다는 열망이 컸던 헤브니아는\u003cBR/\u003e 오래전 임무를 수행했던 늪지의 폐저택에서 \u003cBR/\u003e어느 인형의 꼬드김에 그 내부로 향한다.\u003cBR/\u003e\u003cBR/\u003e폐저택의 지하에서 헤브니아는 \u003cBR/\u003e그 인형이 과거 자신이 처단했던 울프헤딘 마법사의 딸이라는 사실과 \u003cBR/\u003e함께 그녀가 가진 진짜 목적을 뒤늦게 깨닫지만 \u003cBR/\u003e마법사를 제압하는 데 실패하고 운명을 통째로 빼앗길 위기에 처한다.\u003cBR/\u003e\u003cBR/\u003e헤브니아의 운명의 실이 실타래에서 뽑혀 나오는 위기의 순간,\u003cBR/\u003e두 자매의 운명의 실이 극적으로 \u003cBR/\u003e서로 교차하며 새로운 운명으로 이어지기 시작한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "헤브니아",
+                           "objectId":  "CH_AD_16325_279",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    },
+    {
+        "intro":  {
+                      "gameId":  "GM_NCR_016325",
+                      "objectId":  "CH_AD_16325_278",
+                      "dataType":  "Awakening",
+                      "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfOTkg/MDAxNzgyMjc5NzM1MDY4.WHC9SpZWTYP-FqMxFOVRMT_WzhGUv4NkKMhvPhyy3jQg.Vaa0eeUrIoZ_E1H7Dmvy0hQJ701JNbCeZ3MxZQ1pcUAg.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%97%AC%EB%A0%88%EB%8B%88%EC%95%84_%EC%8D%B8%EB%84%A4%EC%9D%BC_300x300.jpg",
+                      "gameName":  "세븐나이츠 리버스",
+                      "name":  "헬레니아",
+                      "nameOther":  "홍염의 신성",
+                      "description":  "운명을 똟고 날아 오르겠습니다!",
+                      "infos":  [
+                                    {
+                                        "name":  "키 / 몸무게",
+                                        "description":  "171cm / 52kg"
+                                    },
+                                    {
+                                        "name":  "생일",
+                                        "description":  "10월 10일"
+                                    },
+                                    {
+                                        "name":  "별자리",
+                                        "description":  "천칭자리"
+                                    }
+                                ],
+                      "images":  [
+                                     {
+                                         "imageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMTQy/MDAxNzgyMjc5NzY2MDYx.p09dZaLfBuC0QWjtcOOc-B1MeGUrEJEtGDJpufQ55l0g.ayonCI7_XhraEYaByCYDUm8NdO5WmoJVazxAenDCm-og.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%98%81%EC%9B%85DB_%ED%97%AC%EB%A0%88%EB%8B%88%EC%95%84_%EC%9D%BC%EB%9F%AC%EC%8A%A4%ED%8A%B8_1356x576.jpg"
+                                     }
+                                 ],
+                      "mobileBgColor":  "#170100"
+                  },
+        "videoWithStats":  {
+                               "videoUrl":  "https://youtu.be/hyRJQ0OjG9A",
+                               "videoThumbImageUrl":  "https://nng-phinf.pstatic.net/MjAyNjA2MjRfMzQg/MDAxNzgyMjc5Nzc1MjMz.S6yQQkIgB7QnS7SyEcWTpac-wiFidHyuflRIKc7ocUYg.5Am7_Ylh0DHmgQQsWvt25oLMCGYxxJk_g6EBBZ5xM_Ag.JPEG/260624_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EC%9C%A0%ED%8A%9C%EB%B8%8C%EC%8D%B8%EB%84%A4%EC%9D%BC_%ED%97%AC%EB%A0%88%EB%8B%88%EC%95%84_1920x1080_KR.jpg"
+                           },
+        "nvt":  {
+
+                },
+        "skin":  [
+
+                 ],
+        "props":  [
+                      {
+                          "groupName":  "추가 정보",
+                          "name":  "스토리",
+                          "description":  "헤브니아가 사관학교를 졸업하기 전 헬레니아는 동생과\u003cBR/\u003e함께 발키리들이 실종되는 사건을 조사하기 위해 \u003cBR/\u003e늪지의 폐저택으로 향한다.\u003cBR/\u003e헬레니아는 그곳에서 스쿨드를 만나고, \u003cBR/\u003e예전에 동생의 생명을 연장시켰던 일에 대해 다시 언급하며 \u003cBR/\u003e그때 약속했던 시간이 다 되었으니 동생 헤브니아의 \u003cBR/\u003e운명을 가져간다는 이야기를 듣는다.\u003cBR/\u003e\u003cBR/\u003e헬레니아는 운명을 가져가는 대신 자신이 할 수 있는 일이 있으면 \u003cBR/\u003e뭐든지 하겠다고 부탁을 한다.\u003cBR/\u003e그러자 스쿨드는 이 폐저택의 주인을 처리하고, \u003cBR/\u003e중요한 연구 성과를 가져오라는 이야기를 한다.\u003cBR/\u003e헬레니아는 주어진 임무를 완수하고 찾은 연구 일지를 스쿨드에게 바친다.\u003cBR/\u003e\u003cBR/\u003e하지만 그것은 스쿨드가 바라던 것과 달랐고 이에 실망하며 \u003cBR/\u003e헤브니아의 운명을 끝내려 한다.\u003cBR/\u003e헬레니아는 다시금 호소하였고 스쿨드는 헬레니아의 \u003cBR/\u003e운명을 더 가져가는 대신 헤브니아의 생명을 연장시켜 주었다.\u003cBR/\u003e\u003cBR/\u003e그 후 수년이 흐르고, \u003cBR/\u003e운명을 바친 대가로 인해 헬레니아는 방패를 들기 힘들 정도로 \u003cBR/\u003e약해져가고 있었다.\u003cBR/\u003e운명의 위험을 감지한 스쿨드는 \u003cBR/\u003e헬레니아를 찾아와 헤브니아의 위기를 전한다.\u003cBR/\u003e그리고 옛날의 약속은 유효하고, \u003cBR/\u003e오래전에 임무를 수행했던 늪지의 폐저택으로 향해 동생을 구하고 문제를 해결하면 새로운 운명을 얻을 수 있다고 말한다.\u003cBR/\u003e\u003cBR/\u003e헬레니아는 늪지의 폐저택으로 향했고 \u003cBR/\u003e헤브니아를 구해내려 하지만 힘이 약해진 상태에서 \u003cBR/\u003e폐저택의 마법사를 상대하기가 어려웠고, \u003cBR/\u003e오히려 운명을 빼앗길 위기에 처한다.\u003cBR/\u003e\u003cBR/\u003e헬레니아의 운명의 실이 실타래에서 뽑혀 나오는 위기의 순간,\u003cBR/\u003e두 자매의 운명의 실이 극적으로 서로 교차하며 \u003cBR/\u003e새로운 운명으로 이어지기 시작한다."
+                      }
+                  ],
+        "skill":  [
+
+                  ],
+        "moreTactic":  {
+                           "lnbName":  "tactic",
+                           "gameId":  "GM_NCR_016325",
+                           "gameName":  "세븐나이츠 리버스",
+                           "name":  "헬레니아",
+                           "objectId":  "CH_AD_16325_278",
+                           "dataType":  "Awakening",
+                           "domainName":  "sena_rebirth"
+                       }
+    }
+]
