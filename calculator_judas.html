@@ -240,7 +240,8 @@ HEROES.forEach(h=>['up','down','ult'].forEach(s=>{ if (SKILLS[h][s]) SKILL_CHOIC
 const DEFAULT_ROTATION = ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult',
   'judas.up','biscuit.down','pi.up','rachel.up','judas.up','judas.ult','judas.down','judas.up'];
 const DEFAULT_ORDER = '파괴신,파이,비스킷,아일린,레이첼,쥬다스';
-const DEFAULT_EVENTS = '14:레이첼, 42:아일린';
+// 사망→부활(불사 포함) 턴: 세나리뷰 엔진의 같은 보스 패턴 판(불사 반지·부활 세팅)에서 나온 시점
+const DEFAULT_EVENTS = '23:아일린, 34:비스킷, 39:파이, 39:레이첼, 54:아일린, 54:비스킷, 62:파이, 62:레이첼';
 
 // 기본값: 사용자 제공 스탯 화면(26.12.1) 값
 const DEFAULT_STATS = {
@@ -289,7 +290,7 @@ function simulate(){
   const burns = [];                // {p,left,base,src}
   const bleeds = [];
   const heroBuffs = {}; HEROES.forEach(h=>heroBuffs[h]=[]);
-  let judasAttacks = 0, judasStacks = 0;
+  let judasAttacks = 0, judasStacks = 0, ailinRevived = false;
   const hybridOthers = HEROES.filter(h=>h!=='judas' && HYBRID[h]).length;
 
   const petPot = G.petPot/100;
@@ -438,7 +439,7 @@ function simulate(){
       order.splice(ni,0,h);                                 // 다음 행동자 바로 앞 = 이번 바퀴 맨 뒤
       ptr = (ni+1) % order.length;
       rows.push({t, h, evt:true, label:`${NAME[h]} 사망 → 부활 (평타 순서: ${order.map(x=>NAME[x]).join(' > ')}, 다음 ${NAME[order[ptr]]})`});
-      if (h==='ailin') attack('ailin', {...SKILLS.ailin.up, label:'부활 · 청천벽력·진 (패시브 발동)'}, t, 'passive');
+      if (h==='ailin' && !ailinRevived){ ailinRevived = true; attack('ailin', {...SKILLS.ailin.up, label:'부활 · 청천벽력·진 (패시브 발동)'}, t, 'passive'); }
     });
   }
   return rows;
@@ -489,7 +490,7 @@ function renderGlobalPanel(){
     : `<label>${label}<input type="number" step="any" data-g="${k}" value="${G[k]}" class="${G[k]!==DEFAULT_GLOBAL[k]?'changed':''}"></label>`
   ).join('') + `
     <label class="wide">평타 순서 (속공 빠른 순, 파괴신 포함 6명)<input type="text" id="orderInput" value="${ORDER_STR}" class="${ORDER_STR!==DEFAULT_ORDER?'changed':''}"></label>
-    <label class="wide">사망→부활 턴 (예: 14:레이첼, 42:아일린 · 부활하면 그 바퀴 맨 뒤로)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
+    <label class="wide">사망→부활 턴 (불사 발동 포함 · 예: 39:파이, 39:레이첼 · 부활하면 그 바퀴 맨 뒤로, 아일린 첫 부활 때 청천벽력)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
   el.querySelectorAll('[data-g]').forEach(inp=> inp.oninput = e=>{
     const k = e.target.dataset.g;
     G[k] = e.target.type==='checkbox' ? e.target.checked : (parseFloat(e.target.value)||0);
