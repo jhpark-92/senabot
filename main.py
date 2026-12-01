@@ -590,6 +590,45 @@ def read_index():
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/uploads", StaticFiles(directory=path("uploads")), name="uploads")
 
+# 영웅 일러스트(네이버 라운지 아카이브): assets/naver_lounge/<영웅|각성|펫|장신구>/<이름>/thumbnail.jpg·illust.jpg
+HERO_ART_DIR = "assets/naver_lounge"
+if os.path.isdir(HERO_ART_DIR):
+    app.mount("/hero-art-files", StaticFiles(directory=HERO_ART_DIR), name="hero_art")
+HERO_ART_ALIASES = {"오공": "손오공"}   # 도감·덱 이름과 폴더 이름이 다른 경우
+
+
+def build_hero_art_index() -> dict:
+    """이름 → {thumb, illust, awakened_thumb, awakened_illust}. 띄어쓰기 없는 이름·마지막 단어로도 찾을 수 있게 등록."""
+    from urllib.parse import quote
+    index: dict = {}
+
+    def url(cat: str, name: str, file: str) -> str | None:
+        f = os.path.join(HERO_ART_DIR, cat, name, file)
+        return f"/hero-art-files/{quote(cat)}/{quote(name)}/{file}" if os.path.exists(f) else None
+
+    for cat, prefix in (("영웅", ""), ("펫", ""), ("각성", "awakened_")):
+        base = os.path.join(HERO_ART_DIR, cat)
+        if not os.path.isdir(base):
+            continue
+        for name in sorted(os.listdir(base)):
+            if not os.path.isdir(os.path.join(base, name)):
+                continue
+            entry = {f"{prefix}thumb": url(cat, name, "thumbnail.jpg"), f"{prefix}illust": url(cat, name, "illust.jpg")}
+            keys = {name, name.replace(" ", ""), name.split(" ")[-1]}
+            keys |= {k for k, v in HERO_ART_ALIASES.items() if v == name}
+            for k in keys:
+                index.setdefault(k, {}).update({kk: vv for kk, vv in entry.items() if vv})
+    return index
+
+
+HERO_ART_INDEX = build_hero_art_index()
+
+
+@app.get("/hero-art")
+def get_hero_art():
+    """영웅·펫 이름별 일러스트 경로."""
+    return HERO_ART_INDEX
+
 
 # =========================================================
 # 공격 가이드 조회 / 수정 / 추가 / 삭제
