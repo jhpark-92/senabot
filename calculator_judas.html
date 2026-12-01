@@ -133,6 +133,7 @@
   <div class="box"><div class="gset" id="globalPanel"></div></div>
 
   <h2>스킬 순서 (4턴마다 1회)</h2>
+  <div class="toolbar" id="casebar"></div>
   <div class="box"><div class="rot" id="rotPanel"></div></div>
 
   <div class="summary" id="summaryCards"></div>
@@ -243,9 +244,16 @@ HEROES.forEach(h=>['up','down','ult'].forEach(s=>{ if (SKILLS[h][s]) SKILL_CHOIC
 const DEFAULT_ROTATION = ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult',
   'judas.up','biscuit.down','pi.up','rachel.up','judas.up','judas.ult','judas.down','judas.up'];
 const DEFAULT_ORDER = '파괴신,파이,비스킷,아일린,레이첼,쥬다스';
-// 사망→부활(불사 포함) 턴: case1(초고점) 실측 영상에서 확인
-//  17 아일린(부활 청천벽력), 42 아일린(불사, 청천벽력), 46 레이첼, 57 파이 — 평타 순서 변화로 확인
-const DEFAULT_EVENTS = '17:아일린, 42:아일린, 46:레이첼, 57:파이';
+// 사망 턴: 실측 영상의 평타 순서 변화로 확인(이름 뒤 '사망' = 부활·불사 소진 후 완전 사망)
+const CASES = {
+  case1: { label:'case1 · 14턴 빔 아일린만 (초고점)',
+    rotation: ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult','judas.up','biscuit.down','pi.up','rachel.up','judas.up','judas.ult','judas.down','judas.up'],
+    events: '17:아일린, 42:아일린, 46:레이첼, 58:파이, 58:비스킷, 59:아일린사망, 62:레이첼사망' },
+  case2: { label:'case2 · 14턴 빔 아일린·파이 (고점)',
+    rotation: ['ailin.down','rachel.up','pi.up','biscuit.down','judas.up','judas.down','rachel.up','pi.up','pi.ult','judas.up','judas.down','biscuit.down','rachel.up','judas.up','pi.up','judas.ult','judas.up'],
+    events: '17:아일린, 34:비스킷, 39:파이, 44:아일린, 46:파이, 58:레이첼, 60:비스킷, 61:아일린사망, 62:파이사망' },
+};
+const DEFAULT_EVENTS = CASES.case1.events;
 
 // 기본값: 사용자 제공 스탯 화면(26.12.1) 값
 const DEFAULT_STATS = {
@@ -277,9 +285,9 @@ function parseOrder(){
 function parseEvents(){
   const ev = {};
   EVENTS_STR.split(/[,\n]+/).forEach(p=>{
-    const m = p.trim().match(/^(\d+)\s*[:：]\s*(\S+)$/);
+    const m = p.trim().match(/^(\d+)\s*[:：]\s*(\S+?)(사망)?$/);   // '62:파이사망' = 부활 없이 완전 사망
     if (!m) return; const k = KEY_BY_NAME[m[2]]; if (!k) return;
-    (ev[+m[1]] = ev[+m[1]] || []).push(k);
+    (ev[+m[1]] = ev[+m[1]] || []).push({h:k, perm:!!m[3]});
   });
   return ev;
 }
@@ -295,6 +303,7 @@ function simulate(){
   const bleeds = [];
   const heroBuffs = {}; HEROES.forEach(h=>heroBuffs[h]=[]);
   let judasAttacks = 0, judasStacks = 0;
+  const dead = new Set();
   const hybridOthers = HEROES.filter(h=>h!=='judas' && HYBRID[h]).length;
 
   const petPot = G.petPot/100;
@@ -303,24 +312,24 @@ function simulate(){
     const st = S[h];
     const flat = (h==='biscuit'? st.matk : st.atk) + 564 + st.base*petPot + st.base*(st.forma/100);
     let pct = 0.15;
-    if (h!=='biscuit') pct += 0.25;                     // 아일린 패시브 물리 공격력 25% (상시, 물리형만)
+    if (h!=='biscuit' && !dead.has('ailin')) pct += 0.25;   // 아일린 패시브 물리 공격력 25% (상시, 물리형만 · 아일린 사망 시 사라짐)
     if (h==='judas') pct += judasStacks*0.10;
     return flat * Math.max(1+pct, 0.10);
   }
   function defDown(){
     const turnDef = Math.max(0, ...bossDebuffs.filter(d=>d.type==='turnDef').map(d=>d.val));
     const ail = ailinStacks*0.08;
-    return 0.24 + (G.ailinStackSum ? ail + turnDef : Math.max(ail, turnDef));
+    return (dead.has('biscuit') ? 0 : 0.24) + (G.ailinStackSum ? ail + turnDef : Math.max(ail, turnDef));
   }
   function defCoef(ignore){
     const dd = defDown();
     const mult = G.defFloor ? Math.max(1-dd, 0.10) : Math.max(1-dd, 0);
-    const ig = Math.min(1, (ignore||0) + 0.10);       // 파이 방어 무시 효율 10%
+    const ig = Math.min(1, (ignore||0) + (dead.has('pi') ? 0 : 0.10));   // 파이 방어 무시 효율 10%
     return 1 + G.bossDef*mult*(1-ig)/467;
   }
   function vulnOf(magic){
     let v = 0.30;                                        // 윈디 보스 취약
-    if (!magic){ v += 0.20; if (bossDebuffs.some(d=>d.type==='pvuln')) v += 0.28; }
+    if (!magic){ if (!dead.has('pi')) v += 0.20; if (bossDebuffs.some(d=>d.type==='pvuln')) v += 0.28; }   // 파이 물리 취약은 파이 사망 시 사라짐
     return v;
   }
   function burnChance(){ return 1 - burns.reduce((p,b)=>p*(1-b.p),1); }
@@ -343,7 +352,7 @@ function simulate(){
     const buffB = hasBuff(h,'biscuit');
     let du = G.equipDu/100 + ringSum(h,'du') + (sk.targets<=3 ? ringSum(h,'du13') : 0) + (buffB ? 0.40 : 0);
     const cc = Math.min(1, (Math.min(st.cc,100) + ringSum(h,'cc'))/100);
-    let wc = Math.min(st.wc,100)/100 + ringSum(h,'wc')/100 + 0.27 + (buffB?0.54:0) + (h==='pi'?1.0:0);
+    let wc = Math.min(st.wc,100)/100 + ringSum(h,'wc')/100 + (dead.has('rachel')?0:0.27) + (buffB?0.54:0) + (h==='pi'?1.0:0);
     wc = Math.min(1, wc);
     const cd = st.cd/100, wk = G.weakMult/100;
     (sk.pre||[]).forEach(e=>applyEffect(h,e,du,amp));
@@ -401,7 +410,7 @@ function simulate(){
     }
   }
   function castBuff(t){
-    const cand = HEROES.filter(h=>h!=='biscuit').map(h=>[h, atkOf(h)]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    const cand = HEROES.filter(h=>h!=='biscuit' && !dead.has(h)).map(h=>[h, atkOf(h)]).sort((a,b)=>b[1]-a[1]).slice(0,2);
     cand.forEach(([h])=>{ heroBuffs[h] = heroBuffs[h].filter(b=>b.key!=='biscuit'); heroBuffs[h].push({key:'biscuit', left:5}); });
     rows.push({t, h:'biscuit', label:'아래 · 장비 강화', buffRow:true, state:`대상: ${cand.map(([h,a])=>NAME[h]+' '+Math.round(a).toLocaleString()).join(', ')}`});
   }
@@ -431,11 +440,22 @@ function simulate(){
     if (rotMap[t]){
       const [h, s] = rotMap[t].split('.');
       const sk = SKILLS[h][s];
-      if (sk.buffOnly) castBuff(t); else attack(h, sk, t, 'skill');
-      if (h==='pi' && s==='up') attack('pi', SKILLS.pi.upRow, t, 'extra');
+      if (dead.has(h)) rows.push({t, h, evt:true, label:`${NAME[h]} ${sk.label} — 사망 상태라 사용 못 함`});
+      else if (sk.buffOnly) castBuff(t); else attack(h, sk, t, 'skill');
+      if (h==='pi' && s==='up' && !dead.has('pi')) attack('pi', SKILLS.pi.upRow, t, 'extra');
     }
-    (events[t]||[]).forEach(h=>{
+    (events[t]||[]).forEach(({h, perm})=>{
       heroBuffs[h] = [];                                    // 부활 시 버프 정리
+      if (perm){                                            // 부활·불사 모두 소진 → 순서에서 빠짐, 패시브 효과도 사라짐
+        if (dead.has(h)) return;
+        const idx = order.indexOf(h);
+        order.splice(idx,1);
+        if (idx < ptr) ptr--;
+        ptr = ptr % order.length;
+        dead.add(h);
+        rows.push({t, h, evt:true, label:`${NAME[h]} 완전 사망 (평타 순서: ${order.map(x=>NAME[x]).join(' > ')}, 다음 ${NAME[order[ptr]]})`});
+        return;
+      }
       const nextActor = order[ptr];
       const idx = order.indexOf(h);
       order.splice(idx,1);
@@ -495,7 +515,7 @@ function renderGlobalPanel(){
     : `<label>${label}<input type="number" step="any" data-g="${k}" value="${G[k]}" class="${G[k]!==DEFAULT_GLOBAL[k]?'changed':''}"></label>`
   ).join('') + `
     <label class="wide">평타 순서 (속공 빠른 순, 파괴신 포함 6명)<input type="text" id="orderInput" value="${ORDER_STR}" class="${ORDER_STR!==DEFAULT_ORDER?'changed':''}"></label>
-    <label class="wide">사망→부활 턴 (불사 발동 포함 · 예: 39:파이, 39:레이첼 · 부활하면 그 바퀴 맨 뒤로, 아일린은 일어날 때마다 청천벽력)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
+    <label class="wide">사망 턴 (불사 발동 포함 · 예: 39:파이, 62:파이사망=부활 없이 완전 사망 · 부활하면 그 바퀴 맨 뒤로, 아일린은 일어날 때마다 청천벽력)<input type="text" id="eventsInput" value="${EVENTS_STR}" class="${EVENTS_STR!==DEFAULT_EVENTS?'changed':''}"></label>`;
   el.querySelectorAll('[data-g]').forEach(inp=> inp.oninput = e=>{
     const k = e.target.dataset.g;
     G[k] = e.target.type==='checkbox' ? e.target.checked : (parseFloat(e.target.value)||0);
@@ -517,6 +537,17 @@ function renderRotPanel(){
   });
 }
 
+function renderCasebar(){
+  const el = document.getElementById('casebar');
+  el.innerHTML = Object.entries(CASES).map(([k,c])=>{
+    const on = JSON.stringify(ROT)===JSON.stringify(c.rotation) && EVENTS_STR===c.events;
+    return `<span class="chip ${on?'active':''}" data-case="${k}">${c.label}</span>`;
+  }).join('');
+  el.onclick = e=>{ const c = e.target.closest('[data-case]'); if (!c) return;
+    const cs = CASES[c.dataset.case]; ROT = cs.rotation.slice(); EVENTS_STR = cs.events;
+    renderGlobalPanel(); renderRotPanel(); renderCasebar(); renderAll(); };
+}
+
 function renderFilterbar(){
   const el = document.getElementById('filterbar');
   const opts = [['all','전체'], ...HEROES.map(h=>[h,NAME[h]]), ['dot','지속 피해']];
@@ -525,6 +556,7 @@ function renderFilterbar(){
 }
 
 function renderAll(){
+  if (document.getElementById('casebar').childElementCount) renderCasebar();
   const rows = simulate();
   const tb = document.getElementById('tbody');
   let html = '', sum = 0;
@@ -639,7 +671,7 @@ document.getElementById('extractStatsBtn').onclick = async ()=>{
   } catch(e){ el.textContent = '분석에 실패했습니다.'; el.style.color = '#f87171'; }
 };
 
-loadSaved().then(()=>{ renderStatPanel(); renderGlobalPanel(); renderRotPanel(); renderFilterbar(); renderAll(); });
+loadSaved().then(()=>{ renderStatPanel(); renderGlobalPanel(); renderRotPanel(); renderCasebar(); renderFilterbar(); renderAll(); });
 </script>
 </body>
 </html>
