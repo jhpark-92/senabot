@@ -92,6 +92,7 @@ def ensure_data_files():
             },
         },
         "notices.json": [],
+        "heroes.json": {},
         "calculator_data.json": {},
     }
     for filename, empty_value in defaults.items():
@@ -1034,3 +1035,124 @@ async def extract_character_stats(
             results.append({"error": "인식 실패", "raw": text})
 
     return {"results": results}
+
+# =========================================================
+# 영웅 도감 (영웅·펫 기본 정보와 스킬) - 다른 기능들이 함께 쓰는 원천 데이터
+# =========================================================
+
+class HeroSkill(BaseModel):
+    slot: str = ""        # 기본 공격 / 1스킬(위) / 2스킬(아래) / 패시브 / 각성 등
+    name: str = ""
+    cooldown: str = ""
+    target: str = ""      # 단일 적군, 적군 3명, 모든 아군 ...
+    desc: str = ""
+    transcend: str = ""   # 초월 효과 / 스킬 강화 효과
+
+class HeroUpsert(BaseModel):
+    kind: str = "hero"    # hero / pet
+    title: str = ""
+    grade: str = ""
+    type: str = ""
+    aliases: list[str] = []
+    skills: list[HeroSkill] = []
+    notes: str = ""
+    image: str = ""
+    username: str
+    password: str
+
+class HeroDelete(BaseModel):
+    username: str
+    password: str
+
+
+def load_heroes() -> dict:
+    with open(path("heroes.json"), "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def save_heroes(data: dict) -> None:
+    with open(path("heroes.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+@app.get("/heroes")
+def get_heroes():
+    """영웅 도감 전체. 조회는 누구나 가능."""
+    return {"heroes": load_heroes()}
+
+@app.put("/heroes/{hero_name}")
+def upsert_hero(hero_name: str, body: HeroUpsert):
+    """영웅(또는 펫) 하나를 추가하거나 통째로 덮어씀."""
+    check_login(body.username, body.password)
+    name = hero_name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="이름을 입력해주세요.")
+    heroes = load_heroes()
+    before = heroes.get(name)
+    after = body.model_dump(exclude={"username", "password"})
+    after["aliases"] = [a.strip() for a in after["aliases"] if a.strip()]
+    after["updated_by"] = body.username
+    after["updated_at"] = now_kst()
+    heroes[name] = after
+    save_heroes(heroes)
+    add_history_entry("hero" if before else "hero_create", name, body.username, before, after)
+    add_activity_log("save", body.username, f"영웅 도감 {'수정' if before else '추가'}: {name}")
+    return {"message": f"{name} 정보가 저장되었습니다.", "hero": after}
+
+@app.delete("/heroes/{hero_name}")
+def delete_hero(hero_name: str, body: HeroDelete):
+    check_login(body.username, body.password)
+    heroes = load_heroes()
+    if hero_name not in heroes:
+        raise HTTPException(status_code=404, detail="존재하지 않는 영웅입니다.")
+    before = heroes.pop(hero_name)
+    save_heroes(heroes)
+    add_history_entry("hero_delete", hero_name, body.username, before, None)
+    add_activity_log("save", body.username, f"영웅 도감 삭제: {hero_name}")
+    return {"message": f"{hero_name} 정보가 삭제되었습니다."}
+
+
+EXTRACT_HERO_PROMPT = """이 이미지들은 모바일 게임 '세븐나이츠 리버스'의 영웅 정보 또는 스킬 설명 화면입니다.
+보이는 내용만 정확히 옮겨 적어 JSON으로만 출력하세요. 다른 설명은 하지 마세요. 화면에 없는 값은 빈 문자열로 두세요.
+
+{
+  "name": "영웅 이름 (예: 아일린)",
+  "title": "칭호 (예: 불멸의 여제)",
+  "type": "공격 / 마법 / 방어 / 지원 / 만능 중 하나 (화면에 있을 때만)",
+  "skills": [
+    {
+      "slot": "기본 공격 / 1스킬 / 2스킬 / 패시브 / 각성 중 하나 (화면 제목이나 순서로 판단)",
+      "name": "스킬 이름",
+      "cooldown": "쿨타임 또는 각성 게이지 (예: 70, 각성 게이지 120)",
+      "target": "대상 (예: 단일 적군, 적군 3명, 모든 적군, 모든 아군, 자신)",
+      "desc": "효과 설명 전체. 줄마다 '- '로 시작하고 수치(%, 확률, 지속 턴, 중첩)를 빠짐없이",
+      "transcend": "초월 효과·스킬 강화 효과·부가효과 상세 내용 (있으면 전체)"
+    }
+  ]
+}
+"""
+
+@app.post("/extract-hero")
+async def extract_hero(
+    username: str = Form(...),
+    password: str = Form(...),
+    files: list[UploadFile] = File(...),
+):
+    """영웅 스킬 설명 화면 캡처(여러 장 가능)를 Gemini Vision으로 읽어 도감 입력 칸을 채울 데이터를 돌려줌. 저장은 하지 않음."""
+    check_login(username, password)
+    parts = [{"text": EXTRACT_HERO_PROMPT}]
+    for file in files[:10]:
+        image_bytes = await file.read()
+        parts.append({"inline_data": {"mime_type": file.content_type or "image/png",
+                                      "data": base64.b64encode(image_bytes).decode("utf-8")}})
+    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    response = gemini_client.models.generate_content(
+        model="gemini-3.6-flash",
+        contents=[{"role": "user", "parts": parts}],
+    )
+    text = response.text.strip()
+    if text.startswith("```"):
+        text = text.split("```")[1].replace("json", "", 1).strip()
+    try:
+        return {"hero": json.loads(text)}
+    except Exception:
+        raise HTTPException(status_code=422, detail="이미지를 읽지 못했습니다. 스킬 설명이 잘 보이게 다시 캡처해 주세요.")

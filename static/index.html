@@ -302,6 +302,25 @@
     .ce-grid { grid-template-columns: 1fr; }
   }
 
+  /* ===== 영웅 도감 ===== */
+  img.gw-ava { object-fit: cover; background: var(--panel-hover); }
+  .hero-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .hero-portrait { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+  .hero-portrait.ph { display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; color: #fff; }
+  .hs-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; margin-bottom: 10px; }
+  .hs-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .hs-slot { font-size: 11px; font-weight: 700; color: #1a1a1a; background: var(--gold); border-radius: 5px; padding: 2px 7px; }
+  .hs-slot.passive { background: #7aa7d8; }
+  .hs-slot.awaken { background: #c58be0; }
+  .hs-slot.basic { background: #b9bcc6; }
+  .hs-name { font-weight: 700; font-size: 14px; }
+  .hs-meta { font-size: 12px; color: var(--text-dim); }
+  .hs-desc { font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .hs-transcend { font-size: 12.5px; line-height: 1.65; color: var(--text-dim); white-space: pre-wrap; margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  .hero-deck-chip { cursor: pointer; }
+  .hero-deck-chip:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .import-box { border: 1px dashed var(--gold-dim); border-radius: 8px; padding: 12px 14px; margin-bottom: 6px; background: rgba(212,166,86,.05); }
+
   /* ===== 챗봇 뷰 ===== */
   .chat-log {
     background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
@@ -496,6 +515,7 @@
     <div class="tab" data-view="edit">공격 가이드 수정</div>
     <!-- 방어 가이드 탭 추가 -->
     <div class="tab" data-view="defense">방어 가이드</div>
+    <div class="tab" data-view="heroes">영웅 도감</div>
     
     <div class="tab" data-view="raid-강림">강림</div>
     <div class="tab" data-view="raid-파괴신">파괴신</div>
@@ -574,6 +594,41 @@
         </div>
         <div class="gw-detail-card" id="editDetail">
           <div class="detail-empty">왼쪽에서 수정할 덱을 선택하세요</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 영웅 도감 탭 (원천 데이터: 영웅·펫·스킬) ---------- -->
+    <section id="view-heroes" class="view">
+      <div class="gw-head">
+        <div>
+          <h2 class="gw-title">영웅 도감</h2>
+          <p class="gw-desc">길드에서 쓰는 영웅·펫의 기본 정보와 스킬입니다. 스킬 설명 화면을 캡처해서 올리면 자동으로 채워집니다.</p>
+        </div>
+        <div class="gw-stats" id="heroStats"></div>
+      </div>
+      <div class="gw-controls">
+        <div class="gw-control gw-control-grow">
+          <label for="heroSearch">이름·줄임말·스킬 이름 검색</label>
+          <input id="heroSearch" type="text" placeholder="예: 아일린 / 겔 / 전광석화" />
+        </div>
+        <div class="gw-control">
+          <label for="heroKindFilter">구분</label>
+          <select id="heroKindFilter"><option value="">전체</option><option value="hero">영웅</option><option value="pet">펫</option></select>
+        </div>
+        <div class="gw-control">
+          <label for="heroFillFilter">스킬 정보</label>
+          <select id="heroFillFilter"><option value="">전체</option><option value="filled">입력됨</option><option value="empty">아직 없음</option></select>
+        </div>
+      </div>
+      <div class="gw-split">
+        <div class="gw-list-card">
+          <div class="new-deck-box"><button class="save-btn" id="newHeroBtn" style="margin-top:0; width:100%;">+ 영웅·펫 추가</button></div>
+          <div class="gw-list-head"><span>목록</span><span id="heroListCount"></span></div>
+          <div id="heroListItems" class="gw-list"></div>
+        </div>
+        <div class="gw-detail-card" id="heroDetail">
+          <div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>
         </div>
       </div>
     </section>
@@ -820,6 +875,7 @@ checkAccess();
 ============================================================= */
 let guideDataCache = null;
 let defenseDataCache = null;  // 방어 데이터 캐시 추가
+let heroDataCache = null;     // 영웅 도감 캐시
 let raidDataCache = null;
 let appInitialized = false;
 
@@ -920,6 +976,7 @@ function initApp() {
       if (tab.dataset.view === 'guide') loadGuide('guide');
       if (tab.dataset.view === 'edit') loadGuide('edit');
       if (tab.dataset.view === 'defense') loadDefense(); // 방어 가이드 호출
+      if (tab.dataset.view === 'heroes') loadHeroes();
       if (tab.dataset.view === 'corrections') loadCorrections();
       if (tab.dataset.view === 'raid-강림') loadRaidList('강림');
       if (tab.dataset.view === 'raid-돌발레이드') loadRaidList('돌발레이드');
@@ -1061,6 +1118,8 @@ function initApp() {
   }
   function heroAvatar(name, size) {
     const n = String(name || '?');
+    const img = heroDataCache && heroDataCache[n] && heroDataCache[n].image;
+    if (img) return `<img class="gw-ava${size === 'lg' ? ' lg' : ''}" src="${esc(img)}" alt="${esc(n)}" title="${esc(n)}">`;
     return `<span class="gw-ava${size === 'lg' ? ' lg' : ''}" style="background:hsl(${heroHue(n)},45%,38%)" title="${esc(n)}">${esc(n.charAt(0))}</span>`;
   }
   function avatarRow(heroes, size) {
@@ -1103,6 +1162,7 @@ function initApp() {
       const data = await res.json();
       guideDataCache = data.guide_data;
     }
+    try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
     if (mode === 'guide') renderGuideView();
     else renderEditList();
   };
@@ -1522,6 +1582,279 @@ function initApp() {
 
   document.getElementById('newDeckBtn').addEventListener('click', () => renderEditForm(null));
 
+  /* -------------------- 4-3. 영웅 도감 (원천 데이터) -------------------- */
+  const SKILL_SLOTS = ['기본 공격', '1스킬(아래)', '2스킬(위)', '패시브', '각성', '기타'];
+  let heroSelected = null;
+
+  async function ensureHeroes() {
+    if (!heroDataCache) {
+      const res = await fetch('/heroes');
+      heroDataCache = (await res.json()).heroes || {};
+    }
+    return heroDataCache;
+  }
+
+  window.loadHeroes = async function() {
+    await ensureHeroes();
+    if (!guideDataCache) {
+      try { guideDataCache = (await (await fetch('/guide')).json()).guide_data; } catch (e) { guideDataCache = {}; }
+    }
+    renderHeroList();
+  };
+
+  function heroFilled(h) { return (h.skills || []).length > 0; }
+
+  function renderHeroList() {
+    const all = Object.keys(heroDataCache);
+    const kw = document.getElementById('heroSearch').value || '';
+    const kind = document.getElementById('heroKindFilter').value;
+    const fill = document.getElementById('heroFillFilter').value;
+    const names = all.filter(n => {
+      const h = heroDataCache[n];
+      if (kind && (h.kind || 'hero') !== kind) return false;
+      if (fill === 'filled' && !heroFilled(h)) return false;
+      if (fill === 'empty' && heroFilled(h)) return false;
+      const hay = [n, h.title, ...(h.aliases || []), ...(h.skills || []).map(s => s.name)];
+      const t = kw.trim();
+      return !t || t.split(/\s+/).every(tok => hay.some(x => String(x || '').includes(tok)));
+    }).sort((a, b) => a.localeCompare(b, 'ko'));
+    const filled = all.filter(n => heroFilled(heroDataCache[n])).length;
+    document.getElementById('heroStats').innerHTML = `영웅·펫 <b>${all.length}</b>개 · 스킬 입력 <b>${filled}</b>개`;
+    document.getElementById('heroListCount').textContent = `${names.length} / ${all.length}`;
+    const listEl = document.getElementById('heroListItems');
+    listEl.innerHTML = names.map(n => {
+      const h = heroDataCache[n];
+      const sub = [h.kind === 'pet' ? '펫' : (h.type || ''), h.title, heroFilled(h) ? `스킬 ${h.skills.length}개` : '스킬 정보 없음'].filter(Boolean).join(' · ');
+      return `<div class="gw-item${heroSelected === n ? ' selected' : ''}" data-key="${esc(n)}">${heroAvatar(n)}
+        <div class="gw-item-main"><div class="gw-item-name">${esc(n)}</div><div class="gw-item-sub">${esc(sub)}</div></div></div>`;
+    }).join('') || '<div class="empty-state">일치하는 영웅이 없습니다.</div>';
+    listEl.querySelectorAll('.gw-item').forEach(item => item.addEventListener('click', () => {
+      heroSelected = item.dataset.key;
+      listEl.querySelectorAll('.gw-item').forEach(i => i.classList.toggle('selected', i === item));
+      renderHeroDetail(heroSelected);
+    }));
+  }
+  ['heroSearch', 'heroKindFilter', 'heroFillFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', renderHeroList);
+  });
+
+  function slotClass(slot) {
+    if (/패시브/.test(slot)) return ' passive';
+    if (/각성/.test(slot)) return ' awaken';
+    if (/기본/.test(slot)) return ' basic';
+    return '';
+  }
+
+  /* 이 영웅이 나오는 공격 가이드 덱 (방어덱 영웅 또는 카운터 영웅) */
+  function decksWithHero(name) {
+    const asDefense = [], asCounter = [];
+    Object.keys(guideDataCache || {}).forEach(deck => {
+      const d = guideDataCache[deck];
+      if ((d.heroes || []).includes(name)) asDefense.push(deck);
+      else if ((d.counters || []).some(c => (c.heroes || []).includes(name))) asCounter.push(deck);
+    });
+    return { asDefense, asCounter };
+  }
+
+  window.openGuideDeck = function(deckName) {
+    document.querySelector('.tab[data-view="guide"]').click();
+    setTimeout(() => {
+      if (gwMode !== 'defense') document.querySelector('.gw-toggle-btn[data-gwmode="defense"]').click();
+      gwSelected.defense = deckName;
+      renderGuideList();
+      renderGuideDetail(deckName);
+    }, 150);
+  };
+
+  function renderHeroDetail(name) {
+    const h = heroDataCache[name];
+    const detail = document.getElementById('heroDetail');
+    const portrait = h.image
+      ? `<img class="hero-portrait" src="${esc(h.image)}" alt="${esc(name)}">`
+      : `<div class="hero-portrait ph" style="background:hsl(${heroHue(name)},45%,38%)">${esc(name.charAt(0))}</div>`;
+    const tags = [h.kind === 'pet' ? '펫' : '영웅', h.grade, h.type].filter(Boolean).map(t => `<span class="gw-tag">${esc(t)}</span>`).join('');
+    const { asDefense, asCounter } = decksWithHero(name);
+    const deckChips = list => list.map(d => `<span class="chip hero-deck-chip" data-deck="${esc(d)}">${esc(d)}</span>`).join('');
+    detail.innerHTML = `
+      <div class="hero-head">${portrait}
+        <div><div class="gw-detail-label">${esc(h.title || (h.kind === 'pet' ? '펫' : '영웅'))}</div>
+          <div class="gw-detail-title" style="margin-bottom:4px">${esc(name)}</div><div>${tags}</div></div></div>
+      ${(h.aliases || []).length ? `<div class="gw-meta">줄임말: ${h.aliases.map(esc).join(', ')}</div>` : ''}
+      <div class="gw-section-title">스킬 <span>${h.updated_at ? `최근 수정 ${esc(h.updated_at)} · ${esc(h.updated_by)}` : ''}</span></div>
+      ${(h.skills || []).length ? h.skills.map(s => `<div class="hs-card">
+          <div class="hs-top"><span class="hs-slot${slotClass(s.slot)}">${esc(s.slot || '스킬')}</span>
+            <span class="hs-name">${esc(s.name)}</span>
+            <span class="hs-meta">${[s.cooldown ? `쿨타임 ${s.cooldown}` : '', s.target].filter(Boolean).map(esc).join(' · ')}</span></div>
+          ${s.desc ? `<div class="hs-desc">${esc(s.desc)}</div>` : ''}
+          ${s.transcend ? `<div class="hs-transcend">${esc(s.transcend)}</div>` : ''}
+        </div>`).join('') : '<div class="gw-legacy-note">아직 스킬 정보가 없습니다. 수정 버튼을 눌러 스킬 화면 캡처를 올려 주세요.</div>'}
+      ${h.notes ? `<div class="gw-box tips"><div class="gw-box-title">메모 · 효과 설명</div><div style="white-space:pre-wrap">${esc(h.notes)}</div></div>` : ''}
+      ${(asDefense.length || asCounter.length) ? `<div class="gw-section-title">공격 가이드에서</div>
+        ${asDefense.length ? `<div class="detail-field"><div class="detail-field-label">이 영웅이 든 방어덱</div><div class="chip-row">${deckChips(asDefense)}</div></div>` : ''}
+        ${asCounter.length ? `<div class="detail-field"><div class="detail-field-label">카운터로 쓰이는 방어덱</div><div class="chip-row">${deckChips(asCounter)}</div></div>` : ''}` : ''}
+      <div class="btn-row"><button class="save-btn" id="editHeroBtn">수정</button></div>`;
+    detail.querySelectorAll('.hero-deck-chip').forEach(c => c.addEventListener('click', () => openGuideDeck(c.dataset.deck)));
+    document.getElementById('editHeroBtn').addEventListener('click', () => renderHeroForm(name));
+  }
+
+  function heroSkillEditorHtml(s) {
+    s = s || {};
+    const slotOpts = SKILL_SLOTS.concat(s.slot && !SKILL_SLOTS.includes(s.slot) ? [s.slot] : [])
+      .map(v => `<option${v === s.slot ? ' selected' : ''}>${esc(v)}</option>`).join('');
+    return `<div class="ce-card">
+      <div class="ce-card-head"><span class="ce-title">스킬</span>
+        <button type="button" class="ce-mini-btn" data-act="up">▲</button>
+        <button type="button" class="ce-mini-btn" data-act="down">▼</button>
+        <button type="button" class="ce-mini-btn danger" data-act="del">삭제</button></div>
+      <div class="ce-grid">
+        <div><label>구분</label><select class="hs-slot-in">${slotOpts}</select></div>
+        <div><label>스킬 이름</label><input type="text" class="hs-name-in" value="${esc(s.name)}"></div>
+        <div><label>쿨타임</label><input type="text" class="hs-cd-in" value="${esc(s.cooldown)}" placeholder="예: 70"></div>
+        <div class="full"><label>대상</label><input type="text" class="hs-target-in" value="${esc(s.target)}" placeholder="예: 적군 3명"></div>
+        <div class="full"><label>효과 설명</label><textarea class="hs-desc-in" rows="4">${esc(s.desc)}</textarea></div>
+        <div class="full"><label>초월·강화 효과</label><textarea class="hs-tr-in" rows="2">${esc(s.transcend)}</textarea></div>
+      </div></div>`;
+  }
+
+  function collectHeroSkills() {
+    return [...document.querySelectorAll('#hf-skill-list .ce-card')].map(card => {
+      const q = c => card.querySelector(c).value.trim();
+      return { slot: q('.hs-slot-in'), name: q('.hs-name-in'), cooldown: q('.hs-cd-in'), target: q('.hs-target-in'), desc: q('.hs-desc-in'), transcend: q('.hs-tr-in') };
+    }).filter(s => s.name || s.desc);
+  }
+
+  let heroImageEditor = null;
+  function renderHeroForm(name, prefill) {
+    const isNew = name === null;
+    const h = Object.assign({ kind: 'hero', aliases: [], skills: [] }, isNew ? {} : heroDataCache[name], prefill || {});
+    const detail = document.getElementById('heroDetail');
+    detail.innerHTML = `
+      <div class="detail-name">${isNew ? '영웅·펫 추가' : esc(name) + ' 수정'}</div>
+      <div class="edit-form">
+        <div class="import-box">
+          <label style="margin-top:0">스킬 화면 캡처로 불러오기</label>
+          <input type="file" id="hf-import" accept="image/*" multiple />
+          <div class="field-hint">스킬 설명 화면을 여러 장 한꺼번에 올리면 아래 칸이 채워집니다. 저장 전에 내용을 확인하세요.</div>
+          <div class="save-status" id="hf-import-status"></div>
+        </div>
+        ${isNew ? `<label>이름</label><input type="text" id="hf-name" value="${esc(h.name || '')}" placeholder="예: 아일린">` : ''}
+        <div class="ce-grid">
+          <div><label>구분</label><select id="hf-kind"><option value="hero"${h.kind !== 'pet' ? ' selected' : ''}>영웅</option><option value="pet"${h.kind === 'pet' ? ' selected' : ''}>펫</option></select></div>
+          <div><label>유형</label><input type="text" id="hf-type" value="${esc(h.type)}" placeholder="공격 / 마법 / 방어 / 지원 / 만능"></div>
+          <div><label>등급</label><input type="text" id="hf-grade" value="${esc(h.grade)}" placeholder="예: 전설"></div>
+          <div class="full"><label>칭호</label><input type="text" id="hf-title" value="${esc(h.title)}" placeholder="예: 불멸의 여제"></div>
+          <div class="full"><label>줄임말 (쉼표로 구분)</label><input type="text" id="hf-aliases" value="${esc((h.aliases || []).join(', '))}" placeholder="예: 겔, 겔리"></div>
+        </div>
+        <div class="edit-section-title">스킬</div>
+        <div id="hf-skill-list">${(h.skills || []).map(heroSkillEditorHtml).join('')}</div>
+        <button type="button" class="ce-mini-btn" id="hf-add-skill" style="padding:8px 14px;">+ 스킬 추가</button>
+        <label>메모 · 효과 설명</label>
+        <textarea id="hf-notes" rows="4">${esc(h.notes)}</textarea>
+        ${IMAGE_FIELD_HTML.replace('<label>사진</label>', '<label>초상화 (첫 번째 사진을 아이콘으로 사용)</label>')}
+        <div class="btn-row">
+          <button class="save-btn" id="hf-save">저장</button>
+          ${isNew ? '' : '<button class="save-btn danger-save-btn" id="hf-delete">삭제</button>'}
+          <button class="save-btn" id="hf-cancel" style="background:var(--panel-hover);color:var(--text)">취소</button>
+        </div>
+        <div class="save-status" id="saveStatus"></div>
+      </div>`;
+    const list = document.getElementById('hf-skill-list');
+    bindCounterEditor(list);
+    document.getElementById('hf-add-skill').addEventListener('click', () => list.insertAdjacentHTML('beforeend', heroSkillEditorHtml({})));
+    heroImageEditor = createImageEditor(document.getElementById('f-images'), document.getElementById('f-image-list'),
+      document.getElementById('saveStatus'), h.image ? [h.image] : []);
+    document.getElementById('hf-import').addEventListener('change', e => importHeroScreens(e.target, name));
+    document.getElementById('hf-save').addEventListener('click', () => saveHero(name));
+    document.getElementById('hf-cancel').addEventListener('click', () => isNew ? (document.getElementById('heroDetail').innerHTML = '<div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>') : renderHeroDetail(name));
+    if (!isNew) document.getElementById('hf-delete').addEventListener('click', () => deleteHero(name));
+  }
+
+  async function importHeroScreens(input, name) {
+    const status = document.getElementById('hf-import-status');
+    const { username, password } = getAuth();
+    if (!input.files.length) return;
+    status.textContent = `사진 ${input.files.length}장을 읽는 중... (10~30초)`;
+    status.className = 'save-status';
+    const fd = new FormData();
+    fd.append('username', username);
+    fd.append('password', password);
+    [...input.files].forEach(f => fd.append('files', f));
+    try {
+      const res = await fetch('/extract-hero', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || '');
+      const r = data.hero || {};
+      const keep = {
+        kind: document.getElementById('hf-kind').value,
+        type: document.getElementById('hf-type').value || r.type || '',
+        grade: document.getElementById('hf-grade').value,
+        title: document.getElementById('hf-title').value || r.title || '',
+        aliases: commaToList(document.getElementById('hf-aliases').value),
+        notes: document.getElementById('hf-notes').value,
+        image: heroImageEditor.images[0] || '',
+        skills: collectHeroSkills().concat(r.skills || []),
+        name: name === null ? (document.getElementById('hf-name').value || r.name || '') : name,
+      };
+      renderHeroForm(name, keep);
+      const st = document.getElementById('hf-import-status');
+      st.textContent = `스킬 ${(r.skills || []).length}개를 읽었습니다. 확인 후 저장하세요.`;
+      st.className = 'save-status ok';
+    } catch (e) {
+      status.textContent = e.message || '사진을 읽지 못했습니다.';
+      status.className = 'save-status err';
+    }
+  }
+
+  async function saveHero(name) {
+    const isNew = name === null;
+    const status = document.getElementById('saveStatus');
+    const { username, password } = getAuth();
+    const heroName = isNew ? document.getElementById('hf-name').value.trim() : name;
+    if (!heroName) { status.textContent = '이름을 입력해주세요.'; status.className = 'save-status err'; return; }
+    if (isNew && heroDataCache[heroName]) { status.textContent = '이미 있는 이름입니다. 목록에서 골라 수정하세요.'; status.className = 'save-status err'; return; }
+    const body = {
+      kind: document.getElementById('hf-kind').value,
+      type: document.getElementById('hf-type').value.trim(),
+      grade: document.getElementById('hf-grade').value.trim(),
+      title: document.getElementById('hf-title').value.trim(),
+      aliases: commaToList(document.getElementById('hf-aliases').value),
+      skills: collectHeroSkills(),
+      notes: document.getElementById('hf-notes').value,
+      image: heroImageEditor.images[0] || '',
+      username, password,
+    };
+    try {
+      const res = await fetch('/heroes/' + encodeURIComponent(heroName), {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '');
+      heroDataCache[heroName] = data.hero;
+      heroSelected = heroName;
+      renderHeroList();
+      renderHeroDetail(heroName);
+    } catch (e) {
+      status.textContent = e.message || '저장에 실패했습니다.';
+      status.className = 'save-status err';
+    }
+  }
+
+  async function deleteHero(name) {
+    if (!confirm(`'${name}'을(를) 도감에서 삭제할까요?`)) return;
+    const { username, password } = getAuth();
+    const res = await fetch('/heroes/' + encodeURIComponent(name), {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }),
+    });
+    if (!res.ok) { alert('삭제에 실패했습니다.'); return; }
+    delete heroDataCache[name];
+    heroSelected = null;
+    renderHeroList();
+    document.getElementById('heroDetail').innerHTML = '<div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>';
+  }
+
+  document.getElementById('newHeroBtn').addEventListener('click', () => renderHeroForm(null));
+
 
   /* -------------------- 4-2. 방어 가이드 (단일 화면 통합) -------------------- */
   
@@ -1735,6 +2068,9 @@ function initApp() {
         deck: '공격 가이드 수정',
         deck_create: '공격 가이드 추가',
         deck_delete: '공격 가이드 삭제',
+        hero: '영웅 도감 수정',
+        hero_create: '영웅 도감 추가',
+        hero_delete: '영웅 도감 삭제',
         defense: '방어 가이드 수정',
         defense_create: '방어 가이드 추가',
         defense_delete: '방어 가이드 삭제',
