@@ -531,7 +531,8 @@
       <div class="tab" data-group="gw" data-view="edit">공격 가이드 수정</div>
       <div class="tab" data-group="raid" data-view="raid-강림">강림</div>
       <div class="tab" data-group="raid" data-view="raid-파괴신">파괴신</div>
-      <div class="tab" data-group="raid" data-view="calculator-judas">강림 시뮬레이터</div>
+      <div class="tab" data-group="raid" data-view="simulator">강림 시뮬레이터</div>
+      <div class="tab" data-group="raid" data-view="calculator-judas">쥬다스 빌드 상세</div>
       <div class="tab" data-group="raid" data-view="calculator">계산기(세인 빌드)</div>
       <div class="tab" data-group="raid" data-view="raid-돌발레이드">돌발레이드</div>
       <div class="tab" data-group="info" data-view="heroes">영웅 도감</div>
@@ -802,6 +803,10 @@
   <section id="view-calculator" class="view">
     <iframe id="calculatorFrame" style="width:100%; height:75vh; border:none; display:block;"></iframe>
   </section>
+  <!-- 강림 시뮬레이터 -->
+  <section id="view-simulator" class="view">
+    <iframe id="simulatorFrame" style="width:100%; height:88vh; border:none; display:block;"></iframe>
+  </section>
   <!-- 파괴신 계산기 (쥬다스·각성 파이 빌드) -->
   <section id="view-calculator-judas" class="view">
     <iframe id="calculatorJudasFrame" style="width:100%; height:75vh; border:none; display:block;"></iframe>
@@ -1053,6 +1058,11 @@ function initApp() {
         const { username, password } = getAuth();
         document.getElementById('calculatorFrame').src =
           `/calculator?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+      }
+      if (view === 'simulator') {
+        const { username, password } = getAuth();
+        const fr = document.getElementById('simulatorFrame');
+        if (!fr.src) fr.src = `/simulator?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
       }
       if (view === 'calculator-judas') {
         const { username, password } = getAuth();

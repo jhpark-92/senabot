@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>강림 시뮬레이터</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#0c0e14; --panel:#12151d; --panel2:#171b26; --line:#242938;
+    --gold:#e0b26b; --gold2:#f2cf94; --text:#e7e9ee; --sub:#8992a8; --warn:#f0b95c; --ok:#7fd88f; --bad:#f87171;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1320px;margin:0 auto;padding:24px 16px 80px;}
+  h1{font-size:clamp(20px,3vw,26px);margin:0 0 6px;font-weight:800;}
+  .sub{color:var(--sub);font-size:13px;line-height:1.6;margin:0 0 16px;}
+  h3{margin:0 0 8px;font-size:15px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;}
+  .hint{font-size:12px;color:var(--sub);line-height:1.55;margin-bottom:10px;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  select,input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:5px 7px;font-size:12.5px;min-width:0;}
+  input:focus,select:focus{outline:none;border-color:var(--gold);}
+  label.f{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);}
+  .btn{background:var(--gold);color:#1a1206;border:none;border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;}
+  .btn2{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;}
+  .chip{cursor:pointer;font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--sub);font-weight:600;}
+  .chip.active{background:var(--gold);color:#231a0a;border-color:var(--gold);}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start;}
+  @media(max-width:1020px){.grid{grid-template-columns:1fr;}}
+  .simctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  .simbtn{border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;}
+  .simbtn.go{background:#2f9e5b;} .simbtn.pause{background:#c9a227;color:#1a1206;} .simbtn.step{background:#56607a;} .simbtn.stop{background:#c0453b;}
+  .simbtn:disabled{opacity:.45;cursor:default;}
+  .simstat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .simstat .c{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-width:80px;text-align:center;}
+  .simstat .c .k{font-size:11px;color:var(--sub);} .simstat .c .v{font-size:17px;font-weight:800;margin-top:2px;}
+  .banner{background:linear-gradient(90deg,#2a1532,#1d1630);border:1px solid #4a2c56;border-radius:12px;padding:10px 16px;margin-bottom:14px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;}
+  .banner .dmg{font-size:24px;font-weight:800;color:#ff8fb3;font-variant-numeric:tabular-nums;}
+  .banner .s2{font-size:12px;color:var(--sub);}
+  /* 편성판 */
+  .board{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;}
+  .rowlab{font-size:11px;color:var(--sub);writing-mode:vertical-rl;text-align:center;letter-spacing:.2em;}
+  .line{display:flex;gap:8px;flex-wrap:wrap;padding:8px;border:1px dashed var(--line);border-radius:10px;flex:1;min-width:0;}
+  .line .lt{width:100%;font-size:11px;color:var(--sub);}
+  .slot{width:112px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px;text-align:center;cursor:pointer;position:relative;}
+  .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,178,107,.35);}
+  .slot.drop{border-color:#2f9e5b;}
+  .slot .no{position:absolute;top:4px;left:6px;font-size:11px;color:var(--gold2);font-weight:800;}
+  .slot .bon{font-size:10.5px;color:var(--sub);}
+  .face{width:64px;height:64px;border-radius:10px;object-fit:cover;object-position:center top;border:2px solid var(--line);background:var(--panel);display:block;margin:2px auto 4px;}
+  .face.ph{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;}
+  .slot .nm{font-size:12.5px;font-weight:700;}
+  .badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#2b3245;color:#cfd5e6;margin:2px 1px 0;}
+  .badge.v{background:#173d2a;color:#8de0ad;} .badge.a{background:#3a2a52;color:#d7b6ff;} .badge.w{background:#3b2f17;color:#f0c46a;}
+  .hpbar{height:6px;background:#2a2f3d;border-radius:3px;overflow:hidden;margin-top:4px;position:relative;}
+  .hpbar i{display:block;height:100%;background:#4cc274;}
+  .hpbar b{position:absolute;top:0;right:0;height:100%;background:#7cb6ff;}
+  .slot.dead{opacity:.45;}
+  /* 영웅 편집 */
+  .editor{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px;margin-top:10px;}
+  .editor label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);}
+  .editor input{width:84px;text-align:right;} .editor select{max-width:150px;}
+  .notes{font-size:12px;line-height:1.6;margin-top:10px;}
+  .notes .ok{color:var(--ok);} .notes .ng{color:var(--warn);}
+  /* 선택 창 */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:40px 12px;overflow:auto;}
+  .modal.on{display:flex;}
+  .mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(900px,100%);}
+  .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:60vh;overflow:auto;margin-top:10px;}
+  .pk{border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center;cursor:pointer;background:var(--panel2);font-size:12px;}
+  .pk:hover{border-color:var(--gold);} .pk.in{opacity:.5;}
+  .pk .face{width:56px;height:56px;}
+  /* 스킬 계획 */
+  .team{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .tcard{display:flex;gap:6px;align-items:center;}
+  .tcard .face{width:52px;height:52px;margin:0;}
+  .tchips{display:flex;flex-direction:column;gap:3px;}
+  .schip{display:flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);cursor:grab;user-select:none;}
+  .schip.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,178,107,.35);}
+  .schip .k{font-weight:800;color:var(--gold2);}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;}
+  .tslot{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;background:var(--panel2);cursor:pointer;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .tslot .tt{font-size:12px;font-weight:800;color:var(--gold2);}
+  .tslot .face{width:40px;height:40px;margin:0;border-width:1px;}
+  .tslot .nm{font-size:11px;line-height:1.25;}
+  .tslot.empty .nm{color:var(--sub);} .tslot.drop{border-color:var(--gold);} .tslot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,178,107,.35);}
+  .tslot.now{border-color:#2f9e5b;box-shadow:0 0 0 2px rgba(47,158,91,.45);} .tslot.done{opacity:.55;} .tslot.fail{border-color:var(--bad);}
+  .tslot .x{font-size:10px;color:var(--sub);}
+  /* 결과 */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0;}
+  @media(max-width:700px){.summary{grid-template-columns:repeat(2,1fr);}}
+  .scell{background:var(--panel);padding:12px 14px;} .scell .k{font-size:10.5px;color:var(--sub);margin-bottom:4px;} .scell .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .scell.hero .v{color:var(--gold2);}
+  .bars{display:flex;flex-direction:column;gap:5px;}
+  .bar{display:grid;grid-template-columns:80px 1fr 110px;align-items:center;gap:10px;font-size:12px;}
+  .bar .track{height:9px;background:var(--panel2);border-radius:5px;overflow:hidden;} .bar .fill{height:100%;background:var(--gold);}
+  .bar .num{text-align:right;font-variant-numeric:tabular-nums;}
+  details.adv summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:13px;}
+  .gset{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 16px;margin-top:10px;}
+  .gset label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--sub);}
+  .gset input[type=number]{width:90px;text-align:right;} .gset .wide{grid-column:1/-1;flex-direction:column;align-items:stretch;} .gset .wide input{width:100%;}
+  /* 로그 */
+  .simlog{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;position:sticky;top:10px;}
+  .simlog h3{display:flex;justify-content:space-between;align-items:center;font-size:16px;}
+  .simlog .ctl{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--sub);margin:8px 0;flex-wrap:wrap;}
+  .simlog input[type=text]{width:100%;padding:8px 10px;font-size:13px;}
+  .loglist{max-height:74vh;overflow:auto;display:flex;flex-direction:column;gap:6px;}
+  .le{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px;line-height:1.5;}
+  .le .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;} .le .tn{color:var(--gold2);font-weight:800;min-width:34px;}
+  .le .who{font-weight:800;} .le .sk{color:#7cb6ff;font-weight:700;} .le .dmg{color:#ff7a90;font-weight:700;font-variant-numeric:tabular-nums;}
+  .le .tags{display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;} .le .tag{font-size:11px;padding:1px 7px;border-radius:6px;background:#2b3245;color:#d8dcea;font-weight:700;}
+  .le .tag.c{background:#3b2f17;color:#f0c46a;} .le .tag.w{background:#173343;color:#7ec8e3;}
+  .le .bl{color:var(--sub);font-size:11.5px;margin-top:2px;} .le.evt{border-color:#5a4524;background:#221c12;} .le.boss{border-color:#3d2a4a;} .le.fail{border-color:#6b2a2a;background:#241414;}
+  .le.hp{opacity:.85;}
+  .warnline{font-size:12px;color:var(--warn);margin-top:6px;line-height:1.6;}
+  footer{margin-top:24px;color:var(--sub);font-size:11.5px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>강림 시뮬레이터 — 파괴신 2라운드</h1>
+  <p class="sub">영웅 5명과 진형·펫을 고르고, 스킬을 턴 칸에 배치한 뒤 시작을 누르면 턴마다 전투가 진행됩니다. 피해·버프·사망은 전투 판정 규칙과 영웅 도감 데이터(스킬 강화 + 6초월 기준)로 계산합니다. 2라운드는 4턴부터 70턴까지, 스킬은 4턴마다 1번입니다.</p>
+
+  <div class="grid">
+    <div>
+      <div class="simctl">
+        <button class="simbtn go" id="simStart">▶ 시작</button>
+        <button class="simbtn pause" id="simPause" disabled>⏸ 일시정지</button>
+        <button class="simbtn step" id="simStep">⏭ 한 턴</button>
+        <button class="simbtn stop" id="simStop">⏹ 정지</button>
+        <label class="f">속도 <select id="simSpeed"><option value="500">느리게</option><option value="200" selected>보통</option><option value="50">빠르게</option><option value="1">즉시</option></select></label>
+        <label class="f">진행 방식 <select id="runMode"><option value="random">실전처럼 한 판 (치명·약점·사망 무작위)</option><option value="ev">기댓값 (평균 피해)</option></select></label>
+      </div>
+      <div class="simstat">
+        <div class="c"><div class="k">턴</div><div class="v" id="simTurn">4</div></div>
+        <div class="c"><div class="k">다음 스킬</div><div class="v" id="simNext" style="font-size:12.5px;">-</div></div>
+        <div class="c"><div class="k">생존</div><div class="v" id="simAlive" style="font-size:13px;">5명</div></div>
+        <div class="c"><div class="k">진행</div><div class="v" id="simProg" style="font-size:13px;">대기</div></div>
+      </div>
+      <div class="banner">
+        <span style="color:var(--gold2);font-weight:800" id="banTurn">2라운드 4턴</span>
+        <span>누적 피해 <span class="dmg" id="simDmg">0</span></span>
+        <span class="s2" id="banSub">1라운드 100만점 별도</span>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <h3 style="margin:0">팀 편성</h3>
+          <div class="row" id="presetBar"></div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <label class="f">진형 <select id="formSel"></select></label>
+          <label class="f">펫 <select id="petSel"></select></label>
+          <label class="f">펫 잠재 (기초 공격력 %) <input type="number" id="petPot" style="width:64px;text-align:right"></label>
+        </div>
+        <div class="hint">칸을 누르면 그 영웅 설정이 아래에 열립니다. 빈 칸이나 "영웅 바꾸기"로 영웅을 고르고, 칸끼리 끌어다 놓으면 자리가 바뀝니다. 앞줄은 진형 방어력 보너스, 뒷줄은 공격력 보너스를 받습니다.</div>
+        <div class="board" id="board"></div>
+        <div id="editor"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+          <h3 style="margin:0">스킬 순서 계획</h3>
+          <button class="btn2" id="rotClear">비우기</button>
+        </div>
+        <div class="hint">스킬을 턴 칸으로 끌어다 놓거나, 스킬을 누른 뒤 칸을 누르세요(칸 먼저 눌러도 됨). 칸을 두 번 누르면 비웁니다. 그 턴에 시전자가 쓰러져 있으면 그 스킬은 실패로 표시됩니다. 쿨타임은 판정하지 않으니 실전 로테이션 기준으로 넣으세요.</div>
+        <div class="team" id="simTeam"></div>
+        <div class="slots" id="simSlots"></div>
+        <div class="warnline" id="rotWarn"></div>
+      </div>
+
+      <div class="card">
+        <h3>데미지 예측</h3>
+        <div class="row">
+          <button class="btn" id="mcBtn">여러 판 돌리기</button>
+          <label class="f">판 수 <select id="mcN"><option>200</option><option selected>500</option><option>1000</option></select></label>
+          <label class="f">기댓값 사망 판정 <select id="deathSel"><option value="auto">자동 (보스 공격으로 계산)</option><option value="manual">직접 입력 (아래 사망 턴)</option></select></label>
+        </div>
+        <div id="evBox"></div>
+        <div id="mcBox"></div>
+        <details class="adv" style="margin-top:10px;">
+          <summary>세부 설정 (파괴신·사망 턴·판정 옵션)</summary>
+          <div class="gset" id="advPanel"></div>
+        </details>
+      </div>
+
+      <div class="row" style="margin-bottom:14px;">
+        <button class="btn" id="saveBtn">내 계정에 저장</button>
+        <span id="saveStatus" style="font-size:12px;color:var(--sub);"></span>
+      </div>
+    </div>
+
+    <div class="simlog">
+      <h3>전투 로그 <span style="font-size:12px;color:var(--sub);font-weight:600;" id="logCount">0</span></h3>
+      <input type="text" id="logQ" placeholder="검색: 영웅, 스킬, 사망, 권능">
+      <div class="ctl">
+        <label><input type="checkbox" id="logAsc"> 시간순</label>
+        <label><input type="checkbox" id="logState"> 상태·사망만</label>
+        <label><input type="checkbox" id="logHp"> 생명력 표시</label>
+      </div>
+      <div class="loglist" id="simLog"><div class="le" style="color:var(--sub)">▶ 시작을 누르면 한 판이 진행되며 로그가 쌓입니다.</div></div>
+    </div>
+  </div>
+
+  <footer>
+    ※ 쥬다스·아일린·파이(각성)·레이첼·비스킷은 실측 영상(case1·case2)으로 타격당 피해를 0.01% 이내로 맞춘 정의를 씁니다. 그 밖의 영웅은 도감 데이터를 그대로 읽어 계산하며, 데이터에 없거나 아직 구현하지 않은 효과는 영웅 설정 아래 "미반영"에 적혀 있습니다.<br>
+    ※ 파괴신: 공격력 4,231(평타마다 +10%, 최대 10중첩), 방어력 1,733, 생명력 500만. 스킬 턴은 영상에서 확인한 6 징벌 · 10 손길 · 14 빛 … 66 징벌. 2라운드는 받는 마법 피해 90% 감소.
+  </footer>
+</div>
+
+<div class="modal" id="pickModal">
+  <div class="mbox">
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0" id="pickTitle">영웅 고르기</h3>
+      <button class="btn2" id="pickClose">닫기</button>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <input type="text" id="pickQ" placeholder="이름 검색" style="flex:1;min-width:160px;">
+      <span id="pickTypes" class="row"></span>
+    </div>
+    <div class="pick" id="pickGrid"></div>
+  </div>
+</div>
+
+<script src="/static/sim_engine.js"></script>
+<script>
+const E = window.SimEngine;
+const fmt = E.fmt;
+const TYPE_KO = { Attacker:'공격', Magic:'마법', Hybrid:'만능', Supporter:'지원', Defender:'방어' };
+const SK_KO = { ult:'각성', up:'위', down:'아래' };
+let HERO = {};          // 이름 → 도감 항목 (raw 있는 영웅만)
+let ART = {};
+// ---------- 공지 빌드 (26.11.28) · 관리자 계정 스펙 (26.12.1) ----------
+const NOTICE_TEAM = [
+  { name:'파이', awakened:true, stats:{atk:5430, def:1442, hp:8657, cc:95, cd:282, wc:0, amp:16, du:70, dr:0, block:0, base:1712, bdef:668, speed:0, weakMult:130}, rings:['empower','immortal'] },
+  { name:'비스킷', awakened:false, stats:{atk:2757, def:2253, hp:11041, cc:17, cd:150, wc:5, amp:2.4, du:70, dr:10, block:100, base:1095, bdef:675, speed:0, weakMult:130}, rings:['revive','immortal'] },
+  { name:'아일린', awakened:true, stats:{atk:4634, def:1515, hp:9678, cc:97, cd:234, wc:35, amp:16, du:70, dr:0, block:0, base:1457, bdef:728, speed:0, weakMult:130}, rings:['immortal','none'] },
+  { name:'레이첼', awakened:false, stats:{atk:4280, def:1431, hp:8457, cc:100, cd:222, wc:60, amp:16, du:70, dr:0, block:0, base:1306, bdef:695, speed:0, weakMult:130}, rings:['empower','immortal'] },
+  { name:'쥬다스', awakened:true, stats:{atk:4387, def:1668, hp:10561, cc:91, cd:288, wc:20, amp:16, du:70, dr:0, block:0, base:1457, bdef:728, speed:0, weakMult:130}, rings:['tobeol','chihwak'] },
+];
+const PRESETS = {
+  case1: { label:'공지 빌드 · case1', rotation:['아일린.down','레이첼.up','파이.up','비스킷.down','쥬다스.up','쥬다스.down','레이첼.up','파이.up','파이.ult','쥬다스.up','비스킷.down','파이.up','레이첼.up','쥬다스.up','쥬다스.ult','쥬다스.down','쥬다스.up'],
+    events:'17:아일린, 42:아일린, 46:레이첼, 58:파이, 58:비스킷, 59:아일린사망, 62:레이첼사망', beam:'아일린/레이첼/쥬다스' },
+  case2: { label:'공지 빌드 · case2', rotation:['아일린.down','레이첼.up','파이.up','비스킷.down','쥬다스.up','쥬다스.down','레이첼.up','파이.up','파이.ult','쥬다스.up','쥬다스.down','비스킷.down','레이첼.up','쥬다스.up','파이.up','쥬다스.ult','쥬다스.up'],
+    events:'17:아일린, 34:비스킷, 39:파이, 44:아일린, 46:파이, 58:레이첼, 60:비스킷, 61:아일린사망, 62:파이사망', beam:'아일린/레이첼/파이' },
+};
+const SLOT_TURNS = []; for (let t = 4; t <= 68; t += 4) SLOT_TURNS.push(t);
+const ADV_DEFAULT = { bossDef:1733, bossMaxHp:5000000, bossHpPct:0, defFloor:true, stackSum:true, magicCut:90, shieldTurnMult:1.5,
+  bossSched: E.BOSS_SCHED_VIDEO, events:'' };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---------- 상태 ----------
+let ST = {
+  formation:'protect', pet:'windy', petPot:72,
+  team: [null, null, null, null, null],     // 칸 1~5: {name, awakened, dmgType, stats, rings}
+  rotation: {},                             // turn → '이름.up'
+  adv: clone(ADV_DEFAULT), deathMode:'manual',
+};
+let selSlot = 0;               // 편집 중인 칸 (0~4)
+let simSel = null;
+let simRun = null;
+let pickFor = null;
+
+function applyPreset(key){
+  const p = PRESETS[key];
+  ST.formation = 'protect'; ST.pet = 'windy'; ST.petPot = 72;
+  ST.team = NOTICE_TEAM.map(m => clone(m));
+  ST.rotation = {}; p.rotation.forEach((s, i) => { if (s) ST.rotation[4 + 4 * i] = s; });
+  ST.adv = clone(ADV_DEFAULT);
+  ST.adv.bossSched = E.BOSS_SCHED_VIDEO.replace('14:빛', `14:빛(${p.beam})`);
+  ST.adv.events = p.events;
+  ST.deathMode = 'manual';
+  ST.preset = key;
+}
+function presetActive(){
+  if (!ST.preset) return null;
+  const p = PRESETS[ST.preset];
+  const same = p.rotation.every((s, i) => (ST.rotation[4 + 4 * i] || '') === s) && JSON.stringify(ST.team) === JSON.stringify(NOTICE_TEAM);
+  return same ? ST.preset : null;
+}
+
+// ---------- 영웅 기본값 ----------
+function hasAwakening(name){ const r = HERO[name] && HERO[name].raw; return !!(r && (r.skills || []).some(s => s.isAwakening)); }
+function defaultMember(name){
+  const n = NOTICE_TEAM.find(m => m.name === name);
+  if (n) return clone(n);
+  const raw = HERO[name].raw, t = raw.type;
+  const A = hasAwakening(name);
+  const tpl = { Attacker:{atk:4500, def:1450, hp:8800, cc:90, cd:250, wc:20}, Hybrid:{atk:4400, def:1500, hp:9400, cc:90, cd:240, wc:25},
+    Magic:{atk:4500, def:1400, hp:8600, cc:90, cd:250, wc:20}, Supporter:{atk:2800, def:2000, hp:10500, cc:20, cd:150, wc:5}, Defender:{atk:2500, def:2600, hp:12500, cc:15, cd:150, wc:5} }[t] || {atk:4000, def:1500, hp:9000, cc:50, cd:200, wc:10};
+  const base = Math.round((raw.stats.attack || 1300) * (A ? 1.1156 : 1));
+  return { name, awakened:A, guess:true, stats:Object.assign({ amp:16, du:70, dr:0, block:0, base, bdef: raw.stats.defense || 600, speed: raw.stats.speed || 0, weakMult:130 }, tpl), rings:['revive','immortal'] };
+}
+
+// ---------- 이미지 ----------
+function artOf(name){ const a = ART[name] || ART[(name||'').replace(/\s/g,'')]; return a ? (a.thumb || a.awakened_thumb || '') : ''; }
+const PALETTE = ['#f87171','#fbbf24','#fb923c','#f472b6','#a78bfa','#60a5fa','#34d399','#22d3ee'];
+function colorOf(name){ let h = 0; for (const c of name || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function faceHtml(name, cls){
+  const u = artOf(name);
+  return u ? `<img class="face ${cls||''}" src="${u}" alt="${name}" loading="lazy">` : `<span class="face ph ${cls||''}" style="background:${colorOf(name)}">${(name||'?')[0]}</span>`;
+}
+
+// ---------- 엔진 입력 ----------
+function setupFor(deathMode){
+  const team = ST.team.map((m, i) => m && HERO[m.name] ? { name:m.name, raw:HERO[m.name].raw, type:HERO[m.name].raw.type, slot:i + 1, awakened:m.awakened,
+    dmgType:m.dmgType || null, stats:m.stats, rings:m.rings } : null).filter(Boolean);
+  const a = ST.adv;
+  return { team, formation:ST.formation, pet:ST.pet, petPot:+ST.petPot || 0, bossDef:+a.bossDef, bossMaxHp:+a.bossMaxHp, bossHpPct:+a.bossHpPct,
+    defFloor:!!a.defFloor, stackSum:!!a.stackSum, magicCut:(+a.magicCut) / 100, shieldTurnMult:+a.shieldTurnMult || 1.5,
+    rotation:ST.rotation, bossSched:a.bossSched, events:a.events, deathMode: deathMode || ST.deathMode };
+}
+function teamReady(){ return ST.team.filter(Boolean).length >= 1; }
+function defsNow(){ try { return E.simulate(Object.assign(setupFor('manual'), { rotation:{} })).defs; } catch(e){ return {}; } }
+
+// ---------- 편성판 ----------
+function renderSelects(){
+  document.getElementById('formSel').innerHTML = Object.entries(E.FORMATIONS).map(([k, f]) => `<option value="${k}" ${k===ST.formation?'selected':''}>${f.label}</option>`).join('');
+  document.getElementById('petSel').innerHTML = Object.entries(E.PETS).map(([k, p]) => `<option value="${k}" ${k===ST.pet?'selected':''}>${p.label}</option>`).join('');
+  document.getElementById('petPot').value = ST.petPot;
+}
+function slotBonus(i){
+  const f = E.FORMATIONS[ST.formation];
+  const d = f.def[i + 1], a = f.atk[i + 1];
+  return d ? `앞줄 · 방어 +${+(d * 100).toFixed(1)}%` : `뒷줄 · 공격 +${+(a * 100).toFixed(1)}%`;
+}
+function renderBoard(hpMap){
+  const f = E.FORMATIONS[ST.formation];
+  const front = [0,1,2,3,4].filter(i => f.def[i + 1]), back = [0,1,2,3,4].filter(i => !f.def[i + 1]);
+  const card = i => {
+    const m = ST.team[i];
+    if (!m) return `<div class="slot ${i===selSlot?'sel':''}" data-slot="${i}" draggable="false"><span class="no">${i+1}</span><span class="face ph" style="background:var(--panel);border:1px dashed var(--line);color:var(--sub)">+</span><div class="nm" style="color:var(--sub)">영웅 넣기</div><div class="bon">${slotBonus(i)}</div></div>`;
+    const raw = HERO[m.name] && HERO[m.name].raw;
+    const verified = E.OVERRIDES[m.name] && (m.awakened || !E.OVERRIDES[m.name].awakenedBase);
+    let hp = '';
+    if (hpMap && hpMap[m.name]){ const x = hpMap[m.name]; hp = `<div class="hpbar"><i style="width:${x.dead?0:Math.max(0,100*x.hp/x.max)}%"></i>${x.shield?`<b style="width:${Math.min(100,100*x.shield/x.max)}%"></b>`:''}</div>`; }
+    const dead = hpMap && hpMap[m.name] && hpMap[m.name].dead;
+    return `<div class="slot ${i===selSlot?'sel':''} ${dead?'dead':''}" data-slot="${i}" draggable="true"><span class="no">${i+1}</span>${faceHtml(m.name)}
+      <div class="nm">${m.name}</div>
+      <div>${raw?`<span class="badge">${TYPE_KO[raw.type]||raw.type}</span>`:''}${m.awakened?'<span class="badge a">각성</span>':''}${verified?'<span class="badge v">실측</span>':''}${m.guess?'<span class="badge w">스탯 입력</span>':''}</div>
+      <div class="bon">${slotBonus(i)}</div>${hp}</div>`;
+  };
+  document.getElementById('board').innerHTML = `<div class="line"><div class="lt">앞줄</div>${front.map(card).join('')}</div><div class="line"><div class="lt">뒷줄</div>${back.map(card).join('')}</div>`;
+  document.querySelectorAll('#board [data-slot]').forEach(el => {
+    const i = +el.dataset.slot;
+    el.onclick = () => { if (!ST.team[i]) openPick(i); else { selSlot = i; renderBoard(); renderEditor(); } };
+    el.ondragstart = e => e.dataTransfer.setData('text/slot', String(i));
+    el.ondragover = e => { e.preventDefault(); el.classList.add('drop'); };
+    el.ondragleave = () => el.classList.remove('drop');
+    el.ondrop = e => { e.preventDefault(); const j = e.dataTransfer.getData('text/slot'); if (j !== '') swapSlots(+j, i); };
+  });
+}
+function swapSlots(a, b){
+  if (a === b) return;
+  [ST.team[a], ST.team[b]] = [ST.team[b], ST.team[a]];
+  selSlot = b; changed();
+}
+
+const STAT_FIELDS = [['atk','공격력 (물리/마법)'],['def','방어력'],['hp','생명력'],['cc','치명타 확률 %'],['cd','치명타 피해 %'],['wc','약점 공격 확률 %'],['amp','피해 증폭 %'],
+  ['du','장비 피해량 증가 %'],['weakMult','약점 피해 배율 %'],['dr','받는 피해 감소 %'],['block','막기 확률 %'],['base','기초 공격력'],['bdef','기초 방어력'],['speed','속공 (평타 순서)']];
+function renderEditor(){
+  const el = document.getElementById('editor');
+  const m = ST.team[selSlot];
+  if (!m){ el.innerHTML = ''; return; }
+  const raw = HERO[m.name] && HERO[m.name].raw;
+  const def = (defsNow() || {})[m.name];
+  const A = hasAwakening(m.name);
+  const magicDefault = def ? def.magic : (raw && raw.type === 'Magic');
+  let html = `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px;">
+    <div class="row" style="justify-content:space-between;">
+      <div class="row">${faceHtml(m.name)}<div><div style="font-weight:800;font-size:15px">${selSlot+1}번 칸 · ${m.name}</div>
+        <div style="font-size:12px;color:var(--sub)">${raw?TYPE_KO[raw.type]||raw.type:''} · 기초 공격력 ${raw?raw.stats.attack:'-'} · 속공 ${raw?raw.stats.speed:'-'}</div></div></div>
+      <div class="row"><button class="btn2" id="edPick">영웅 바꾸기</button><button class="btn2" id="edRemove">빼기</button></div>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      ${A?`<label class="f"><input type="checkbox" id="edAwk" ${m.awakened?'checked':''}> 각성</label>`:''}
+      <label class="f">피해 종류 <select id="edDmg"><option value="" ${!m.dmgType?'selected':''}>기본 (${magicDefault?'마법':'물리'})</option><option value="phys" ${m.dmgType==='phys'?'selected':''}>물리</option><option value="magic" ${m.dmgType==='magic'?'selected':''}>마법</option></select></label>
+      <label class="f">칸 <select id="edSlot">${[0,1,2,3,4].map(i=>`<option value="${i}" ${i===selSlot?'selected':''}>${i+1}번 (${slotBonus(i)})</option>`).join('')}</select></label>
+    </div>
+    ${m.guess?'<div class="warnline">스탯이 추정값입니다. 게임 상세 화면 값으로 바꿔 넣으세요.</div>':''}
+    <div class="editor">${STAT_FIELDS.map(([k, l]) => `<label>${l}<input type="number" step="any" data-st="${k}" value="${m.stats[k] ?? 0}"></label>`).join('')}
+      ${[0,1].map(i=>`<label>반지 ${i+1}<select data-ring="${i}">${Object.entries(E.RINGS).map(([k, r]) => `<option value="${k}" ${k===m.rings[i]?'selected':''}>${r.label}</option>`).join('')}</select></label>`).join('')}
+    </div>`;
+  if (def){
+    const sk = Object.entries(def.skills).filter(([k]) => k !== 'upRow').map(([k, s]) => `${({basic:'평타',down:'아래',up:'위',ult:'각성'})[k]} ${s.label}${s.comps&&s.comps.length?' ('+s.comps.map(c=>c.atk?`공 ${Math.round(c.atk*100)}%`:c.def?`방 ${Math.round(c.def*100)}%`:c.hp?`최대 생명력 ${Math.round(c.hp*100)}%`:c.selfHp?`자신 생명력 ${Math.round(c.selfHp*100)}%`:'').join('+')+(s.hits>1?` ×${s.hits}`:'')+')':''}`).join(' · ');
+    const PK = { allyAtk:'아군 공격력', selfAtk:'자신 공격력', vuln:'적 받는 피해 증가', bossDef:'적 방어력 감소', ignore:'방어 무시', allyWc:'아군 약점 확률', selfWc:'자신 약점 확률',
+      allyCc:'아군 치명 확률', selfCc:'자신 치명 확률', allyCd:'아군 치명 피해', selfCd:'자신 치명 피해', allyDu:'아군 피해량', selfDu:'자신 피해량', allyDuSingle:'아군 단일 피해량',
+      bossDown:'적 피해량 감소', bossAtkDown:'적 공격력 감소', effChance:'효과 적용 확률', aoeDamp:'5인기 감쇄', selfDamp:'자신 감쇄', allyDamp:'아군 감쇄', allyWeakDmg:'아군 약점 피해',
+      selfWeakDmg:'자신 약점 피해', allyDefPct:'아군 방어력', selfDefPct:'자신 방어력', allyBlock:'아군 막기', selfBlock:'자신 막기', selfDr:'자신 받피감', allyEffChance:'아군 효과 적용 확률' };
+    const pas = def.pas.map(p => `${PK[p.k]||p.k} ${Math.round(p.v*100)}%`).join(' · ');
+    const sv = def.surv, sl = [];
+    if (sv.revive) sl.push('패시브 부활'); if (sv.nullify) sl.push(`피해 무효 ${sv.nullify}회`); if (sv.blessing) sl.push(`축복 ${Math.round(sv.blessing*100)}%`);
+    if (sv.empowerPassive) sl.push('권능(패시브)'); if (sv.shieldStart) sl.push('시작 보호막'); if (sv.shieldEvery) sl.push(`공격 ${sv.shieldEvery.n}회마다 보호막`);
+    if (sv.stack) sl.push(`공격 ${sv.stack.n}회마다 ${sv.stack.stat==='atk'?'공격력':'피해량'} +${Math.round(sv.stack.val*100)}% 중첩(최대 ${sv.stack.max})`);
+    if (sv.castOnRevive) sl.push(`부활 시 ${def.skills[sv.castOnRevive].label}`); if (sv.immuneOnRevive) sl.push(`부활 시 피해 면역 ${sv.immuneOnRevive}턴`);
+    if (sv.heals) sl.push('회복'); if (sv.followUp) sl.push(`추가 공격 (${sv.followUp.label})`); if (sv.lowHp) sl.push('생명력 낮을 때 발동');
+    html += `<div class="notes"><div><b>스킬</b> ${sk}</div>${pas?`<div><b>패시브</b> ${pas}</div>`:''}${sl.length?`<div><b>생존·발동</b> ${sl.join(' · ')}</div>`:''}
+      ${def.verified?'<div class="ok">✔ 실측 영상으로 검증한 정의를 씁니다.</div>':''}
+      ${def.notes.length?`<div class="ng">미반영: ${def.notes.join(' · ')}</div>`:(def.verified?'':'<div class="ok">도감 데이터의 효과를 모두 반영했습니다.</div>')}</div>`;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('[data-st]').forEach(inp => inp.oninput = () => { m.stats[inp.dataset.st] = parseFloat(inp.value) || 0; delete m.guess; changed(true); });
+  el.querySelectorAll('[data-ring]').forEach(sel => sel.onchange = () => { m.rings[+sel.dataset.ring] = sel.value; changed(); });
+  const awk = document.getElementById('edAwk');
+  if (awk) awk.onchange = () => { m.awakened = awk.checked; if (!awk.checked) Object.keys(ST.rotation).forEach(t => { if (ST.rotation[t] === m.name + '.ult') delete ST.rotation[t]; }); changed(); };
+  document.getElementById('edDmg').onchange = e => { m.dmgType = e.target.value || null; changed(); };
+  document.getElementById('edSlot').onchange = e => swapSlots(selSlot, +e.target.value);
+  document.getElementById('edPick').onclick = () => openPick(selSlot);
+  document.getElementById('edRemove').onclick = () => { const n = m.name; ST.team[selSlot] = null; dropRotation(n); changed(); };
+}
+function dropRotation(name){ Object.keys(ST.rotation).forEach(t => { if (ST.rotation[t].startsWith(name + '.')) delete ST.rotation[t]; }); }
+
+// ---------- 영웅 선택 창 ----------
+let pickType = 'all';
+function openPick(i){
+  pickFor = i;
+  document.getElementById('pickTitle').textContent = `${i+1}번 칸 영웅 고르기`;
+  document.getElementById('pickModal').classList.add('on');
+  document.getElementById('pickQ').value = '';
+  renderPick();
+  setTimeout(() => document.getElementById('pickQ').focus(), 30);
+}
+function renderPick(){
+  document.getElementById('pickTypes').innerHTML = [['all','전체'], ...Object.entries(TYPE_KO)].map(([k, l]) => `<span class="chip ${k===pickType?'active':''}" data-pt="${k}">${l}</span>`).join('');
+  document.querySelectorAll('[data-pt]').forEach(c => c.onclick = () => { pickType = c.dataset.pt; renderPick(); });
+  const q = document.getElementById('pickQ').value.trim();
+  const inTeam = ST.team.filter(Boolean).map(m => m.name);
+  const list = Object.keys(HERO).filter(n => (pickType === 'all' || HERO[n].raw.type === pickType) && (!q || n.includes(q) || (HERO[n].aliases || []).some(a => a.includes(q))))
+    .sort((a, b) => (E.OVERRIDES[b] ? 1 : 0) - (E.OVERRIDES[a] ? 1 : 0) || a.localeCompare(b, 'ko'));
+  document.getElementById('pickGrid').innerHTML = list.map(n => `<div class="pk ${inTeam.includes(n)?'in':''}" data-pick="${n}">${faceHtml(n)}<div>${n}</div><div style="font-size:10.5px;color:var(--sub)">${TYPE_KO[HERO[n].raw.type]||''}${E.OVERRIDES[n]?' · 실측':''}</div></div>`).join('') || '<div style="color:var(--sub)">해당하는 영웅이 없습니다.</div>';
+  document.querySelectorAll('[data-pick]').forEach(el => el.onclick = () => choose(el.dataset.pick));
+}
+function choose(name){
+  const i = pickFor;
+  const j = ST.team.findIndex(m => m && m.name === name);
+  if (j >= 0 && j !== i){ swapSlots(j, i); }
+  else if (j < 0){ const old = ST.team[i]; if (old) dropRotation(old.name); ST.team[i] = defaultMember(name); }
+  selSlot = i;
+  document.getElementById('pickModal').classList.remove('on');
+  changed();
+}
+document.getElementById('pickClose').onclick = () => document.getElementById('pickModal').classList.remove('on');
+document.getElementById('pickModal').onclick = e => { if (e.target.id === 'pickModal') e.currentTarget.classList.remove('on'); };
+document.getElementById('pickQ').oninput = renderPick;
+
+// ---------- 스킬 계획 ----------
+function teamSkills(){
+  const defs = defsNow() || {};
+  return ST.team.filter(Boolean).map(m => ({ name:m.name, keys:['ult','up','down'].filter(k => defs[m.name] && defs[m.name].skills[k]), def:defs[m.name] }));
+}
+function renderSimTeam(){
+  document.getElementById('simTeam').innerHTML = teamSkills().map(t => {
+    const chips = t.keys.map(k => {
+      const v = `${t.name}.${k}`, s = t.def.skills[k];
+      return `<div class="schip ${simSel&&simSel.type==='chip'&&simSel.v===v?'sel':''}" draggable="true" data-chip="${v}" title="${s.label}${s.cd?' · 쿨타임 '+s.cd+'초':''}"><span class="k">${SK_KO[k]}</span>${s.label}</div>`;
+    }).join('');
+    return `<div class="tcard">${faceHtml(t.name)}<div class="tchips">${chips || '<span style="font-size:11px;color:var(--sub)">쓸 스킬 없음</span>'}</div></div>`;
+  }).join('') || '<div style="color:var(--sub);font-size:12px">먼저 팀을 편성하세요.</div>';
+  document.querySelectorAll('[data-chip]').forEach(el => {
+    el.onclick = () => {
+      const v = el.dataset.chip;
+      if (simSel && simSel.type === 'slot'){ setRot(simSel.t, v); simSel = null; }
+      else simSel = (simSel && simSel.v === v) ? null : { type:'chip', v };
+      renderSimTeam(); renderSlots();
+    };
+    el.ondragstart = e => e.dataTransfer.setData('text/plain', el.dataset.chip);
+  });
+}
+function setRot(t, v){ if (v) ST.rotation[t] = v; else delete ST.rotation[t]; simSel = null; changed(); }
+function skillLabel(v){
+  const dot = v.lastIndexOf('.'), n = v.slice(0, dot), k = v.slice(dot + 1);
+  const d = (defsNow() || {})[n];
+  return { n, k, label: d && d.skills[k] ? d.skills[k].label : '?' };
+}
+function renderSlots(){
+  const cur = simRun ? simRun.turn : -1;
+  const fails = simRun ? new Set(simRun.rows.slice(0, simRun.i).filter(r => r.fail).map(r => r.t)) : new Set();
+  document.getElementById('simSlots').innerHTML = SLOT_TURNS.map(t => {
+    const v = ST.rotation[t];
+    let inner = `<span class="face ph" style="background:var(--panel);border:1px dashed var(--line)"></span><span class="nm">스킬</span>`;
+    if (v){ const s = skillLabel(v); inner = `${faceHtml(s.n)}<span class="nm">${s.n} ${SK_KO[s.k]||s.k}</span><span class="x">${s.label}</span>`; }
+    const st = cur < 0 ? '' : (t === cur ? 'now' : (t < cur ? 'done' : ''));
+    return `<div class="tslot ${v?'':'empty'} ${st} ${fails.has(t)?'fail':''} ${simSel&&simSel.type==='slot'&&simSel.t===t?'sel':''}" data-tslot="${t}"><span class="tt">${t}턴</span>${inner}</div>`;
+  }).join('');
+  document.querySelectorAll('[data-tslot]').forEach(el => {
+    const t = +el.dataset.tslot;
+    el.onclick = () => {
+      if (simSel && simSel.type === 'chip'){ setRot(t, simSel.v); return; }
+      if (simSel && simSel.type === 'slot' && simSel.t === t){ simSel = null; setRot(t, ''); return; }
+      simSel = { type:'slot', t }; renderSimTeam(); renderSlots();
+    };
+    el.ondragover = e => { e.preventDefault(); el.classList.add('drop'); };
+    el.ondragleave = () => el.classList.remove('drop');
+    el.ondrop = e => { e.preventDefault(); const v = e.dataTransfer.getData('text/plain'); if (v) setRot(t, v); };
+  });
+  // 경고
+  const w = [];
+  const cnt = {}; Object.values(ST.rotation).forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+  Object.entries(cnt).forEach(([v, c]) => { if (v.endsWith('.ult') && c > 1) w.push(`${v.split('.')[0]} 각성기를 ${c}번 넣었습니다(각성 게이지 확인 필요).`); });
+  const empty = SLOT_TURNS.filter(t => !ST.rotation[t]).length;
+  if (empty) w.push(`빈 칸 ${empty}개는 스킬 없이 진행합니다.`);
+  document.getElementById('rotWarn').textContent = w.join(' ');
+}
+document.getElementById('rotClear').onclick = () => { ST.rotation = {}; changed(); };
+
+// ---------- 세부 설정 ----------
+const ADV_FIELDS = [['bossDef','파괴신 방어력'],['bossMaxHp','파괴신 최대 생명력'],['bossHpPct','파괴신 현재 생명력 % (현재 생명력 비례 스킬용, 2라운드는 0)'],
+  ['magicCut','받는 마법 피해 감소 % (2라운드 90)'],['shieldTurnMult','보호막 지속 배율 (실측 보정 1.5)']];
+function renderAdv(){
+  const a = ST.adv;
+  document.getElementById('advPanel').innerHTML = ADV_FIELDS.map(([k, l]) => `<label>${l}<input type="number" step="any" data-adv="${k}" value="${a[k]}"></label>`).join('') +
+    `<label>방어력 하한 10% 적용<input type="checkbox" data-advc="defFloor" ${a.defFloor?'checked':''}></label>
+     <label>중첩 방깎을 턴제 방깎과 함께 적용<input type="checkbox" data-advc="stackSum" ${a.stackSum?'checked':''}></label>
+     <label class="wide">파괴신 스킬 턴 (예: 6:징벌, 10:손길, 14:빛(아일린/레이첼/쥬다스) · 빛 대상 생략 시 무작위)<input type="text" id="advSched" value="${a.bossSched}"></label>
+     <label class="wide">사망 턴 — "직접 입력" 사망 판정에서만 사용 (예: 39:파이 = 쓰러진 뒤 부활, 62:파이사망 = 완전 사망)<input type="text" id="advEvents" value="${a.events}"></label>`;
+  document.querySelectorAll('[data-adv]').forEach(inp => inp.oninput = () => { a[inp.dataset.adv] = parseFloat(inp.value) || 0; changed(true); });
+  document.querySelectorAll('[data-advc]').forEach(inp => inp.onchange = () => { a[inp.dataset.advc] = inp.checked; changed(true); });
+  document.getElementById('advSched').oninput = e => { a.bossSched = e.target.value; changed(true); };
+  document.getElementById('advEvents').oninput = e => { a.events = e.target.value; changed(true); };
+  document.getElementById('deathSel').value = ST.deathMode;
+}
+document.getElementById('deathSel').onchange = e => { ST.deathMode = e.target.value; changed(true); };
+
+// ---------- 기댓값 · 여러 판 ----------
+function renderEV(){
+  const box = document.getElementById('evBox');
+  if (!teamReady()){ box.innerHTML = ''; return; }
+  const rows = E.simulate(setupFor());
+  const s = E.summarize(rows);
+  const fails = rows.filter(r => r.fail).map(r => `${r.t}턴 ${r.label.split(' — ')[0]}`);
+  const heroes = ST.team.filter(Boolean).map(m => m.name);
+  const maxV = Math.max(1, ...Object.values(s.byHero));
+  box.innerHTML = `<div class="summary">
+      <div class="scell hero"><div class="k">2라운드 기댓값 (${ST.deathMode==='manual'?'사망 턴 직접 입력':'자동 사망 판정'})</div><div class="v">${fmt(s.total)}</div></div>
+      <div class="scell"><div class="k">1라운드 100만 포함</div><div class="v">${fmt(s.total + 1000000)}</div></div>
+      <div class="scell"><div class="k">95% 범위 (치명·약점 운)</div><div class="v" style="font-size:15px">${fmt(s.total - 1.96*s.sd)} ~ ${fmt(s.total + 1.96*s.sd)}</div></div>
+      <div class="scell"><div class="k">사망</div><div class="v" style="font-size:13px;line-height:1.5">${(rows.deaths||[]).map(d=>`${d.t}턴 ${d.h} ${d.kind.replace('사망 → ','')}`).join('<br>') || '없음'}</div></div></div>
+    <div class="bars">${[...heroes, 'dot'].map(h => `<div class="bar"><span>${h==='dot'?'지속 피해':h}</span><div class="track"><div class="fill" style="width:${100*(s.byHero[h]||0)/maxV}%;background:${h==='dot'?'#94a3b8':colorOf(h)}"></div></div><span class="num">${fmt(s.byHero[h]||0)}</span></div>`).join('')}</div>
+    ${fails.length?`<div class="warnline">계획 실패: ${fails.join(', ')} (시전자 사망)</div>`:''}`;
+}
+document.getElementById('mcBtn').onclick = () => {
+  if (!teamReady()) return;
+  const n = +document.getElementById('mcN').value;
+  const box = document.getElementById('mcBox'); box.textContent = '계산 중...';
+  setTimeout(() => {
+    const r = E.monteCarlo(setupFor('auto'), n, Math.floor(Math.random() * 1e6));
+    const top = Object.entries(r.deathCount).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const heroes = ST.team.filter(Boolean).map(m => m.name);
+    box.innerHTML = `<div class="summary">
+        <div class="scell hero"><div class="k">평균 (${n}판, 자동 사망)</div><div class="v">${fmt(r.avg)}</div></div>
+        <div class="scell"><div class="k">중앙값</div><div class="v">${fmt(r.q(0.5))}</div></div>
+        <div class="scell"><div class="k">하위 10% ~ 상위 10%</div><div class="v" style="font-size:15px">${fmt(r.q(0.1))} ~ ${fmt(r.q(0.9))}</div></div>
+        <div class="scell"><div class="k">최저 ~ 최고</div><div class="v" style="font-size:15px">${fmt(r.min)} ~ ${fmt(r.max)}</div></div></div>
+      <div style="font-size:12px;color:var(--sub)">영웅별 평균: ${[...heroes,'dot'].map(h => `${h==='dot'?'지속 피해':h} ${fmt((r.heroSum[h]||0)/n)}`).join(' · ')}</div>
+      ${top.length?`<div style="font-size:12px;color:var(--sub);margin-top:4px">자주 나온 사망: ${top.map(([k, c]) => `${k} ${Math.round(100*c/n)}%`).join(' · ')}</div>`:''}`;
+  }, 20);
+};
+
+// ---------- 로그 ----------
+function logEntry(r){
+  const who = r.h === 'boss' ? '파괴신' : r.h === 'dot' ? '지속 피해' : r.h;
+  const c = r.h === 'boss' ? '#c08cff' : r.h === 'dot' ? '#94a3b8' : colorOf(r.h);
+  if (r.bossAct){
+    const parts = Object.entries(r.dmgLog).map(([h, a]) => `${h} ${a.every(x=>x===0)?'무효':'−'+a.map(fmt).join(', ')}`);
+    return { kind:'boss', html:`<div class="le boss"><div class="hd"><span class="tn">${r.t}턴</span><span class="who" style="color:${c}">${r.label.replace('파괴신 ','파괴신 · ')}</span></div><div class="bl">→ ${parts.join(' · ')}</div><div class="bl">공격력 중첩 ${r.stacks}/10</div></div>`, text:`${r.t} ${r.label} ${parts.join(' ')}` };
+  }
+  if (r.hp) return { kind:'hp', html:`<div class="le hp"><div class="hd"><span class="tn">${r.t}턴</span><span class="who">생명력</span></div><div class="bl">${r.state}</div></div>`, text:r.state };
+  if (r.evt) return { kind:'evt', html:`<div class="le ${r.fail?'fail':'evt'}"><div class="hd"><span class="tn">${r.t}턴</span><span class="who" style="color:${c}">${r.label}</span></div></div>`, text:`${r.t} ${r.label}` };
+  if (r.buffRow) return { kind:'evt', html:`<div class="le"><div class="hd"><span class="tn">${r.t}턴</span><span class="who" style="color:${c}">${who}</span><span class="sk">${r.label}</span></div><div class="bl">${r.state}</div></div>`, text:`${r.t} ${who} ${r.label} ${r.state}` };
+  if (r.dot) return { kind:'dmg', html:`<div class="le"><div class="hd"><span class="tn">${r.t}턴</span><span class="who" style="color:${c}">${who}</span></div><div class="bl">→ 파괴신 <span class="dmg">−${fmt(r.ev)}</span> · ${r.state}</div></div>`, text:`${r.t} 지속 피해` };
+  const hits = r.hitLog || [];
+  const crit = hits.filter(x => x.crit).length;
+  const tags = [crit?`<span class="tag c">치명타 ${crit}타</span>`:'', r.weak?`<span class="tag w">약점 ${hits.length}타</span>`:''].join('');
+  const nums = hits.length > 1 ? hits.map(x => fmt(x.v)).join(', ') + ` (${hits.length}회)` : fmt(r.ev);
+  const bullets = (r.state || '').split(' · ').filter(x => /장비강화|중첩|하한/.test(x)).map(x => `· ${x}`).join('<br>');
+  return { kind:'dmg', html:`<div class="le"><div class="hd"><span class="tn">${r.t}턴</span><span class="who" style="color:${c}">${who}</span><span class="sk">${r.label}</span></div>
+    <div class="bl">→ 파괴신 <span class="dmg">−${nums}</span>${simRun && simRun.mode==='ev'?' (기댓값)':''}</div>${tags?`<div class="tags">${tags}</div>`:''}${bullets?`<div class="bl">${bullets}</div>`:''}</div>`, text:`${r.t} ${who} ${r.label}` };
+}
+function renderLog(){
+  const el = document.getElementById('simLog');
+  if (!simRun) return;
+  const q = document.getElementById('logQ').value.trim();
+  const onlyState = document.getElementById('logState').checked;
+  const showHp = document.getElementById('logHp').checked;
+  let items = simRun.rows.slice(0, simRun.i).map(logEntry).filter(e => {
+    if (e.kind === 'hp' && !showHp) return false;
+    if (onlyState && e.kind === 'dmg') return false;
+    return !q || q.split(/\s+/).every(w => e.text.includes(w));
+  });
+  document.getElementById('logCount').textContent = `${items.length}/${simRun.i}`;
+  if (!document.getElementById('logAsc').checked) items = items.reverse();
+  el.innerHTML = items.map(e => e.html).join('') || '<div class="le" style="color:var(--sub)">해당하는 로그가 없습니다.</div>';
+}
+['logQ','logAsc','logState','logHp'].forEach(id => document.getElementById(id).addEventListener(id==='logQ'?'input':'change', renderLog));
+
+// ---------- 진행 ----------
+function simStatus(){
+  const r = simRun, turn = r ? r.turn : 4;
+  document.getElementById('simTurn').textContent = turn;
+  document.getElementById('banTurn').textContent = `2라운드 ${turn}턴`;
+  document.getElementById('simDmg').textContent = fmt(r ? r.sum : 0);
+  const next = SLOT_TURNS.find(t => ST.rotation[t] && t > (r ? turn : 3));
+  document.getElementById('simNext').textContent = next ? `${next}턴 ${skillLabel(ST.rotation[next]).n} ${SK_KO[skillLabel(ST.rotation[next]).k]}` : '-';
+  const deadN = r ? r.rows.slice(0, r.i).filter(x => x.evt && x.label.includes('완전 사망')).length : 0;
+  document.getElementById('simAlive').textContent = `${ST.team.filter(Boolean).length - deadN}명`;
+  document.getElementById('simProg').textContent = !r ? '대기' : (r.i >= r.rows.length ? '끝' : (r.timer ? '진행 중' : '일시정지'));
+  if (r && r.i >= r.rows.length) document.getElementById('banSub').textContent = `2라운드 합계 ${fmt(r.sum)} · 1라운드 100만 포함 ${fmt(r.sum + 1000000)}`;
+  let hpMap = null;
+  if (r) for (let k = r.i - 1; k >= 0; k--) if (r.rows[k].hpMap){ hpMap = r.rows[k].hpMap; break; }
+  renderBoard(hpMap);
+  renderSlots();
+}
+function simNewRun(){
+  const mode = document.getElementById('runMode').value;
+  const rows = mode === 'random' ? E.simulate(setupFor('auto'), { random:true, seed: Math.floor(Math.random() * 1e9) }) : E.simulate(setupFor());
+  simRun = { rows, i:0, sum:0, turn:4, timer:null, mode };
+  document.getElementById('banSub').textContent = mode === 'random' ? '실전처럼 한 판 · 치명·약점·화상·막기·멸망의 빛 대상·사망이 판마다 달라집니다' : '기댓값 진행 · 치명·약점은 확률만큼 평균 피해로 계산';
+}
+function simAdvance(){
+  const r = simRun; if (!r || r.i >= r.rows.length) return false;
+  const row = r.rows[r.i++];
+  if (row.ev != null) r.sum += row.ev;
+  r.turn = row.t;
+  return true;
+}
+function simTick(){ if (!simAdvance()){ simPause(); return; } simStatus(); renderLog(); }
+function simPause(){ if (simRun && simRun.timer){ clearInterval(simRun.timer); simRun.timer = null; } document.getElementById('simPause').disabled = true; document.getElementById('simStart').disabled = false; simStatus(); renderLog(); }
+document.getElementById('simStart').onclick = () => {
+  if (!teamReady()) return;
+  if (!simRun || simRun.i >= simRun.rows.length) simNewRun();
+  if (simRun.timer) return;
+  const sp = +document.getElementById('simSpeed').value;
+  if (sp <= 1){ while (simAdvance()); simStatus(); renderLog(); return; }
+  simRun.timer = setInterval(simTick, sp);
+  document.getElementById('simPause').disabled = false; document.getElementById('simStart').disabled = true; simStatus();
+};
+document.getElementById('simPause').onclick = simPause;
+document.getElementById('simStep').onclick = () => {
+  if (!teamReady()) return;
+  if (!simRun || simRun.i >= simRun.rows.length) simNewRun();
+  const target = simRun.rows[simRun.i] && simRun.rows[simRun.i].t;
+  while (simRun.i < simRun.rows.length && simRun.rows[simRun.i].t === target) simAdvance();
+  simStatus(); renderLog();
+};
+function simStop(){ simPause(); simRun = null; document.getElementById('simLog').innerHTML = '<div class="le" style="color:var(--sub)">▶ 시작을 누르면 한 판이 진행되며 로그가 쌓입니다.</div>'; document.getElementById('logCount').textContent = '0'; document.getElementById('banSub').textContent = '1라운드 100만점 별도'; simStatus(); }
+document.getElementById('simStop').onclick = simStop;
+document.getElementById('simSpeed').onchange = () => { if (simRun && simRun.timer){ clearInterval(simRun.timer); simRun.timer = setInterval(simTick, Math.max(20, +document.getElementById('simSpeed').value)); } };
+
+// ---------- 공통 ----------
+function renderPresetBar(){
+  const act = presetActive();
+  document.getElementById('presetBar').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<span class="chip ${act===k?'active':''}" data-preset="${k}">${p.label}</span>`).join('') +
+    `<span class="chip" data-preset="clear">팀 비우기</span>`;
+  document.querySelectorAll('[data-preset]').forEach(c => c.onclick = () => {
+    if (c.dataset.preset === 'clear'){ ST.team = [null, null, null, null, null]; ST.rotation = {}; ST.preset = null; ST.deathMode = 'auto'; ST.adv.events = ''; ST.adv.bossSched = E.BOSS_SCHED_VIDEO; }
+    else applyPreset(c.dataset.preset);
+    selSlot = 0; renderAdv(); renderSelects(); changed();
+  });
+}
+let _t = null;
+function changed(light){
+  if (simRun) simStop();
+  document.getElementById('mcBox').innerHTML = '';
+  renderPresetBar();
+  if (!light){ renderBoard(); renderEditor(); renderSimTeam(); }
+  renderSlots();
+  clearTimeout(_t); _t = setTimeout(renderEV, light ? 120 : 0);
+  try { localStorage.setItem('senaSimState', JSON.stringify(ST)); } catch(e) {}
+}
+document.getElementById('formSel').onchange = e => { ST.formation = e.target.value; changed(); };
+document.getElementById('petSel').onchange = e => { ST.pet = e.target.value; changed(); };
+document.getElementById('petPot').oninput = e => { ST.petPot = parseFloat(e.target.value) || 0; changed(true); };
+
+// ---------- 저장 ----------
+const urlParams = new URLSearchParams(location.search);
+const USER = urlParams.get('username') || '', PASS = urlParams.get('password') || '';
+function loadState(obj){
+  if (!obj || !Array.isArray(obj.team)) return false;
+  ST = Object.assign(ST, obj);
+  ST.adv = Object.assign(clone(ADV_DEFAULT), obj.adv || {});
+  ST.team = ST.team.map(m => m && HERO[m.name] ? Object.assign(defaultMember(m.name), m) : null);
+  return true;
+}
+async function loadSaved(){
+  let ok = false;
+  if (USER && PASS){
+    try {
+      const res = await fetch(`/calculator-data?username=${encodeURIComponent(USER)}&password=${encodeURIComponent(PASS)}`);
+      if (res.ok){ const d = await res.json(); if (d.sim && d.sim.settings) ok = loadState(d.sim.settings); }
+    } catch(e) {}
+  }
+  if (!ok){ try { ok = loadState(JSON.parse(localStorage.getItem('senaSimState') || 'null')); } catch(e) {} }
+  if (!ok) applyPreset('case1');
+}
+document.getElementById('saveBtn').onclick = async () => {
+  const el = document.getElementById('saveStatus');
+  if (!USER || !PASS){ el.textContent = '로그인 정보가 없어 이 브라우저에만 저장했습니다.'; return; }
+  el.textContent = '저장 중...';
+  try {
+    const res = await fetch('/calculator-data', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      username:USER, password:PASS, build:'sim', stats:{}, rings:{}, pet_potential:+ST.petPot || 0, theoretical_max:0, settings:ST }) });
+    if (!res.ok) throw new Error();
+    el.textContent = '저장되었습니다.'; el.style.color = 'var(--ok)';
+  } catch(e){ el.textContent = '저장에 실패했습니다.'; el.style.color = 'var(--bad)'; }
+};
+
+// ---------- 시작 ----------
+(async function init(){
+  try {
+    const [h, a] = await Promise.all([fetch('/heroes').then(r => r.json()), fetch('/hero-art').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+    Object.entries(h.heroes || {}).forEach(([n, v]) => { if (v && v.raw && Array.isArray(v.raw.skills) && (v.kind || 'hero') !== 'pet') HERO[n] = v; });
+    ART = a || {};
+  } catch(e){ document.getElementById('board').textContent = '영웅 데이터를 불러오지 못했습니다.'; return; }
+  await loadSaved();
+  renderSelects(); renderAdv(); changed(); simStatus();
+})();
+</script>
+</body>
+</html>

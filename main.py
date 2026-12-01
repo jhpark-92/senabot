@@ -1093,6 +1093,17 @@ def get_calculator(username: str = "", password: str = ""):
         }
     )
 
+@app.get("/simulator")
+def get_simulator(username: str = "", password: str = ""):
+    """강림 시뮬레이터 (영웅·진형·스킬 배치 → 전투 로그·피해 예측). 로그인 정보가 유효할 때만 반환."""
+    if not username or not password:
+        raise HTTPException(status_code=403, detail="로그인이 필요합니다.")
+    check_login(username, password)
+    return FileResponse(
+        "simulator.html",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"},
+    )
+
 @app.get("/calculator-judas")
 def get_calculator_judas(username: str = "", password: str = ""):
     """파괴신 계산기 (쥬다스·각성 파이 빌드). 로그인 정보가 유효할 때만 반환."""
@@ -1124,7 +1135,7 @@ class CalculatorSave(BaseModel):
     rings: dict
     pet_potential: float
     theoretical_max: float = 0
-    build: str = "sein"          # "sein"(기존 세인 빌드) / "judas"(쥬다스·각성 파이 빌드)
+    build: str = "sein"          # "sein"(기존 세인 빌드) / "judas"(쥬다스·각성 파이 빌드) / "sim"(강림 시뮬레이터)
     settings: dict | None = None  # 쥬다스 계산기의 스킬 순서·평타 순서·공통 설정
 
 
@@ -1148,14 +1159,14 @@ def save_calculator_data_endpoint(body: CalculatorSave):
         "pet_potential": body.pet_potential,
         "theoretical_max": body.theoretical_max,
     }
-    if body.build == "judas":
+    if body.build in ("judas", "sim"):
         payload["settings"] = body.settings or {}
-        entry["judas"] = payload          # 세인 빌드 값(최상위)과 따로 보관
+        entry[body.build] = payload       # 세인 빌드 값(최상위)과 따로 보관
     else:
         entry.update(payload)
     all_data[body.username] = entry
     save_calculator_data(all_data)
-    add_activity_log("save", body.username, "파괴신 계산기 저장" + (" (쥬다스)" if body.build == "judas" else ""))
+    add_activity_log("save", body.username, "파괴신 계산기 저장" + ({"judas": " (쥬다스)", "sim": " (강림 시뮬레이터)"}.get(body.build, "")))
     return {"message": "저장되었습니다."}
 
 @app.get("/all-calculator-data")
