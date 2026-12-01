@@ -190,6 +190,118 @@
   .save-status.err { color: var(--danger); }
   .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
 
+  /* ===== 길드전 공격 가이드 (방어덱 ↔ 공격 조합) ===== */
+  .gw-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; }
+  .gw-title { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: var(--text); }
+  .gw-desc { margin: 0; color: var(--text-dim); font-size: 13px; line-height: 1.6; }
+  .gw-stats { color: var(--text-dim); font-size: 12.5px; white-space: nowrap; }
+  .gw-stats b { color: var(--gold); }
+  .gw-toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 3px; margin-bottom: 12px; }
+  .gw-toggle-btn { background: none; border: none; color: var(--text-dim); font-size: 13.5px; font-weight: 600; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+  .gw-toggle-btn.active { background: var(--gold); color: #1a1a1a; }
+  .gw-controls { display: flex; gap: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+  .gw-control { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .gw-control-grow { flex: 1; }
+  .gw-control label { font-size: 11.5px; color: var(--text-dim); font-weight: 600; }
+  .gw-control input, .gw-control select {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 11px; color: var(--text); font-size: 13.5px; font-family: inherit; min-width: 0;
+  }
+  .gw-control input:focus, .gw-control select:focus { outline: none; border-color: var(--gold-dim); }
+  .gw-split { display: flex; gap: 14px; align-items: flex-start; }
+  .gw-list-card {
+    width: 330px; flex-shrink: 0; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; max-height: 76vh; display: flex; flex-direction: column; position: sticky; top: 12px;
+  }
+  .gw-list-head { display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; font-weight: 600; }
+  .gw-list-head #gwListCount { color: var(--text-dim); font-weight: 400; font-size: 12.5px; }
+  .gw-list { overflow-y: auto; padding: 6px; }
+  .gw-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+  .gw-item:hover { background: var(--panel-hover); }
+  .gw-item.selected { background: var(--panel-hover); border-color: var(--gold-dim); }
+  .gw-item-main { flex: 1; min-width: 0; }
+  .gw-item-name { font-size: 13.5px; color: var(--text); font-weight: 600; line-height: 1.35; word-break: keep-all; }
+  .gw-item.selected .gw-item-name { color: var(--gold); }
+  .gw-item-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .gw-avatars { display: flex; gap: 3px; flex-shrink: 0; }
+  .gw-ava {
+    width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); flex-shrink: 0;
+  }
+  .gw-ava.lg { width: 38px; height: 38px; font-size: 15px; border-radius: 9px; }
+  .gw-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; border: 1px solid; white-space: nowrap; flex-shrink: 0; }
+  .gw-badge.hard { color: #e07a70; border-color: #6b3330; background: rgba(193,88,79,.12); }
+  .gw-badge.normal { color: var(--text-dim); border-color: var(--border); }
+  .gw-badge.easy { color: #74c48c; border-color: #2f5a3c; background: rgba(95,168,118,.12); }
+  .gw-detail-card { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px 18px 22px; }
+  .gw-detail-label { font-size: 11.5px; color: var(--text-dim); font-weight: 600; margin-bottom: 4px; }
+  .gw-detail-title { font-size: 21px; font-weight: 700; color: var(--gold); margin-bottom: 10px; word-break: keep-all; }
+  .gw-hero-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .gw-hero { display: flex; align-items: center; gap: 7px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 4px 10px 4px 4px; font-size: 13px; }
+  .gw-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-dim); font-size: 12.5px; margin-bottom: 14px; }
+  .gw-box { border-radius: 8px; padding: 11px 13px; margin-bottom: 12px; font-size: 13px; line-height: 1.6; }
+  .gw-box-title { font-weight: 700; font-size: 12.5px; margin-bottom: 4px; }
+  .gw-box ul { margin: 0; padding-left: 18px; }
+  .gw-box.avoid { background: rgba(193,88,79,.08); border: 1px solid #5a2d2a; }
+  .gw-box.avoid .gw-box-title { color: #e07a70; }
+  .gw-box.tips { background: var(--bg); border: 1px solid var(--border); color: var(--text-dim); }
+  .gw-box.tips .gw-box-title { color: var(--text); }
+  .gw-section-title { font-size: 15px; font-weight: 700; margin: 18px 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .gw-section-title span { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+  .gw-counter { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 10px; overflow: hidden; }
+  .gw-counter-head { display: flex; align-items: center; gap: 11px; padding: 11px 12px; cursor: pointer; }
+  .gw-counter-head:hover { background: rgba(255,255,255,.02); }
+  .gw-rank { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #1a1a1a; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .gw-rank.r2 { background: #b9bcc6; }
+  .gw-rank.r3 { background: #b98a5e; }
+  .gw-rank.rx { background: var(--panel-hover); color: var(--text-dim); border: 1px solid var(--border); }
+  .gw-counter-main { flex: 1; min-width: 0; }
+  .gw-counter-name { font-size: 14px; font-weight: 600; color: var(--text); word-break: keep-all; }
+  .gw-counter-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .gw-tag { display: inline-block; font-size: 11px; color: var(--gold); border: 1px solid var(--gold-dim); border-radius: 20px; padding: 2px 8px; margin: 3px 4px 0 0; }
+  .gw-caret { color: var(--text-dim); font-size: 12px; transition: transform .15s; flex-shrink: 0; }
+  .gw-counter.open .gw-caret { transform: rotate(180deg); }
+  .gw-counter-body { display: none; border-top: 1px solid var(--border); padding: 12px 14px 14px; }
+  .gw-counter.open .gw-counter-body { display: block; }
+  .gw-row { display: flex; gap: 10px; margin-bottom: 9px; font-size: 13px; line-height: 1.6; }
+  .gw-row-label { width: 74px; flex-shrink: 0; color: var(--text-dim); font-weight: 600; font-size: 12px; padding-top: 1px; }
+  .gw-row-value { flex: 1; min-width: 0; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .gw-equip { width: 100%; border-collapse: collapse; }
+  .gw-equip td { padding: 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; line-height: 1.55; }
+  .gw-equip tr:last-child td { border-bottom: none; }
+  .gw-equip td.hero { width: 76px; color: var(--gold); font-weight: 600; padding-right: 8px; white-space: nowrap; }
+  .gw-tips { margin: 0; padding-left: 18px; color: var(--text); }
+  .gw-tips li { margin-bottom: 4px; }
+  .gw-legacy-note { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; }
+
+  /* ===== 공격 가이드 수정: 카운터 카드 편집기 ===== */
+  .ce-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; margin-bottom: 12px; }
+  .ce-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .ce-card-head .ce-title { flex: 1; font-weight: 700; color: var(--gold); font-size: 13.5px; }
+  .ce-mini-btn { background: var(--panel-hover); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
+  .ce-mini-btn.danger { color: #e07a70; border-color: #5a2d2a; }
+  .ce-grid { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 0 10px; }
+  .ce-grid .full { grid-column: 1 / -1; }
+  .ce-grid .half { grid-column: span 1; }
+  .edit-form select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 9px 11px; color: var(--text); font-size: 13.5px; font-family: inherit; }
+  .edit-form input[type=number] { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; padding: 9px 11px; color: var(--text); font-size: 13.5px; font-family: inherit; }
+  .ce-card input[type=text], .ce-card textarea { background: var(--panel); }
+  .edit-section-title { font-size: 14px; font-weight: 700; margin: 22px 0 10px; color: var(--text); }
+  .legacy-details { margin-top: 18px; border: 1px dashed var(--border); border-radius: 8px; padding: 10px 14px; }
+  .legacy-details summary { cursor: pointer; color: var(--text-dim); font-size: 12.5px; }
+
+  @media (max-width: 768px) {
+    .gw-head { flex-direction: column; align-items: flex-start; }
+    .gw-controls { flex-direction: column; }
+    .gw-split { flex-direction: column; }
+    .gw-list-card { width: 100%; max-height: 300px; position: static; }
+    .gw-detail-card { width: 100%; padding: 14px; }
+    .gw-counter-head { flex-wrap: wrap; }
+    .gw-row { flex-direction: column; gap: 2px; }
+    .gw-row-label { width: auto; }
+    .ce-grid { grid-template-columns: 1fr; }
+  }
+
   /* ===== 챗봇 뷰 ===== */
   .chat-log {
     background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
@@ -418,29 +530,50 @@
 
     <!-- ---------- 공격 가이드 탭 (읽기 전용) ---------- -->
     <section id="view-guide" class="view">
-      <div class="split">
-        <div class="deck-list">
-          <div class="search-box"><input id="guideSearch" type="text" placeholder="공격 덱 이름 검색... (순서 상관없음)" /></div>
-          <div id="guideListItems"></div>
+      <div class="gw-head">
+        <div>
+          <h2 class="gw-title">길드전 공격 가이드</h2>
+          <p class="gw-desc">상대 방어덱을 고르면 잡을 수 있는 공격 조합을, 공격 조합을 고르면 그 조합으로 잡는 방어덱을 볼 수 있습니다.</p>
         </div>
-        <div class="detail-panel" id="guideDetail">
-          <div class="detail-empty">위/왼쪽에서 덱을 선택하세요</div>
+        <div class="gw-stats" id="gwStats"></div>
+      </div>
+      <div class="gw-toggle">
+        <button type="button" class="gw-toggle-btn active" data-gwmode="defense">방어덱 기준</button>
+        <button type="button" class="gw-toggle-btn" data-gwmode="attack">공격 조합 기준</button>
+      </div>
+      <div class="gw-controls">
+        <div class="gw-control gw-control-grow">
+          <label for="guideSearch" id="gwSearchLabel">영웅 이름으로 방어덱 검색</label>
+          <input id="guideSearch" type="text" placeholder="예: 윤건 시노부 / 선탄하 (순서 상관없음)" />
+        </div>
+        <div class="gw-control">
+          <label for="guideSort">정렬</label>
+          <select id="guideSort"></select>
+        </div>
+      </div>
+      <div class="gw-split">
+        <div class="gw-list-card">
+          <div class="gw-list-head"><span id="gwListTitle">방어덱</span><span id="gwListCount"></span></div>
+          <div id="guideListItems" class="gw-list"></div>
+        </div>
+        <div class="gw-detail-card" id="guideDetail">
+          <div class="detail-empty">왼쪽에서 덱을 선택하세요</div>
         </div>
       </div>
     </section>
 
     <!-- ---------- 공격 가이드 수정 탭 (편집 / 추가 / 삭제) ---------- -->
     <section id="view-edit" class="view">
-      <div class="split">
-        <div class="deck-list">
-          <div class="search-box"><input id="editSearch" type="text" placeholder="공격 덱 이름 검색... (순서 상관없음)" /></div>
+      <div class="gw-split">
+        <div class="gw-list-card">
+          <div class="search-box"><input id="editSearch" type="text" placeholder="영웅 이름·덱 이름 검색 (순서 상관없음)" /></div>
           <div class="new-deck-box">
             <button class="save-btn" id="newDeckBtn" style="margin-top:0; width:100%;">+ 새 덱 추가</button>
           </div>
-          <div id="editListItems"></div>
+          <div id="editListItems" class="gw-list"></div>
         </div>
-        <div class="detail-panel" id="editDetail">
-          <div class="detail-empty">위/왼쪽에서 수정할 덱을 선택하세요</div>
+        <div class="gw-detail-card" id="editDetail">
+          <div class="detail-empty">왼쪽에서 수정할 덱을 선택하세요</div>
         </div>
       </div>
     </section>
@@ -917,60 +1050,254 @@ function initApp() {
   /* -------------------- 4-1. 공격 가이드 (조회 및 수정) -------------------- */
   function normalize(str) { return str.split('').sort().join(''); }
 
+  /* ===== 공통 도우미 ===== */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function heroHue(name) {
+    let h = 0;
+    for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) % 360;
+    return h;
+  }
+  function heroAvatar(name, size) {
+    const n = String(name || '?');
+    return `<span class="gw-ava${size === 'lg' ? ' lg' : ''}" style="background:hsl(${heroHue(n)},45%,38%)" title="${esc(n)}">${esc(n.charAt(0))}</span>`;
+  }
+  function avatarRow(heroes, size) {
+    return `<div class="gw-avatars">${(heroes || []).slice(0, 3).map(h => heroAvatar(h, size)).join('')}</div>`;
+  }
+  const DIFFICULTY_CLASS = { '어려움': 'hard', '보통': 'normal', '쉬움': 'easy' };
+  function difficultyBadge(d) {
+    return DIFFICULTY_CLASS[d] ? `<span class="gw-badge ${DIFFICULTY_CLASS[d]}">${esc(d)}</span>` : '';
+  }
+  function deckHeroes(name) {
+    const d = guideDataCache[name] || {};
+    return Array.isArray(d.heroes) ? d.heroes : [];
+  }
+  function deckCounters(name) {
+    const d = guideDataCache[name] || {};
+    return Array.isArray(d.counters) ? d.counters.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)) : [];
+  }
+  /* 검색: 공백으로 나눈 단어가 모두 들어있으면 일치 (영웅 순서 상관없음). 줄임말은 글자 순서 무시 비교 */
+  function matchesSearch(haystackParts, keyword) {
+    const kw = keyword.trim();
+    if (!kw) return true;
+    const hay = haystackParts.join(' ');
+    const tokens = kw.split(/\s+/);
+    if (tokens.every(t => hay.includes(t))) return true;
+    const nk = normalize(kw.replace(/\s+/g, ''));
+    return haystackParts.some(p => normalize(String(p).replace(/\s+/g, '')).includes(nk));
+  }
+
+  /* -------------------- 4-1. 공격 가이드 (조회) -------------------- */
+  let gwMode = 'defense';
+  let gwSelected = { defense: null, attack: null };
+  const SORT_OPTIONS = {
+    defense: [['name', '이름순'], ['counters', '카운터 많은 순'], ['hard', '어려운 덱 먼저'], ['easy', '쉬운 덱 먼저']],
+    attack: [['decks', '잡는 방어덱 많은 순'], ['name', '이름순']],
+  };
+
   window.loadGuide = async function(mode) {
     if (!guideDataCache) {
       const res = await fetch('/guide');
       const data = await res.json();
       guideDataCache = data.guide_data;
     }
-    renderDeckList(mode);
+    if (mode === 'guide') renderGuideView();
+    else renderEditList();
   };
 
-  function renderDeckList(mode) {
-    const listEl = document.getElementById(mode === 'guide' ? 'guideListItems' : 'editListItems');
-    const searchEl = document.getElementById(mode === 'guide' ? 'guideSearch' : 'editSearch');
-    const keyword = (searchEl.value || '').trim();
-    const normalizedKeyword = normalize(keyword);
-
-    const names = Object.keys(guideDataCache).filter(n =>
-      n.includes(keyword) || (normalizedKeyword && normalize(n).includes(normalizedKeyword))
-    ).sort();
-
-    listEl.innerHTML = names.map(name =>
-      `<div class="deck-list-item" data-deck="${name}">${name}</div>`
-    ).join('') || '<div class="empty-state">일치하는 덱이 없습니다.</div>';
-
-    listEl.querySelectorAll('.deck-list-item').forEach(item => {
-      item.addEventListener('click', () => {
-        listEl.querySelectorAll('.deck-list-item').forEach(i => i.classList.remove('selected'));
-        item.classList.add('selected');
-        if (mode === 'guide') renderGuideDetail(item.dataset.deck);
-        else renderEditForm(item.dataset.deck);
-      });
-    });
+  function setSortOptions() {
+    const sel = document.getElementById('guideSort');
+    sel.innerHTML = SORT_OPTIONS[gwMode].map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
   }
 
-  document.getElementById('guideSearch').addEventListener('input', () => renderDeckList('guide'));
-  document.getElementById('editSearch').addEventListener('input', () => renderDeckList('edit'));
+  function renderGuideView() {
+    const names = Object.keys(guideDataCache);
+    const counterTotal = names.reduce((s, n) => s + deckCounters(n).length, 0);
+    document.getElementById('gwStats').innerHTML = `방어덱 <b>${names.length}</b>개 · 카운터 <b>${counterTotal}</b>개`;
+    if (!document.getElementById('guideSort').options.length) setSortOptions();
+    renderGuideList();
+  }
+
+  /* 공격 조합 기준: 모든 방어덱의 카운터를 영웅 조합(순서 무시)별로 묶는다 */
+  function buildAttackIndex() {
+    const map = {};
+    Object.keys(guideDataCache).forEach(deckName => {
+      deckCounters(deckName).forEach(c => {
+        const heroes = (c.heroes || []).filter(Boolean);
+        const key = heroes.length ? heroes.slice().sort().join('|') : 'name:' + (c.name || c.short);
+        if (!map[key]) map[key] = { key, heroes, names: {}, shorts: {}, entries: [] };
+        const g = map[key];
+        g.names[c.name] = (g.names[c.name] || 0) + 1;
+        if (c.short) g.shorts[c.short] = (g.shorts[c.short] || 0) + 1;
+        g.entries.push({ deckName, counter: c });
+      });
+    });
+    const top = obj => Object.entries(obj).sort((a, b) => b[1] - a[1])[0];
+    return Object.values(map).map(g => ({
+      ...g,
+      name: (top(g.names) || [''])[0] || g.heroes.join(' '),
+      short: (top(g.shorts) || [''])[0] || '',
+    }));
+  }
+
+  function renderGuideList() {
+    const listEl = document.getElementById('guideListItems');
+    const keyword = document.getElementById('guideSearch').value || '';
+    const sort = document.getElementById('guideSort').value;
+    if (gwMode === 'defense') {
+      const all = Object.keys(guideDataCache);
+      const diffRank = d => ({ '어려움': 0, '보통': 1, '쉬움': 2 }[d] ?? 3);
+      let names = all.filter(n => matchesSearch([n, ...deckHeroes(n)], keyword));
+      names.sort((a, b) => a.localeCompare(b, 'ko'));
+      if (sort === 'counters') names.sort((a, b) => deckCounters(b).length - deckCounters(a).length);
+      if (sort === 'hard') names.sort((a, b) => diffRank(guideDataCache[a].difficulty) - diffRank(guideDataCache[b].difficulty));
+      if (sort === 'easy') names.sort((a, b) => (diffRank(guideDataCache[b].difficulty) % 3) - (diffRank(guideDataCache[a].difficulty) % 3));
+      document.getElementById('gwListTitle').textContent = '방어덱';
+      document.getElementById('gwListCount').textContent = `${names.length} / ${all.length}`;
+      listEl.innerHTML = names.map(n => {
+        const cnt = deckCounters(n).length;
+        return `<div class="gw-item${gwSelected.defense === n ? ' selected' : ''}" data-key="${esc(n)}">
+          ${avatarRow(deckHeroes(n))}
+          <div class="gw-item-main"><div class="gw-item-name">${esc(n)}</div>
+          <div class="gw-item-sub">${cnt ? `카운터 ${cnt}개` : '글 공략'}</div></div>
+          ${difficultyBadge(guideDataCache[n].difficulty)}
+        </div>`;
+      }).join('') || '<div class="empty-state">일치하는 방어덱이 없습니다.</div>';
+    } else {
+      let groups = buildAttackIndex().filter(g => matchesSearch([g.name, g.short, ...g.heroes], keyword));
+      groups.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      if (sort === 'decks') groups.sort((a, b) => b.entries.length - a.entries.length);
+      document.getElementById('gwListTitle').textContent = '공격 조합';
+      document.getElementById('gwListCount').textContent = `${groups.length}개`;
+      window._gwAttackGroups = Object.fromEntries(groups.map(g => [g.key, g]));
+      listEl.innerHTML = groups.map(g => `<div class="gw-item${gwSelected.attack === g.key ? ' selected' : ''}" data-key="${esc(g.key)}">
+          ${avatarRow(g.heroes)}
+          <div class="gw-item-main"><div class="gw-item-name">${esc(g.name)}</div>
+          <div class="gw-item-sub">${g.short ? esc(g.short) + ' · ' : ''}방어덱 ${g.entries.length}개 공략</div></div>
+        </div>`).join('') || '<div class="empty-state">일치하는 공격 조합이 없습니다.</div>';
+    }
+    listEl.querySelectorAll('.gw-item').forEach(item => item.addEventListener('click', () => {
+      listEl.querySelectorAll('.gw-item').forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      gwSelected[gwMode] = item.dataset.key;
+      if (gwMode === 'defense') renderGuideDetail(item.dataset.key);
+      else renderAttackDetail(window._gwAttackGroups[item.dataset.key]);
+    }));
+  }
+
+  function rankClass(rank) { return rank === 1 ? '' : rank === 2 ? ' r2' : rank === 3 ? ' r3' : ' rx'; }
+
+  function counterBodyHtml(c) {
+    const rows = [];
+    if (c.skill_order) rows.push(['스킬순서', esc(c.skill_order)]);
+    if (c.speed) rows.push(['속공', esc(c.speed)]);
+    if (c.formation) rows.push(['진형·배치', esc(c.formation)]);
+    if (c.pet) rows.push(['펫', esc(c.pet)]);
+    const equip = (c.equipment || []).filter(e => e && (e.hero || e.setting));
+    if (equip.length) rows.push(['장비', `<table class="gw-equip">${equip.map(e => `<tr><td class="hero">${esc(e.hero || '공통')}</td><td>${esc(e.setting)}</td></tr>`).join('')}</table>`]);
+    const tips = (c.tips || []).filter(Boolean);
+    if (tips.length) rows.push(['TIP', `<ul class="gw-tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`]);
+    if (!rows.length) return '<div class="gw-legacy-note">세부 정보가 없습니다.</div>';
+    return rows.map(([l, v]) => `<div class="gw-row"><div class="gw-row-label">${l}</div><div class="gw-row-value">${v}</div></div>`).join('');
+  }
+
+  function counterCardHtml(c, opts) {
+    const rank = c.rank || 0;
+    const sub = [c.short, opts.subPrefix, c.rank_label].filter(Boolean).map(esc).join(' · ');
+    const tags = [c.pet ? `펫 ${c.pet}` : '', c.skill_order ? `스순 ${c.skill_order}` : ''].filter(Boolean)
+      .map(t => `<span class="gw-tag">${esc(t.length > 28 ? t.slice(0, 28) + '…' : t)}</span>`).join('');
+    return `<div class="gw-counter${opts.open ? ' open' : ''}">
+      <div class="gw-counter-head">
+        <div class="gw-rank${rankClass(rank)}">${rank || '-'}</div>
+        ${avatarRow(c.heroes, 'lg')}
+        <div class="gw-counter-main"><div class="gw-counter-name">${esc(opts.title || c.name || (c.heroes || []).join(' '))}</div>
+          ${sub ? `<div class="gw-counter-sub">${sub}</div>` : ''}<div>${tags}</div></div>
+        <div class="gw-caret">▼</div>
+      </div>
+      <div class="gw-counter-body">${counterBodyHtml(c)}</div>
+    </div>`;
+  }
+
+  function bindCounterToggles(root) {
+    root.querySelectorAll('.gw-counter-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+  }
+
+  function legacyHtml(d) {
+    const counters = d.counter_decks && d.counter_decks.length
+      ? `<div class="chip-row">${d.counter_decks.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>`
+      : '<div class="detail-field-value">-</div>';
+    return `
+      <div class="gw-legacy-note">아직 카드로 정리되지 않은 덱이라 기존 글 형식으로 표시합니다.</div>
+      <div class="detail-field"><div class="detail-field-label">카운터 조합</div>${counters}</div>
+      <div class="detail-field"><div class="detail-field-label">우선순위</div><div class="detail-field-value">${esc(d.priority_note || '-')}</div></div>
+      <div class="detail-field"><div class="detail-field-label">장비 세팅</div><div class="detail-field-value">${esc(d.equipment || '-')}</div></div>
+      <div class="detail-field"><div class="detail-field-label">메모</div><div class="detail-field-value">${esc(d.notes || '-')}</div></div>`;
+  }
+
+  function imagesHtml(d) {
+    return (d.images && d.images.length)
+      ? `<div class="detail-field"><div class="detail-field-label">사진</div><div class="guide-images">${d.images.map(u => `<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" /></a>`).join('')}</div></div>`
+      : '';
+  }
 
   function renderGuideDetail(deckName) {
     const d = guideDataCache[deckName];
     const detail = document.getElementById('guideDetail');
-    const counters = d.counter_decks && d.counter_decks.length
-      ? `<div class="chip-row">${d.counter_decks.map(c => `<span class="chip">${c}</span>`).join('')}</div>`
-      : '<div class="detail-field-value">-</div>';
-
-    detail.innerHTML = `
-      <div class="detail-name">${deckName}</div>
-      <div class="detail-field"><div class="detail-field-label">카운터 조합</div>${counters}</div>
-      <div class="detail-field"><div class="detail-field-label">우선순위</div><div class="detail-field-value">${d.priority_note || '-'}</div></div>
-      <div class="detail-field"><div class="detail-field-label">장비 세팅</div><div class="detail-field-value">${d.equipment || '-'}</div></div>
-      <div class="detail-field"><div class="detail-field-label">메모</div><div class="detail-field-value">${d.notes || '-'}</div></div>
-      ${(d.images && d.images.length) ? `<div class="detail-field"><div class="detail-field-label">사진</div><div class="guide-images">${d.images.map(u => `<a href="${u}" target="_blank"><img src="${u}" /></a>`).join('')}</div></div>` : ''}
-    `;
+    const heroes = deckHeroes(deckName);
+    const counters = deckCounters(deckName);
+    const avoid = (d.avoid || []).filter(Boolean);
+    const gtips = (d.general_tips || []).filter(Boolean);
+    let html = `
+      <div class="gw-detail-label">방어덱</div>
+      <div class="gw-detail-title">${esc(deckName)}</div>
+      ${heroes.length ? `<div class="gw-hero-row">${heroes.map(h => `<span class="gw-hero">${heroAvatar(h)}${esc(h)}</span>`).join('')}</div>` : ''}
+      <div class="gw-meta">${counters.length ? `카운터 ${counters.length}개` : ''}${difficultyBadge(d.difficulty)}</div>`;
+    if (avoid.length) html += `<div class="gw-box avoid"><div class="gw-box-title">사용 금지 조합</div><ul>${avoid.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
+    if (gtips.length) html += `<div class="gw-box tips"><div class="gw-box-title">공통 TIP</div><ul>${gtips.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`;
+    if (counters.length) {
+      html += `<div class="gw-section-title">공격 조합 <span>카드를 누르면 장비·스킬순서가 펼쳐집니다</span></div>`;
+      html += counters.map((c, i) => counterCardHtml(c, { open: i === 0 })).join('');
+    } else {
+      html += legacyHtml(d);
+    }
+    html += imagesHtml(d);
+    detail.innerHTML = html;
+    bindCounterToggles(detail);
   }
 
-  /* 공격 가이드 수정/추가 폼용 */
+  function renderAttackDetail(g) {
+    if (!g) return;
+    const detail = document.getElementById('guideDetail');
+    const entries = g.entries.slice().sort((a, b) => (a.counter.rank || 99) - (b.counter.rank || 99) || a.deckName.localeCompare(b.deckName, 'ko'));
+    detail.innerHTML = `
+      <div class="gw-detail-label">공격 조합</div>
+      <div class="gw-detail-title">${esc(g.name)}${g.short ? ` <span style="font-size:14px;color:var(--text-dim)">(${esc(g.short)})</span>` : ''}</div>
+      ${g.heroes.length ? `<div class="gw-hero-row">${g.heroes.map(h => `<span class="gw-hero">${heroAvatar(h)}${esc(h)}</span>`).join('')}</div>` : ''}
+      <div class="gw-meta">방어덱 ${entries.length}개 공략</div>
+      <div class="gw-section-title">이 조합으로 잡는 방어덱 <span>숫자는 해당 방어덱에서의 우선순위</span></div>
+      ${entries.map((e, i) => counterCardHtml({ ...e.counter, heroes: deckHeroes(e.deckName) },
+        { open: i === 0, title: e.deckName, subPrefix: '상대 방어덱' })).join('')}`;
+    bindCounterToggles(detail);
+  }
+
+  document.getElementById('guideSearch').addEventListener('input', renderGuideList);
+  document.getElementById('guideSort').addEventListener('change', renderGuideList);
+  document.querySelectorAll('.gw-toggle-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.gw-toggle-btn').forEach(b => b.classList.toggle('active', b === btn));
+    gwMode = btn.dataset.gwmode;
+    document.getElementById('gwSearchLabel').textContent = gwMode === 'defense' ? '영웅 이름으로 방어덱 검색' : '영웅 이름으로 공격 조합 검색';
+    setSortOptions();
+    renderGuideList();
+    const sel = gwSelected[gwMode];
+    if (gwMode === 'defense' && sel && guideDataCache[sel]) renderGuideDetail(sel);
+    else if (gwMode === 'attack' && sel && window._gwAttackGroups[sel]) renderAttackDetail(window._gwAttackGroups[sel]);
+    else document.getElementById('guideDetail').innerHTML = '<div class="detail-empty">왼쪽에서 선택하세요</div>';
+  }));
+
+  /* -------------------- 4-1-2. 공격 가이드 수정 (카운터 카드 편집) -------------------- */
+  /* 공격 가이드 수정/추가 폼의 사진 첨부 */
   let deckImageEditor = null;
   function setupImageEditor(initial) {
     deckImageEditor = createImageEditor(
@@ -981,90 +1308,203 @@ function initApp() {
     );
   }
 
-  function renderEditForm(deckName) {
-    const d = guideDataCache[deckName];
-    const detail = document.getElementById('editDetail');
-    const counterText = (d.counter_decks || []).join(', ');
+  function renderEditList() {
+    const listEl = document.getElementById('editListItems');
+    const keyword = document.getElementById('editSearch').value || '';
+    const names = Object.keys(guideDataCache).filter(n => matchesSearch([n, ...deckHeroes(n)], keyword)).sort((a, b) => a.localeCompare(b, 'ko'));
+    listEl.innerHTML = names.map(n => `<div class="gw-item" data-key="${esc(n)}">${avatarRow(deckHeroes(n))}
+        <div class="gw-item-main"><div class="gw-item-name">${esc(n)}</div>
+        <div class="gw-item-sub">${deckCounters(n).length ? `카운터 ${deckCounters(n).length}개` : '글 공략'}</div></div></div>`).join('')
+      || '<div class="empty-state">일치하는 덱이 없습니다.</div>';
+    listEl.querySelectorAll('.gw-item').forEach(item => item.addEventListener('click', () => {
+      listEl.querySelectorAll('.gw-item').forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      renderEditForm(item.dataset.key);
+    }));
+  }
+  document.getElementById('editSearch').addEventListener('input', renderEditList);
 
-    detail.innerHTML = `
-      <div class="detail-name">${deckName}</div>
-      <div class="edit-form">
-        <label>카운터 조합</label>
-        <input type="text" id="f-counters" value="${counterText.replace(/"/g, '&quot;')}" />
-        <div class="field-hint">쉼표(,)로 구분해서 입력하세요</div>
-        <label>우선순위</label>
-        <textarea id="f-priority" rows="2">${d.priority_note || ''}</textarea>
-        <label>장비 세팅</label>
-        <textarea id="f-equipment" rows="2">${d.equipment || ''}</textarea>
-        <label>메모</label>
-        <textarea id="f-notes" rows="4">${d.notes || ''}</textarea>
-        ${IMAGE_FIELD_HTML}
-        <div class="btn-row">
-          <button class="save-btn" id="saveDeckBtn">저장</button>
-          <button class="save-btn danger-save-btn" id="deleteDeckBtn">삭제</button>
-        </div>
-        <div class="save-status" id="saveStatus"></div>
+  const linesToList = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const commaToList = v => String(v || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+
+  function counterEditorHtml(c) {
+    c = c || {};
+    const equipText = (c.equipment || []).map(e => (e.hero ? `${e.hero}: ` : '') + (e.setting || '')).join('\n');
+    return `<div class="ce-card">
+      <div class="ce-card-head"><span class="ce-title">카운터</span>
+        <button type="button" class="ce-mini-btn" data-act="up">▲</button>
+        <button type="button" class="ce-mini-btn" data-act="down">▼</button>
+        <button type="button" class="ce-mini-btn danger" data-act="del">삭제</button></div>
+      <div class="ce-grid">
+        <div><label>순위</label><input type="number" min="1" class="ce-rank" value="${esc(c.rank || 1)}"></div>
+        <div><label>순위 표시 (선택)</label><input type="text" class="ce-ranklabel" value="${esc(c.rank_label)}" placeholder="예: 1순위, 비상시"></div>
+        <div><label>줄임말</label><input type="text" class="ce-short" value="${esc(c.short)}" placeholder="예: 윤초시"></div>
+        <div class="full"><label>조합 이름</label><input type="text" class="ce-name" value="${esc(c.name)}" placeholder="예: 윤건 초선 시노부"></div>
+        <div class="full"><label>영웅 (쉼표로 구분)</label><input type="text" class="ce-heroes" value="${esc((c.heroes || []).join(', '))}" placeholder="예: 윤건, 초선, 시노부"></div>
+        <div class="full"><label>스킬순서</label><input type="text" class="ce-skill" value="${esc(c.skill_order)}" placeholder="예: 초2 윤2 윤1"></div>
+        <div class="full"><label>속공</label><input type="text" class="ce-speed" value="${esc(c.speed)}" placeholder="예: 속순 시노부 > 초선 > 윤건, 속공 높게"></div>
+        <div class="full"><label>진형·배치</label><input type="text" class="ce-formation" value="${esc(c.formation)}" placeholder="예: 보호진형, 윤건 후열"></div>
+        <div class="full"><label>펫</label><input type="text" class="ce-pet" value="${esc(c.pet)}" placeholder="예: 연지, 제오"></div>
+        <div class="full"><label>장비 (한 줄에 한 명, "영웅: 세팅")</label><textarea class="ce-equip" rows="4" placeholder="윤건: 효적65 이상 속내실, 대권">${esc(equipText)}</textarea></div>
+        <div class="full"><label>TIP (한 줄에 하나)</label><textarea class="ce-tips" rows="3">${esc((c.tips || []).join('\n'))}</textarea></div>
       </div>
-    `;
-    setupImageEditor(d.images);
-    document.getElementById('saveDeckBtn').addEventListener('click', () => saveDeck(deckName));
-    document.getElementById('deleteDeckBtn').addEventListener('click', () => deleteDeck(deckName));
+    </div>`;
   }
 
-  async function saveDeck(deckName) {
-    const btn = document.getElementById('saveDeckBtn');
-    const status = document.getElementById('saveStatus');
-    btn.disabled = true;
-    status.textContent = '';
+  function bindCounterEditor(listEl) {
+    listEl.onclick = e => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const card = btn.closest('.ce-card');
+      if (btn.dataset.act === 'del') { if (confirm('이 카운터를 삭제할까요?')) card.remove(); }
+      if (btn.dataset.act === 'up' && card.previousElementSibling) card.parentNode.insertBefore(card, card.previousElementSibling);
+      if (btn.dataset.act === 'down' && card.nextElementSibling) card.parentNode.insertBefore(card.nextElementSibling, card);
+    };
+  }
 
-    const { username, password } = getAuth();
-    if (!username || !password) {
-      status.textContent = '로그인이 필요합니다.';
-      status.className = 'save-status err';
-      btn.disabled = false;
-      return;
-    }
+  function collectCounters() {
+    return [...document.querySelectorAll('#f-counter-list .ce-card')].map(card => {
+      const q = cls => card.querySelector(cls).value.trim();
+      const equipment = linesToList(q('.ce-equip')).map(line => {
+        const i = line.indexOf(':');
+        return (i > 0 && i <= 12) ? { hero: line.slice(0, i).trim(), setting: line.slice(i + 1).trim() } : { hero: '', setting: line };
+      });
+      return {
+        name: q('.ce-name'), short: q('.ce-short'), heroes: commaToList(q('.ce-heroes')),
+        rank: parseInt(q('.ce-rank'), 10) || 1, rank_label: q('.ce-ranklabel'),
+        pet: q('.ce-pet'), formation: q('.ce-formation'), skill_order: q('.ce-skill'), speed: q('.ce-speed'),
+        equipment, tips: linesToList(q('.ce-tips')),
+      };
+    }).filter(c => c.name || c.heroes.length);
+  }
 
-    const payload = {
-      counter_decks: document.getElementById('f-counters').value.split(',').map(s => s.trim()).filter(Boolean),
+  function editFormHtml(deckName, d) {
+    const isNew = deckName === null;
+    const hasCounters = Array.isArray(d.counters) && d.counters.length;
+    const diff = d.difficulty || '';
+    return `
+      <div class="detail-name">${isNew ? '새 공격 덱 추가' : esc(deckName)}</div>
+      <div class="edit-form">
+        ${isNew ? '<label>방어덱 이름</label><input type="text" id="f-new-name" placeholder="예: 선탄하(선란 탄지로 하연)" />' : ''}
+        <label>상대 방어덱 영웅 (쉼표로 구분)</label>
+        <input type="text" id="f-heroes" value="${esc((d.heroes || []).join(', '))}" placeholder="예: 선란, 탄지로, 하연" />
+        <label>난이도</label>
+        <select id="f-difficulty">${['', '쉬움', '보통', '어려움'].map(v => `<option value="${v}"${v === diff ? ' selected' : ''}>${v || '표시 안 함'}</option>`).join('')}</select>
+        <label>사용 금지 조합 (한 줄에 하나)</label>
+        <textarea id="f-avoid" rows="2">${esc((d.avoid || []).join('\n'))}</textarea>
+        <label>공통 TIP (한 줄에 하나)</label>
+        <textarea id="f-gtips" rows="2">${esc((d.general_tips || []).join('\n'))}</textarea>
+
+        <div class="edit-section-title">공격 조합 카드</div>
+        <div id="f-counter-list">${(hasCounters ? deckCounters(deckName) : []).map(counterEditorHtml).join('')}</div>
+        <button type="button" class="ce-mini-btn" id="addCounterBtn" style="padding:8px 14px;">+ 카운터 추가</button>
+
+        <details class="legacy-details"${hasCounters ? '' : ' open'}>
+          <summary>예전 글 형식 (카드가 하나도 없을 때 화면에 표시됨)</summary>
+          <label>카운터 조합</label>
+          <input type="text" id="f-counters" value="${esc((d.counter_decks || []).join(', '))}" />
+          <div class="field-hint">쉼표(,)로 구분해서 입력하세요</div>
+          <label>우선순위</label>
+          <textarea id="f-priority" rows="2">${esc(d.priority_note || '')}</textarea>
+          <label>장비 세팅</label>
+          <textarea id="f-equipment" rows="3">${esc(d.equipment || '')}</textarea>
+          <label>메모</label>
+          <textarea id="f-notes" rows="4">${esc(d.notes || '')}</textarea>
+        </details>
+        ${IMAGE_FIELD_HTML}
+        <div class="btn-row">
+          <button class="save-btn" id="saveDeckBtn">${isNew ? '추가' : '저장'}</button>
+          ${isNew ? '' : '<button class="save-btn danger-save-btn" id="deleteDeckBtn">삭제</button>'}
+        </div>
+        <div class="save-status" id="saveStatus"></div>
+      </div>`;
+  }
+
+  function renderEditForm(deckName) {
+    const isNew = deckName === null;
+    const d = isNew ? {} : guideDataCache[deckName];
+    const detail = document.getElementById('editDetail');
+    detail.innerHTML = editFormHtml(deckName, d);
+    const listEl = document.getElementById('f-counter-list');
+    bindCounterEditor(listEl);
+    document.getElementById('addCounterBtn').addEventListener('click', () => {
+      const n = listEl.children.length + 1;
+      listEl.insertAdjacentHTML('beforeend', counterEditorHtml({ rank: n }));
+    });
+    setupImageEditor(d.images);
+    document.getElementById('saveDeckBtn').addEventListener('click', () => saveDeck(deckName));
+    if (!isNew) document.getElementById('deleteDeckBtn').addEventListener('click', () => deleteDeck(deckName));
+  }
+
+  function buildDeckPayload() {
+    const counters = collectCounters();
+    const legacyCounters = commaToList(document.getElementById('f-counters').value);
+    return {
+      counter_decks: counters.length ? counters.map(c => c.short || c.name) : legacyCounters,
       priority_note: document.getElementById('f-priority').value,
       equipment: document.getElementById('f-equipment').value,
       notes: document.getElementById('f-notes').value,
       images: deckImageEditor.images,
-      username: username,
-      password: password,
+      heroes: commaToList(document.getElementById('f-heroes').value),
+      difficulty: document.getElementById('f-difficulty').value,
+      avoid: linesToList(document.getElementById('f-avoid').value),
+      general_tips: linesToList(document.getElementById('f-gtips').value),
+      counters,
     };
+  }
 
+  async function saveDeck(deckName) {
+    const isNew = deckName === null;
+    const btn = document.getElementById('saveDeckBtn');
+    const status = document.getElementById('saveStatus');
+    const { username, password } = getAuth();
+    if (!username || !password) {
+      status.textContent = '로그인이 필요합니다.';
+      status.className = 'save-status err';
+      return;
+    }
+    const name = isNew ? document.getElementById('f-new-name').value.trim() : deckName;
+    if (!name) {
+      status.textContent = '방어덱 이름을 입력해주세요.';
+      status.className = 'save-status err';
+      return;
+    }
+    const deck = buildDeckPayload();
+    btn.disabled = true;
+    status.textContent = '';
     try {
-      const res = await fetch('/guide/' + encodeURIComponent(deckName), {
-        method: 'PUT',
+      const res = await fetch(isNew ? '/guide' : '/guide/' + encodeURIComponent(name), {
+        method: isNew ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(isNew ? { deck_name: name, ...deck, username, password } : { ...deck, username, password }),
       });
       if (!res.ok) {
         if (res.status === 403) throw new Error('권한이 없습니다.');
-        throw new Error();
+        const data = await res.json().catch(() => ({}));
+        throw new Error(typeof data.detail === 'string' ? data.detail : '');
       }
-      guideDataCache[deckName] = payload;
-      status.textContent = '저장되었습니다.';
-      status.className = 'save-status ok';
+      guideDataCache[name] = deck;
+      renderEditList();
+      if (isNew) renderEditForm(name);
+      const st = document.getElementById('saveStatus');
+      st.textContent = isNew ? '추가되었습니다.' : '저장되었습니다.';
+      st.className = 'save-status ok';
     } catch (e) {
-      status.textContent = e.message || '저장에 실패했습니다.';
+      status.textContent = e.message || (isNew ? '추가에 실패했습니다.' : '저장에 실패했습니다.');
       status.className = 'save-status err';
     } finally {
-      btn.disabled = false;
+      const b = document.getElementById('saveDeckBtn');
+      if (b) b.disabled = false;
     }
   }
 
   async function deleteDeck(deckName) {
     if (!confirm(`'${deckName}' 덱을 정말 삭제하시겠습니까? 되돌릴 수 없습니다.`)) return;
-
     const { username, password } = getAuth();
     if (!username || !password) {
       alert('로그인이 필요합니다.');
       return;
     }
-
     try {
       const res = await fetch('/guide/' + encodeURIComponent(deckName), {
         method: 'DELETE',
@@ -1073,90 +1513,14 @@ function initApp() {
       });
       if (!res.ok) throw new Error();
       delete guideDataCache[deckName];
-      renderDeckList('edit');
-      document.getElementById('editDetail').innerHTML = '<div class="detail-empty">위/왼쪽에서 수정할 덱을 선택하세요</div>';
+      renderEditList();
+      document.getElementById('editDetail').innerHTML = '<div class="detail-empty">왼쪽에서 수정할 덱을 선택하세요</div>';
     } catch (e) {
       alert('삭제에 실패했습니다.');
     }
   }
 
-  function renderNewDeckForm() {
-    const detail = document.getElementById('editDetail');
-    detail.innerHTML = `
-      <div class="detail-name">새 공격 덱 추가</div>
-      <div class="edit-form">
-        <label>덱 이름</label>
-        <input type="text" id="f-new-name" placeholder="예: 여델칼" />
-        <label>카운터 조합</label>
-        <input type="text" id="f-counters" placeholder="쉼표(,)로 구분" />
-        <div class="field-hint">쉼표(,)로 구분해서 입력하세요</div>
-        <label>우선순위</label>
-        <textarea id="f-priority" rows="2"></textarea>
-        <label>장비 세팅</label>
-        <textarea id="f-equipment" rows="2"></textarea>
-        <label>메모</label>
-        <textarea id="f-notes" rows="4"></textarea>
-        ${IMAGE_FIELD_HTML}
-        <button class="save-btn" id="createDeckBtn">추가</button>
-        <div class="save-status" id="saveStatus"></div>
-      </div>
-    `;
-    setupImageEditor([]);
-    document.getElementById('createDeckBtn').addEventListener('click', createDeck);
-  }
-
-  async function createDeck() {
-    const status = document.getElementById('saveStatus');
-    const deckName = document.getElementById('f-new-name').value.trim();
-    if (!deckName) {
-      status.textContent = '덱 이름을 입력해주세요.';
-      status.className = 'save-status err';
-      return;
-    }
-
-    const { username, password } = getAuth();
-    if (!username || !password) {
-      status.textContent = '로그인이 필요합니다.';
-      status.className = 'save-status err';
-      return;
-    }
-
-    const payload = {
-      deck_name: deckName,
-      counter_decks: document.getElementById('f-counters').value.split(',').map(s => s.trim()).filter(Boolean),
-      priority_note: document.getElementById('f-priority').value,
-      equipment: document.getElementById('f-equipment').value,
-      notes: document.getElementById('f-notes').value,
-      images: deckImageEditor.images,
-      username: username,
-      password: password,
-    };
-
-    try {
-      const res = await fetch('/guide', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail);
-      guideDataCache[deckName] = {
-        counter_decks: payload.counter_decks,
-        priority_note: payload.priority_note,
-        equipment: payload.equipment,
-        notes: payload.notes,
-        images: payload.images,
-      };
-      renderDeckList('edit');
-      status.textContent = '추가되었습니다.';
-      status.className = 'save-status ok';
-    } catch (e) {
-      status.textContent = e.message || '추가에 실패했습니다.';
-      status.className = 'save-status err';
-    }
-  }
-
-  document.getElementById('newDeckBtn').addEventListener('click', renderNewDeckForm);
+  document.getElementById('newDeckBtn').addEventListener('click', () => renderEditForm(null));
 
 
   /* -------------------- 4-2. 방어 가이드 (단일 화면 통합) -------------------- */

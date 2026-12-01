@@ -336,6 +336,29 @@ class ChatRequest(BaseModel):
     username: str = ""  # 활동 로그에 "누가 물어봤는지" 기록하기 위해 사용 (없어도 동작은 함)
 
 # ---- 공격 덱 ----
+class CounterEquipment(BaseModel):
+    """카운터 조합 안의 영웅 한 명의 장비 세팅"""
+    hero: str = ""
+    setting: str = ""
+
+class CounterDeck(BaseModel):
+    """방어덱 하나를 잡는 공격 조합(카운터) 한 개. 화면에서는 순위 카드 하나로 표시"""
+    name: str = ""
+    short: str = ""
+    heroes: list[str] = []
+    rank: int = 1
+    rank_label: str = ""
+    pet: str = ""
+    formation: str = ""
+    skill_order: str = ""
+    speed: str = ""
+    equipment: list[CounterEquipment] = []
+    tips: list[str] = []
+
+# 구조화 필드(heroes ~ general_tips)는 None이면 기존 값을 유지한다.
+# (구조화 필드를 모르는 예전 화면/스크립트가 저장해도 카드 데이터가 지워지지 않도록)
+STRUCTURED_FIELDS = ("heroes", "difficulty", "avoid", "counters", "general_tips")
+
 class DeckUpdate(BaseModel):
     """기존 덱 하나를 통째로 수정할 때 사용"""
     counter_decks: list[str]
@@ -343,6 +366,11 @@ class DeckUpdate(BaseModel):
     equipment: str = ""
     notes: str = ""
     images: list[str] = []
+    heroes: list[str] | None = None
+    difficulty: str | None = None
+    avoid: list[str] | None = None
+    counters: list[CounterDeck] | None = None
+    general_tips: list[str] | None = None
     username: str
     password: str
 
@@ -354,8 +382,22 @@ class DeckCreate(BaseModel):
     equipment: str = ""
     notes: str = ""
     images: list[str] = []
+    heroes: list[str] | None = None
+    difficulty: str | None = None
+    avoid: list[str] | None = None
+    counters: list[CounterDeck] | None = None
+    general_tips: list[str] | None = None
     username: str
     password: str
+
+def merge_structured_fields(body: BaseModel, before: dict, after: dict) -> None:
+    """요청에 들어온 구조화 필드는 반영하고, 빠진 필드는 기존 값을 그대로 둔다."""
+    data = body.model_dump()
+    for key in STRUCTURED_FIELDS:
+        if data.get(key) is not None:
+            after[key] = data[key]
+        elif key in before:
+            after[key] = before[key]
 
 class DeckDelete(BaseModel):
     """덱 삭제 시 인증 정보만 필요 (덱 이름은 URL 경로에 포함)"""
@@ -446,6 +488,7 @@ def update_deck(deck_name: str, update: DeckUpdate):
         "notes": update.notes,
         "images": update.images,
     }
+    merge_structured_fields(update, before, after)
     guide_data[deck_name] = after
     save_guide_data(guide_data)
 
@@ -468,6 +511,7 @@ def create_deck(body: DeckCreate):
         "notes": body.notes,
         "images": body.images,
     }
+    merge_structured_fields(body, {}, after)
     guide_data[body.deck_name] = after
     save_guide_data(guide_data)
 
