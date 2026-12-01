@@ -103,6 +103,40 @@ def merge_hero_seed():
             json.dump(current, f, ensure_ascii=False, indent=2)
 
 
+def merge_guide_seed():
+    """
+    저장소의 guide_structured.json(카운터 카드 데이터)을 Volume의 guide_data.json에 합친다.
+    - Volume에 없는 덱은 새로 만듦(글 필드는 빈 값 또는 시드 값)
+    - 덱이 있어도 카운터 카드가 아직 없으면 카드 필드(heroes·difficulty·avoid·general_tips·counters)만 채움
+    - 이미 카드가 있는 덱(사이트에서 편집했을 수 있음)과 기존 글 필드는 건드리지 않음
+    """
+    seed_path, dest = "guide_structured.json", path("guide_data.json")
+    if not os.path.exists(seed_path) or not os.path.exists(dest):
+        return
+    with open(seed_path, "r", encoding="utf-8") as f:
+        seed = json.load(f)
+    with open(dest, "r", encoding="utf-8") as f:
+        current = json.load(f)
+    legacy = {"counter_decks": [], "priority_note": "", "equipment": "", "notes": "", "images": []}
+    structured = ("heroes", "difficulty", "avoid", "general_tips", "counters")
+    changed = False
+    for deck_name, cards in seed.items():
+        deck = current.get(deck_name)
+        if deck is None:
+            deck = {k: cards.get(k, v) for k, v in legacy.items()}
+            current[deck_name] = deck
+            changed = True
+        if deck.get("counters"):
+            continue
+        for key in structured:
+            if cards.get(key) is not None:
+                deck[key] = cards[key]
+                changed = True
+    if changed:
+        with open(dest, "w", encoding="utf-8") as f:
+            json.dump(current, f, ensure_ascii=False, indent=2)
+
+
 def ensure_data_files():
     """
     서버 시작 시 1회 실행.
@@ -149,6 +183,7 @@ def ensure_data_files():
                     json.dump(empty_value, f, ensure_ascii=False, indent=2)
 
     merge_hero_seed()
+    merge_guide_seed()
 
     # ---- 1회성 마이그레이션: 예전 deck_history.json -> 새 history.json ----
     # history.json이 비어있는 상태에서, 예전 형식의 deck_history.json이
