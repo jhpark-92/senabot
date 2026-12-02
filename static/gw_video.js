@@ -122,31 +122,61 @@
   // ---------- 영상 전체 ----------
   /* frames: 시간순 프레임 반복자 (async iterable of {t, frame}) / onProgress(t)
    * 반환: battles [{t, att:[icon], def:[icon], result, matchScore}] */
+  /* 영상 전체 분석.
+   * 목록은 위에서부터 스크롤하며 리플레이를 차례로 연다 → 멈춘 목록 화면의 행들을 위→아래 한 줄(seq)로 이어 붙이고,
+   * 리플레이는 직전에 짝지은 행 바로 다음부터 두 프로필이 맞는 행과 짝짓는다(같은 두 사람 행이 여러 개여도 순서로 구분).
+   * 순서로 안 맞으면 화면에 보이는 행 중 안 쓴 행, 그래도 애매하면 unsure(글자 인식으로 확인). */
   async function analyze(frames, onProgress) {
-    let lastList = null;
-    let cur = null;          // 진행 중인 팝업 {t, best, n}
-    const out = [], used = [];
+    let lastList = null, prevRows = null;
+    let cur = null;          // 진행 중인 팝업 {t, best, n, frame}
+    const out = [];
+    const seq = [];          // 목록 전체 행 (위→아래) {att, def, result, used}
+    let lastIdx = -1;        // 직전에 짝지은 행 위치
+    const rowSame = (a, b) => a.result === b.result && dist(a.attAvatar || a.att, b.attAvatar || b.att) < 0.35 && dist(a.defAvatar || a.def, b.defAvatar || b.def) < 0.35;
     const same = (a, b) => dist(a.attAvatar, b.attAvatar) + dist(a.defAvatar, b.defAvatar) < 0.6
       && a.att.every((x, i) => dist(x.vec, b.att[i].vec) < 0.4) && a.def.every((x, i) => dist(x.vec, b.def[i].vec) < 0.4);
+    // 멈춘 목록 화면의 행들을 seq에 이어 붙이고, 화면 행 → seq 위치를 돌려준다
+    function addRows(rows, append) {
+      let best = null;
+      for (let i = 0; i < seq.length; i++) {
+        let k = 0;
+        while (k < rows.length && i + k < seq.length && rowSame(rows[k], seq[i + k])) k++;
+        if (k > 0 && (k === rows.length || i + k === seq.length)) {      // 겹치는 부분이 전부 맞음
+          const near = Math.abs(i - Math.max(0, lastIdx - 2));
+          if (!best || k > best.k || (k === best.k && near < best.near)) best = { i, k, near };
+        }
+      }
+      if (!append && !best) return null;          // 움직이는 화면은 이미 아는 행과 맞을 때만 사용
+      const start = best ? best.i : seq.length;
+      rows.forEach((r, k) => {
+        if (!append && start + k >= seq.length) return;
+        if (start + k >= seq.length) seq.push({ att: r.attAvatar, def: r.defAvatar, result: r.result, used: false });
+      });
+        return rows.map((r, k) => start + k).filter(i => i < seq.length);
+    }
     const finish = () => {
       if (!cur || cur.n < 2) { cur = null; return; }   // 한 장만 보인 팝업은 여는 중 장면일 수 있어 버림
       const p = cur.best;
       const prev = out[out.length - 1];                 // 같은 리플레이를 바로 다시 연 경우 한 판으로
       if (prev && cur.t - prev.t < 4 && prev.att.every((x, i) => dist(x.vec, p.att[i].vec) < 0.4) && prev.def.every((x, i) => dist(x.vec, p.def[i].vec) < 0.4)) { cur = null; return; }
-      let match = null;
-      if (lastList) {
-        // 두 프로필이 가장 닮은 행. 거의 같은 후보가 여럿이면(같은 사람이 같은 상대를 두 번 친 경우)
-        // 앞에서 이미 쓴 행이 아닌 쪽을 고른다.
-        const cands = lastList.rows.map(r => ({ d: dist(p.attAvatar, r.attAvatar) + dist(p.defAvatar, r.defAvatar), row: r }))
-          .sort((a, b) => a.d - b.d);
-        const isUsed = r => used.some(u => u.result === r.result && dist(u.att, r.attAvatar) < 0.2 && dist(u.def, r.defAvatar) < 0.2);
-        const near = cands.filter(c => c.d <= cands[0].d + 0.15);
-        match = near.find(c => !isUsed(c.row)) || cands[0];
-        match.unsure = match.d > 1.4 || near.some(c => c !== match && c.row.result !== match.row.result);
+      const D = e => dist(p.attAvatar, e.att) + dist(p.defAvatar, e.def);
+      let pick = null, unsure = true;
+      // 1) 순서: 직전 행 다음부터 안 쓴 행 중 두 프로필이 맞는 첫 행
+      for (let i = lastIdx + 1; i < Math.min(seq.length, lastIdx + 8); i++) {
+        if (seq[i].used) continue;
+        const d = D(seq[i]);
+        if (d < 1.2) { pick = { i, d }; unsure = d > 0.9; break; }
       }
-      const ok = match && match.d < 2.4;      // 닮은 행이 없으면 승패를 비워 두고 사람이 고르게
-      if (ok) used.push({ result: match.row.result, att: match.row.attAvatar, def: match.row.defAvatar });
-      const b = { t: cur.t, att: p.att, def: p.def, result: ok ? match.row.result : null, unsure: !ok || match.unsure, matchScore: match ? match.d : null };
+      // 2) 화면에 보이는 행 중 안 쓴 행에서 가장 닮은 행 (다른 결과의 비슷한 후보가 있으면 애매)
+      if (!pick && lastList) {
+        const c = lastList.idx.map(i => ({ i, d: D(seq[i]) })).filter(x => !seq[x.i].used).sort((a, b) => a.d - b.d);
+        if (c.length && c[0].d < 2.4) {
+          pick = c[0];
+          unsure = c[0].d > 1.4 || c.some(x => x !== c[0] && x.d <= c[0].d + 0.15 && seq[x.i].result !== seq[c[0].i].result);
+        }
+      }
+      if (pick) { seq[pick.i].used = true; lastIdx = pick.i; }
+      const b = { t: cur.t, att: p.att, def: p.def, result: pick ? seq[pick.i].result : null, unsure: !pick || unsure, matchScore: pick ? pick.d : null };
       // 애매한 판은 닉네임·WIN/LOSE를 글자로 읽을 수 있게 팝업 이름 부분과 직전 목록 화면을 이미지로 남김
       if (b.unsure && cur.frame && cur.frame.encode && lastList && lastList.frame && lastList.frame.encode) {
         b.popupImg = cur.frame.encode([150, 270, 560, 340], 560);
@@ -159,6 +189,7 @@
     for await (const { t, frame } of frames) {
       if (onProgress) onProgress(t);
       if (isPopup(frame)) {
+        prevRows = null;
         const p = readPopup(frame);
         if (!p) continue;
         if (cur && same(cur.best, p)) { cur.n++; cur.best = p; cur.frame = frame; thumbs(frame, p); continue; }
@@ -168,7 +199,13 @@
       } else {
         finish();
         const rows = listRows(frame);
-        if (rows.length >= 2 && stats(frame, 560, 75, 220, 40).lum > 150) lastList = { t, rows, frame };
+        if (rows.length >= 2 && stats(frame, 560, 75, 220, 40).lum > 150) {
+          // 스크롤이 멈춘 화면(직전 장면과 행 위치가 같음)만 목록 순서에 반영
+          const still = prevRows && prevRows.length === rows.length && rows.every((r, k) => Math.abs(r.yc - prevRows[k].yc) < 3);
+          prevRows = rows;
+          const idx = addRows(rows, still || !lastList);
+          if (idx) lastList = { t, rows, frame, idx };
+        } else prevRows = null;
       }
     }
     finish();

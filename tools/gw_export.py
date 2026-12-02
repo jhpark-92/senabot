@@ -95,6 +95,11 @@ json.dump({'video': D['name'], 'size': D['size'], 'battles': out,
            'groups': [{'g': g, 'n': D['groups'][g]['n'], 'icons': icons.get(g, [])} for g in range(len(D['groups']))]},
           open(f'{W}/export/gw_video_export.json', 'w'))
 print('battles', len(out), 'ocr', sum(o['src'] == 'ocr' for o in out), 'images', len(conv))
+# 분석기(사이트와 같은 코드) 자체 승패 정확도: 글자 인식 정답과 비교
+chk = [(b, merged[next(i for i, t in enumerate(merged) if t['t0'] - 1.0 <= b['t'] <= t['t1'] + 0.6)]['res'])
+       for b in D['battles'] if any(t['t0'] - 1.0 <= b['t'] <= t['t1'] + 0.6 and t['res'] for t in merged)]
+okn = sum(1 for b, r in chk if b['result'] == r)
+print(f"분석기 승패 일치 {okn}/{len(chk)} · 확인 표시 {sum(1 for b in D['battles'] if b.get('unsure'))}판 · 틀린 판 시각 {[round(b['t'], 1) for b, r in chk if b['result'] != r][:15]}")
 
 # Sena_Bot 폴더에서 실행 (git show origin/main:tools/gw_export.py | python3 - 로도 실행 가능)
 origin = subprocess.run(['git', 'remote', 'get-url', 'origin'], capture_output=True, text=True, check=True).stdout.strip()
