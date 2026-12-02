@@ -107,6 +107,33 @@ def merge_hero_seed():
             json.dump(current, f, ensure_ascii=False, indent=2)
 
 
+def merge_gw_seed():
+    """
+    git에 넣어 둔 길드전 전적·아이콘 사전 시드(영상 분석 결과)를 Volume 데이터에 합친다.
+    전적은 vkey(영상·판 표시), 아이콘은 id가 이미 있으면 건너뛰어서 여러 번 배포해도 한 번만 들어간다.
+    """
+    for seed_name, dest_name, key in (("gw_records_seed.json", "gw_records.json", "vkey"), ("gw_icons_seed.json", "gw_icons.json", "id")):
+        if not os.path.exists(seed_name):
+            continue
+        try:
+            with open(seed_name, "r", encoding="utf-8") as f:
+                seed = json.load(f)
+            dest = path(dest_name)
+            data = []
+            if os.path.exists(dest):
+                with open(dest, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            have = {x.get(key) for x in data if x.get(key)}
+            new = [x for x in seed if x.get(key) and x[key] not in have]
+            if new:
+                data.extend(new)
+                with open(dest, "w", encoding="utf-8") as f:
+                    json.dump(data, f, ensure_ascii=False)
+                print(f"[gw seed] {dest_name}: {len(new)}개 추가")
+        except Exception as e:
+            print(f"[gw seed] {seed_name} 합치기 실패: {e}")
+
+
 def merge_guide_seed():
     """
     저장소의 guide_structured.json(카운터 카드 데이터)을 Volume의 guide_data.json에 합친다.
@@ -230,6 +257,7 @@ def ensure_data_files():
                     json.dump(empty_value, f, ensure_ascii=False, indent=2)
 
     merge_hero_seed()
+    merge_gw_seed()
     run_guide_migrations()   # 덱 이름 정리/중복 합치기 (시드 병합보다 먼저 — 옛 이름 덱이 되살아나지 않게)
     merge_guide_seed()
 
