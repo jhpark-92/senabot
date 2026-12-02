@@ -775,7 +775,9 @@
         </div>
         <button class="save-btn" id="recAddBtn" style="margin-top:0;">+ 전적 입력</button>
         <button class="save-btn" id="recVideoBtn" style="margin-top:0;">영상으로 입력</button>
+        <button class="save-btn" id="recIconsBtn" style="margin-top:0;">아이콘 사전</button>
       </div>
+      <div class="rec-form" id="recIcons"></div>
       <div class="rec-form" id="recVideo">
         <div style="font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;">
           길드전 <b>전투 기록</b> 화면을 녹화한 영상을 고르세요. 목록에서 판마다 <b>리플레이(▶)</b>를 눌러 양쪽 덱이 보이게 찍어야 그 판이 들어갑니다.
@@ -2699,6 +2701,68 @@ function initApp() {
   /* ---- 영상으로 입력 ---- */
   let recVid = null;   // {battles, groups, fileKey}
   document.getElementById('recVideoBtn').addEventListener('click', () => document.getElementById('recVideo').classList.toggle('open'));
+
+  // ---- 아이콘 사전: 영상 입력 때 이름 붙인 아이콘을 영웅별로 보고, 골라서 이름 바꾸기/삭제 ----
+  let recIconList = null, recIconSel = new Set(), recIconQ = '';
+  async function loadRecIcons() {
+    try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
+    recIconList = ((await (await fetch('/gw-icons')).json()).icons || []);
+    recIconSel = new Set([...recIconSel].filter(id => recIconList.some(x => x.id === id)));
+    renderRecIcons();
+  }
+  function renderRecIcons(msg) {
+    const box = document.getElementById('recIcons');
+    if (!recIconList) { box.innerHTML = '<div style="font-size:12.5px;color:var(--text-dim);">불러오는 중...</div>'; return; }
+    const by = {};
+    recIconList.forEach(x => (by[x.hero] = by[x.hero] || []).push(x));
+    const q = recIconQ.trim(), qh = q ? recHeroOne(q) : null;
+    const names = Object.keys(by).filter(h => !q || h === qh || h.includes(q)).sort((a, b) => a.localeCompare(b, 'ko'));
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.6;">영상 입력 때 이름 붙인 아이콘입니다 (영웅 ${Object.keys(by).length}명 · 아이콘 ${recIconList.length}개). 잘못 붙은 아이콘을 눌러 고른 뒤 이름을 바꾸거나 지우세요.<br>사전만 고쳐지고, 이미 저장한 전적의 영웅 이름은 그대로입니다.</div>
+        <button type="button" class="rec-x" id="recIconsClose" style="padding:6px 14px;">닫기 ✕</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;position:sticky;top:0;background:var(--panel);padding:6px 0;z-index:2;">
+        <input type="text" id="recIconQ" value="${esc(q)}" placeholder="영웅 이름으로 찾기" style="width:150px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 10px;">
+        <span style="font-size:12.5px;">선택 <b>${recIconSel.size}</b>개</span>
+        <input type="text" id="recIconTo" list="recIconHeroList" placeholder="바꿀 영웅 이름" style="width:130px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 10px;">
+        <button type="button" class="save-btn" id="recIconRename" style="margin-top:0;" ${recIconSel.size ? '' : 'disabled'}>이름 바꾸기</button>
+        <button type="button" class="rec-x" id="recIconDelete" style="padding:6px 12px;" ${recIconSel.size ? '' : 'disabled'}>삭제</button>
+        ${recIconSel.size ? '<button type="button" class="rec-x" id="recIconClear" style="padding:6px 12px;">선택 해제</button>' : ''}
+        <span id="recIconMsg" style="font-size:12.5px;color:#7fd88f;">${esc(msg || '')}</span>
+      </div>
+      <datalist id="recIconHeroList">${Object.keys(getHeroAliasMap()).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">${names.map(h => `<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--bg);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;"><b>${esc(h)}</b>
+          <span style="display:flex;gap:6px;align-items:center;color:var(--text-dim);font-size:11.5px;">${by[h].length}개<button type="button" class="rec-x" data-selall="${esc(h)}" style="padding:2px 8px;font-size:11px;">전체 선택</button></span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${by[h].map(x => `<img class="rec-icon" data-icid="${esc(x.id)}" src="${x.thumb || ''}" title="${esc(h)} · ${esc(x.created_by || '')} ${esc(x.created_at || '')}"
+          style="cursor:pointer;outline:${recIconSel.has(x.id) ? '3px solid #f0b95c' : '1px solid transparent'};outline-offset:1px;">`).join('')}</div></div>`).join('') || '<div class="detail-empty" style="padding:16px;">아이콘이 없습니다.</div>'}</div>`;
+    box.querySelector('#recIconsClose').addEventListener('click', () => box.classList.remove('open'));
+    const qi = box.querySelector('#recIconQ');
+    qi.addEventListener('input', () => { recIconQ = qi.value; renderRecIcons(); const n = document.getElementById('recIconQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+    box.querySelectorAll('[data-icid]').forEach(im => im.addEventListener('click', () => { const id = im.dataset.icid; recIconSel.has(id) ? recIconSel.delete(id) : recIconSel.add(id); renderRecIcons(); }));
+    box.querySelectorAll('[data-selall]').forEach(bt => bt.addEventListener('click', () => {
+      const ids = by[bt.dataset.selall].map(x => x.id), all = ids.every(id => recIconSel.has(id));
+      ids.forEach(id => all ? recIconSel.delete(id) : recIconSel.add(id)); renderRecIcons();
+    }));
+    const clr = box.querySelector('#recIconClear'); if (clr) clr.addEventListener('click', () => { recIconSel.clear(); renderRecIcons(); });
+    const send = async (hero) => {
+      const { username, password } = getAuth();
+      if (!username) { alert('로그인이 필요합니다.'); return; }
+      const r = await fetch('/gw-icons/edit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, ids: [...recIconSel], hero }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { alert(d.detail || '실패했습니다.'); return; }
+      recIconSel.clear(); await loadRecIcons(); renderRecIcons(d.message);
+    };
+    box.querySelector('#recIconRename').addEventListener('click', () => {
+      const v = box.querySelector('#recIconTo').value, h = recHeroOne(v);
+      if (!h) { alert(v.trim() ? `"${v}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.` : '바꿀 영웅 이름을 입력하세요.'); return; }
+      send(h);
+    });
+    box.querySelector('#recIconDelete').addEventListener('click', () => { if (confirm(`선택한 아이콘 ${recIconSel.size}개를 사전에서 지울까요?`)) send(''); });
+  }
+  document.getElementById('recIconsBtn').addEventListener('click', () => {
+    const box = document.getElementById('recIcons');
+    if (box.classList.toggle('open')) { renderRecIcons(); loadRecIcons(); }
+  });
   function recHeroOne(text) {
     const q = normalizeHeroQuery(text);
     if (!q) return null;

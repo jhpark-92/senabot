@@ -1009,6 +1009,36 @@ def delete_gw_icon(icon_id: str, body: DeckDelete):
     save_gw_icons([x for x in data if x.get("id") != icon_id])
     return {"message": "삭제했습니다."}
 
+class GwIconsEdit(BaseModel):
+    ids: list[str]
+    hero: str = ""                # 비어 있으면 삭제
+    username: str
+    password: str
+
+@app.post("/gw-icons/edit")
+def edit_gw_icons(body: GwIconsEdit):
+    """아이콘 사전에서 고른 아이콘들의 영웅 이름을 바꾸거나(hero) 삭제(hero 비움). 등록한 사람 또는 관리자만."""
+    check_login(body.username, body.password)
+    if body.hero and body.hero not in load_heroes():
+        raise HTTPException(status_code=400, detail=f"도감에 없는 영웅입니다: {body.hero}")
+    data = load_gw_icons()
+    ids = set(body.ids)
+    targets = [x for x in data if x.get("id") in ids]
+    if not targets:
+        raise HTTPException(status_code=404, detail="없는 아이콘입니다.")
+    if body.username != "admin" and any(x.get("created_by") != body.username for x in targets):
+        raise HTTPException(status_code=403, detail="등록한 사람이나 관리자만 고칠 수 있습니다.")
+    if body.hero:
+        for x in targets:
+            x["hero"] = body.hero
+        save_gw_icons(data)
+        msg = f"아이콘 {len(targets)}개를 {body.hero}(으)로 바꿨습니다."
+    else:
+        save_gw_icons([x for x in data if x.get("id") not in ids])
+        msg = f"아이콘 {len(targets)}개를 삭제했습니다."
+    add_activity_log("save", body.username, f"길드전 아이콘 사전 수정: {msg}")
+    return {"message": msg}
+
 # ---- 확인 대기 영상: Mac에서 분석해 git에 넣은 결과(gw_pending_seed.json)를 사이트에서 확인 후 저장 ----
 @app.get("/gw-pending")
 def get_gw_pending():
