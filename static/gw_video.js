@@ -57,17 +57,20 @@
     const panel = [stats(f, 180, 440, 300, 6), stats(f, 950, 440, 150, 6), stats(f, 400, 640, 500, 10)];
     return bar.every(s => s.lum < 90) && panel.every(s => s.lum > 185);
   }
+  // 다섯 칸 중 아이콘이 있는 세 칸 (팀은 늘 3명): 칸마다 뒷줄/앞줄 중 더 진한 쪽 점수, 상위 3칸
   function popupSlots(f, side) {
-    const out = [];
-    SLOT_X.forEach((x, c) => {
+    const cols = SLOT_X.map((x, c) => {
       let best = null;
       [['B', TEAM_Y[side]], ['F', TEAM_Y[side] + 49]].forEach(([line, y]) => {
         const s = stats(f, x + 6, y + 6, ICON - 12, ICON - 30);
-        if (!best || s.sat > best.sat) best = { sat: s.sat, line, y };
+        const score = s.sat + Math.max(0, 225 - s.lum);      // 빈 칸은 밝은 회색(채도 낮음)
+        if (!best || score > best.score) best = { score, line, y };
       });
-      if (best.sat > 60) out.push({ col: c, line: best.line, x, y: best.y });
+      return { col: c, line: best.line, x, y: best.y, score: best.score };
     });
-    return out;
+    const top = cols.slice().sort((a, b) => b.score - a.score);
+    if (top[2].score < 70 || top[3].score > top[2].score * 0.7) return [];
+    return top.slice(0, 3).sort((a, b) => a.col - b.col);
   }
   function iconFeature(f, x, y) { return feature(f, x + 8, y + 4, 54, 42, 18, 14); }   // 얼굴 부분 (배지·별·레벨 제외)
   function readPopup(f) {
@@ -85,22 +88,27 @@
   }
 
   // ---------- 전투 기록 목록 ----------
-  // 가운데 WIN/LOSE 삼각형 기둥(x≈695)이 행마다 어두운 띠로 나타난다
+  // 행 바탕(x≈575, x≈880: 이름과 삼각형 사이)은 밝고 행 사이 구분선은 어둡다 → 밝은 구간 하나가 한 행.
+  // 긴 닉네임이 한쪽 열을 가려도 다른 열로 잡히게 두 열 중 밝은 값을 쓴다.
+  // 그 행 가운데(x≈697)에 WIN/LOSE 삼각형(어두운 색)이 있어야 진짜 행.
   function listRows(f) {
-    const x = sx(f, 695), y0 = sy(f, 140), y1 = sy(f, 935);
-    const rowsPx = [];
+    const xb = sx(f, 575), xb2 = sx(f, 880), xt = sx(f, 697), y0 = sy(f, 140), y1 = sy(f, 935);
+    const runs = [];
     let start = -1;
     for (let y = y0; y <= y1; y++) {
-      const dark = lum(px(f, x, y)) < 175 && lum(px(f, x - sx(f, 20), y)) < 190;
-      if (dark && start < 0) start = y;
-      if ((!dark || y === y1) && start >= 0) { rowsPx.push([start, y]); start = -1; }
+      const bright = Math.max(lum(px(f, xb, y)), lum(px(f, xb2, y))) > 210;
+      if (bright && start < 0) start = y;
+      if ((!bright || y === y1) && start >= 0) { runs.push([start, y]); start = -1; }
     }
-    const minH = sy(f, 105), maxH = sy(f, 150);
-    return rowsPx.filter(([a, b]) => b - a >= minH && b - a <= maxH && a > y0 + 1 && b < y1 - 1).map(([a, b]) => {
-      const yc = (a + b) / 2 * BH / f.height;     // 기준 좌표
-      const tri = stats(f, 650, yc - 45, 90, 25);  // 삼각형 윗부분 색: WIN 금색 / LOSE 회보라
+    const minH = sy(f, 110), maxH = sy(f, 150);
+    return runs.filter(([a, b]) => b - a >= minH && b - a <= maxH && a > y0 + 1 && b < y1 - 1).filter(([a, b]) => {
+      let dark = 0; for (let y = a; y < b; y += 3) if (lum(px(f, xt, y)) < 185) dark++;
+      return dark > (b - a) / 3 * 0.8;
+    }).map(([a, b]) => {
+      const top = a * BH / f.height, yc = (a + b) / 2 * BH / f.height;   // 기준 좌표
+      const tri = stats(f, 650, top + 8, 90, 30);  // 삼각형 윗부분: WIN 올리브 금색 / LOSE 회보라
       return {
-        yc, result: tri.r - tri.b > 25 ? 'win' : 'lose', tri,
+        yc, result: (tri.r + tri.g) / 2 - tri.b > 14 ? 'win' : 'lose', tri,
         attAvatar: feature(f, 282, yc - 33, 60, 60, 12, 12),
         defAvatar: feature(f, 1052, yc - 33, 60, 60, 12, 12),
       };
@@ -116,19 +124,27 @@
    * 반환: battles [{t, att:[icon], def:[icon], result, matchScore}] */
   async function analyze(frames, onProgress) {
     let lastList = null;
-    let cur = null;          // 진행 중인 팝업
-    const out = [];
+    let cur = null;          // 진행 중인 팝업 {t, best, n}
+    const out = [], used = [];
+    const same = (a, b) => dist(a.attAvatar, b.attAvatar) + dist(a.defAvatar, b.defAvatar) < 0.6
+      && a.att.every((x, i) => dist(x.vec, b.att[i].vec) < 0.4) && a.def.every((x, i) => dist(x.vec, b.def[i].vec) < 0.4);
     const finish = () => {
-      if (!cur) return;
+      if (!cur || cur.n < 2) { cur = null; return; }   // 한 장만 보인 팝업은 여는 중 장면일 수 있어 버림
       const p = cur.best;
       let match = null;
       if (lastList) {
-        for (const r of lastList.rows) {
-          const d = dist(p.attAvatar, r.attAvatar) + dist(p.defAvatar, r.defAvatar);
-          if (!match || d < match.d) match = { d, row: r };
-        }
+        // 두 프로필이 가장 닮은 행. 거의 같은 후보가 여럿이면(같은 사람이 같은 상대를 두 번 친 경우)
+        // 앞에서 이미 쓴 행이 아닌 쪽을 고른다.
+        const cands = lastList.rows.map(r => ({ d: dist(p.attAvatar, r.attAvatar) + dist(p.defAvatar, r.defAvatar), row: r }))
+          .sort((a, b) => a.d - b.d);
+        const isUsed = r => used.some(u => u.result === r.result && dist(u.att, r.attAvatar) < 0.2 && dist(u.def, r.defAvatar) < 0.2);
+        const near = cands.filter(c => c.d <= cands[0].d + 0.15);
+        match = near.find(c => !isUsed(c.row)) || cands[0];
+        match.unsure = match.d > 1.4 || near.some(c => c !== match && c.row.result !== match.row.result);
       }
-      out.push({ t: cur.t, att: p.att, def: p.def, result: match ? match.row.result : null, matchScore: match ? match.d : null });
+      const ok = match && match.d < 2.4;      // 닮은 행이 없으면 승패를 비워 두고 사람이 고르게
+      if (ok) used.push({ result: match.row.result, att: match.row.attAvatar, def: match.row.defAvatar });
+      out.push({ t: cur.t, att: p.att, def: p.def, result: ok ? match.row.result : null, unsure: !ok || match.unsure, matchScore: match ? match.d : null });
       cur = null;
     };
     const thumbs = (frame, p) => { if (frame.crop) [...p.att, ...p.def].forEach(ic => { ic.thumb = frame.crop(ic.box); }); };
@@ -137,12 +153,7 @@
       if (isPopup(frame)) {
         const p = readPopup(frame);
         if (!p) continue;
-        if (cur && dist(cur.best.attAvatar, p.attAvatar) + dist(cur.best.defAvatar, p.defAvatar) < 0.5
-            && p.att.every((a, i) => dist(a.vec, cur.best.att[i].vec) < 0.5)) {
-          cur.n++;
-          if (cur.n === 2) { cur.best = p; thumbs(frame, p); }   // 팝업이 다 열린 두 번째 장면으로 교체
-          continue;
-        }
+        if (cur && same(cur.best, p)) { cur.n++; cur.best = p; thumbs(frame, p); continue; }
         finish();
         thumbs(frame, p);
         cur = { t, best: p, n: 1 };

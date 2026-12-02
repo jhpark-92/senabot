@@ -2654,7 +2654,8 @@ function initApp() {
       const groups = GwVideo.clusterUnknown(unknown);
       groups.forEach(g => g.members.forEach(ic => { ic.group = g; }));
       recVid = { battles, groups, fileKey: `${file.name}|${file.size}` };
-      st.textContent = `리플레이 ${battles.length}판을 찾았습니다.` + (groups.length ? ` 처음 보는 아이콘 ${groups.length}종의 이름을 골라주세요.` : '');
+      const unsure = battles.filter(b => b.unsure).length;
+      st.textContent = `리플레이 ${battles.length}판을 찾았습니다.` + (groups.length ? ` 처음 보는 아이콘 ${groups.length}종의 이름을 골라주세요.` : '') + (unsure ? ` 승패 확인이 필요한 판 ${unsure}개는 노란 표시가 있습니다.` : '');
       renderRecVideo();
     } catch (e) {
       st.textContent = '분석 실패: ' + (e.message || e);
@@ -2680,7 +2681,8 @@ function initApp() {
         <input type="checkbox" data-use="${i}" ${b.use ? 'checked' : ''}>
         <span class="tm" style="color:var(--text-dim)">${mmss(b.t)}</span>
         ${deck(b.att)}${deck(b.def)}
-        <div class="rec-wlbtn"><button type="button" class="win ${b.result === 'win' ? 'on' : ''}" data-wl="${i}" data-r="win">승</button><button type="button" class="lose ${b.result === 'lose' ? 'on' : ''}" data-wl="${i}" data-r="lose">패</button></div>
+        <div style="display:flex;align-items:center;gap:6px;">${b.unsure && !b.fixed ? `<span title="목록에서 같은 판을 확실히 찾지 못했습니다. 승패를 확인해 주세요." style="color:#f0b95c;font-size:11px;font-weight:700;white-space:nowrap;">${b.result ? '확인' : '승패 선택'}</span>` : ''}
+        <div class="rec-wlbtn"><button type="button" class="win ${b.result === 'win' ? 'on' : ''}" data-wl="${i}" data-r="win">승</button><button type="button" class="lose ${b.result === 'lose' ? 'on' : ''}" data-wl="${i}" data-r="lose">패</button></div></div>
       </div>`).join('') || '<div class="detail-empty" style="padding:16px;">리플레이 화면을 찾지 못했습니다. 전투 기록에서 판마다 ▶를 눌러 덱이 보이게 녹화했는지 확인하세요.</div>'}</div>
       ${battles.length ? `<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
         <button class="save-btn" id="recVideoSave" style="margin-top:0;" ${ready.length ? '' : 'disabled'}>${ready.length}판 저장</button>
@@ -2691,7 +2693,7 @@ function initApp() {
       renderRecVideo();
     }));
     out.querySelectorAll('[data-use]').forEach(c => c.addEventListener('change', () => { battles[+c.dataset.use].use = c.checked; renderRecVideo(); }));
-    out.querySelectorAll('[data-wl]').forEach(bt => bt.addEventListener('click', () => { battles[+bt.dataset.wl].result = bt.dataset.r; renderRecVideo(); }));
+    out.querySelectorAll('[data-wl]').forEach(bt => bt.addEventListener('click', () => { const b = battles[+bt.dataset.wl]; b.result = bt.dataset.r; b.fixed = true; renderRecVideo(); }));
     const sv = document.getElementById('recVideoSave');
     if (sv) sv.addEventListener('click', recVideoSave);
   }
