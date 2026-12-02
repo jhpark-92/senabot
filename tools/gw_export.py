@@ -84,6 +84,7 @@ for b in D['battles']:
         used.add(ti)
     ocr = ti is not None and merged[ti]['res']
     out.append({'t': b['t'], 'result': merged[ti]['res'] if ocr else b['result'], 'src': 'ocr' if ocr else ('video' if b['result'] else 'none'),
+                'video_result': b['result'], 'video_unsure': bool(b.get('unsure')),
                 'att': [[x['g'], x['line'], x['col']] for x in b['att']], 'def': [[x['g'], x['line'], x['col']] for x in b['def']]})
 icons = {}
 for b in D['battles']:
