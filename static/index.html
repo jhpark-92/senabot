@@ -2823,10 +2823,7 @@ function initApp() {
       recCache = (recCache || []).concat(data.records || []);
       st.textContent = data.message; st.style.color = '#7fd88f';
       const allDone = ready.length === battles.filter(b => b.use).length;
-      if (recVid.pendingId && allDone) {
-        await fetch(`/gw-pending/${encodeURIComponent(recVid.pendingId)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
-        recPending = recPending.filter(p => p.id !== recVid.pendingId); renderPending();
-      }
+      if (recVid.pendingId) { if (allDone) await pendingDone(recVid.pendingId); renderPending(); }
       renderRecords();
       if (allDone) {     // 전부 저장했으면 확인 목록을 닫고 결과만 남김
         const msg = data.message;
@@ -2838,20 +2835,39 @@ function initApp() {
 
   /* ---- 확인 대기 영상 (Mac에서 분석해 둔 결과) ---- */
   let recPending = [];
+  const pendKey = (p, b) => `${p.video}|${p.size}|${Math.round(b.t * 10)}`;
+  function pendingLeft(p) {
+    const saved = new Set((recCache || []).map(r => r.vkey).filter(Boolean));
+    return p.battles.filter(b => !saved.has(pendKey(p, b)));
+  }
+  async function pendingDone(id) {
+    const { username, password } = getAuth();
+    await fetch(`/gw-pending/${encodeURIComponent(id)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }).catch(() => {});
+    recPending = recPending.filter(p => p.id !== id);
+  }
   function renderPending() {
     const el = document.getElementById('recPending');
     if (!el) return;
-    if (recPending.length) document.getElementById('recVideo').classList.add('open');
-    el.innerHTML = recPending.map((p, i) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--gold-dim);border-radius:8px;background:var(--bg);">
-      <b style="color:var(--gold)">확인 대기</b><span>${esc(p.video)} · ${p.battles.length}판 · 아이콘 ${p.groups.length}종 (추정 이름 ${p.groups.filter(g => g.hero).length}종 채워둠)</span>
-      <button class="save-btn" data-pend="${i}" style="margin-top:0;">열어서 확인</button></div>`).join('');
-    el.querySelectorAll('[data-pend]').forEach(b => b.addEventListener('click', () => openPending(recPending[+b.dataset.pend])));
+    // 이미 다 저장된 영상은 완료 처리하고 숨김
+    recPending.filter(p => !pendingLeft(p).length).forEach(p => pendingDone(p.id));
+    const items = recPending.filter(p => pendingLeft(p).length);
+    if (items.length) document.getElementById('recVideo').classList.add('open');
+    el.innerHTML = items.map(p => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--gold-dim);border-radius:8px;background:var(--bg);">
+      <b style="color:var(--gold)">확인 대기</b><span>${esc(p.video)} · 남은 ${pendingLeft(p).length}판 (전체 ${p.battles.length}판)</span>
+      <button class="save-btn" data-pend="${esc(p.id)}" style="margin-top:0;">열어서 확인</button>
+      <button class="rec-x" data-penddone="${esc(p.id)}" style="padding:6px 12px;">완료 처리</button></div>`).join('');
+    el.querySelectorAll('[data-pend]').forEach(b => b.addEventListener('click', () => openPending(recPending.find(p => p.id === b.dataset.pend))));
+    el.querySelectorAll('[data-penddone]').forEach(b => b.addEventListener('click', async () => {
+      if (!confirm('남은 판은 저장하지 않고 확인 대기에서 내릴까요?')) return;
+      await pendingDone(b.dataset.penddone); if (recVid && recVid.pendingId === b.dataset.penddone) closeRecVideo(); renderPending();
+    }));
   }
   async function openPending(p) {
     await ensureHeroes();
     const lib = ((await (await fetch('/gw-icons')).json()).icons || []).map(e => ({ hero: e.hero, vec: GwVideo.dequantize(e.vec) }));
     const groups = p.groups.map(g => ({ hero: null, guess: g.hero || null, members: [], icons: g.icons || [] }));
-    const battles = p.battles.map((b, i) => {
+    const left = new Set(pendingLeft(p));
+    const battles = p.battles.filter(b => left.has(b)).map((b, i) => {
       const mk = ([gi, line, col]) => { const G = groups[gi], r = G.icons[0] || { vec: [], img: '' };
         const ic = { vec: GwVideo.dequantize(r.vec), thumb: r.img, line, col, group: G, sample: G.icons };
         const m = GwVideo.identify(ic.vec, lib); ic.hero = m && !m.weak ? m.hero : null;
