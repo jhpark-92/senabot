@@ -804,6 +804,8 @@ class GwRecordIn(BaseModel):
     result: str                   # "win" | "lose" (공격 기준)
     date: str = ""                # YYYY-MM-DD, 비우면 오늘
     vkey: str = ""                # 영상 입력: 같은 영상의 같은 판을 두 번 넣지 않게 하는 표시
+    attack_pos: list[str] = []    # 영웅별 위치 "F"(전열) / "B"(후열), attack 순서와 같음 (영상 입력)
+    defense_pos: list[str] = []
 
 class GwRecordsCreate(BaseModel):
     records: list[GwRecordIn]
@@ -859,6 +861,9 @@ def add_gw_records(body: GwRecordsCreate):
             "created_by": body.username,
             "created_at": now_kst(),
         }
+        for key, heroes, pos in (("attack_pos", rec["attack"], r.attack_pos), ("defense_pos", rec["defense"], r.defense_pos)):
+            if len(pos) == len(heroes) and all(x in ("F", "B") for x in pos):
+                rec[key] = pos
         if r.vkey:
             rec["vkey"] = r.vkey
             have.add(r.vkey)
