@@ -215,6 +215,7 @@ def ensure_data_files():
         "notices.json": [],
         "heroes.json": {},
         "calculator_data.json": {},
+        "gw_records.json": [],
     }
     for filename, empty_value in defaults.items():
         dest = path(filename)
@@ -790,6 +791,87 @@ def delete_defense(deck_name: str, body: DeckDelete):
     add_history_entry("defense_delete", deck_name, body.username, before, None)
     add_activity_log("save", body.username, f"방어 덱 삭제: {deck_name}")
     return {"message": f"{deck_name} 방어 배치가 삭제되었습니다."}
+
+
+# =========================================================
+# 길드전 전적: 공격덱 vs 방어덱 승패 기록
+# =========================================================
+
+class GwRecordIn(BaseModel):
+    attack: list[str]             # 공격덱 영웅 3명
+    defense: list[str]            # 방어덱 영웅 3명
+    result: str                   # "win" | "lose" (공격 기준)
+    date: str = ""                # YYYY-MM-DD, 비우면 오늘
+
+class GwRecordsCreate(BaseModel):
+    records: list[GwRecordIn]
+    source: str = "manual"        # manual | video
+    username: str
+    password: str
+
+def load_gw_records():
+    try:
+        with open(path("gw_records.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_gw_records(data):
+    with open(path("gw_records.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+
+def clean_deck(heroes: list[str]) -> list[str]:
+    names = [h.strip() for h in heroes if h and h.strip()]
+    if len(names) != 3 or len(set(names)) != 3:
+        raise HTTPException(status_code=400, detail="덱은 서로 다른 영웅 3명이어야 합니다.")
+    return names
+
+@app.get("/gw-records")
+def get_gw_records():
+    """길드전 전적 전체. 조회는 누구나 가능."""
+    return {"records": load_gw_records()}
+
+@app.post("/gw-records")
+def add_gw_records(body: GwRecordsCreate):
+    """전적 여러 판을 한 번에 추가."""
+    check_login(body.username, body.password)
+    if not body.records:
+        raise HTTPException(status_code=400, detail="추가할 전적이 없습니다.")
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    data = load_gw_records()
+    added = []
+    for r in body.records:
+        if r.result not in ("win", "lose"):
+            raise HTTPException(status_code=400, detail="결과는 win 또는 lose 입니다.")
+        rec = {
+            "id": secrets.token_hex(6),
+            "attack": clean_deck(r.attack),
+            "defense": clean_deck(r.defense),
+            "result": r.result,
+            "date": r.date or today,
+            "source": body.source,
+            "created_by": body.username,
+            "created_at": now_kst(),
+        }
+        data.append(rec)
+        added.append(rec)
+    save_gw_records(data)
+    add_activity_log("save", body.username, f"길드전 전적 {len(added)}판 추가")
+    return {"message": f"{len(added)}판을 추가했습니다.", "records": added}
+
+@app.delete("/gw-records/{record_id}")
+def delete_gw_record(record_id: str, body: DeckDelete):
+    """전적 한 판 삭제. 올린 사람 또는 관리자만."""
+    check_login(body.username, body.password)
+    data = load_gw_records()
+    rec = next((r for r in data if r.get("id") == record_id), None)
+    if not rec:
+        raise HTTPException(status_code=404, detail="없는 전적입니다.")
+    if rec.get("created_by") != body.username and body.username != "admin":
+        raise HTTPException(status_code=403, detail="올린 사람이나 관리자만 지울 수 있습니다.")
+    save_gw_records([r for r in data if r.get("id") != record_id])
+    add_activity_log("save", body.username, "길드전 전적 1판 삭제")
+    return {"message": "삭제했습니다."}
 
 
 # =========================================================
