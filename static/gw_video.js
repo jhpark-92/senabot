@@ -125,7 +125,8 @@
    * 목록은 위에서부터 스크롤하며 리플레이를 차례로 연다 → 멈춘 목록 화면의 행들을 위→아래 한 줄(seq)로 이어 붙이고,
    * 리플레이는 직전에 짝지은 행 바로 다음부터 두 프로필이 맞는 행과 짝짓는다(같은 두 사람 행이 여러 개여도 순서로 구분).
    * 순서로 안 맞으면 화면에 보이는 행 중 안 쓴 행, 그래도 애매하면 unsure(글자 인식으로 확인). */
-  const P = { rowSame: 0.35, seqMax: 1.2, seqSure: 0.9, seqLook: 8, visMax: 2.4, visSure: 1.4, visTie: 0.15, stillPx: 3 };
+  // 기준값: 실제 녹화 영상(150판) 장면 기록으로 맞춤 — 승패 133/136, 틀린 3판은 모두 '확인' 표시, 확인 표시 4판
+  const P = { rowSame: 0.6, seqMax: 1.2, seqSure: 1.4, seqLook: 8, visMax: 2.4, visSure: 1.8, visTie: 0.15, stillPx: 3 };
   function sig(v) { const o = new Float32Array(Math.ceil(v.length / 7)); for (let i = 0, k = 0; i < v.length; i += 7, k++) o[k] = v[i]; return o; }
   function makeMatcher(opt) {
     const Q = Object.assign({}, P, opt || {});
@@ -193,7 +194,7 @@
         const idx = addRows(rows, still || !lastList);
         if (idx) lastList = { t, rows, frame, idx };
       },
-      end() { finish(); return out; },
+      end() { finish(); out.seq = seq; return out; },     // seq: 목록 전체 행(위→아래), used=리플레이와 짝지어짐
     };
   }
   /* frames: 시간순 프레임 반복자 (async iterable of {t, frame}) / onProgress(t) / opts.trace: 장면 기록을 담을 배열
