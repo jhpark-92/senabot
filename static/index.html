@@ -311,12 +311,27 @@
   .rec-unk-item .imgs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
   .rec-unk-item .imgs span { white-space: nowrap; }
   .rec-unk-item input { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 5px 7px; font-size: 12.5px; width: 100%; }
-  .rec-vb { display: grid; grid-template-columns: 26px 46px 1fr 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .rec-vb { display: grid; grid-template-columns: 22px 42px minmax(0,1fr) 36px minmax(0,1fr) 150px; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .rec-vb.head { font-size: 11.5px; color: var(--text-dim); font-weight: 700; padding-top: 4px; padding-bottom: 6px; }
   .rec-vb.off { opacity: .4; }
-  .rec-vb .deck { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; min-width: 0; }
-  .rec-vb .deck .nm { width: 100%; font-size: 11.5px; color: var(--text); }
+  .rec-vb .deck { display: flex; gap: 8px; align-items: center; min-width: 0; }
+  .rec-vb .deck .ics { display: flex; gap: 3px; flex-shrink: 0; }
+  .rec-vb .deck .nm { font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .rec-vb .deck .nm.q { color: var(--warn, #f0b95c); }
-  @media (max-width: 768px) { .rec-vb { grid-template-columns: 22px 1fr; } .rec-vb .deck, .rec-vb .rec-wlbtn { grid-column: 2; } .rec-vb .tm { display: none; } }
+  .rec-vb .vs { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-dim); }
+  .rec-vb .res { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+  @media (max-width: 768px) {
+    .rec-vb { grid-template-columns: 22px minmax(0,1fr) auto; row-gap: 6px; }
+    .rec-vb .tm, .rec-vb .vs, .rec-vb.head { display: none; }
+    .rec-vb .deck.att { grid-column: 2; grid-row: 1; } .rec-vb .deck.def { grid-column: 2; grid-row: 2; }
+    .rec-vb .res { grid-column: 3; grid-row: 1 / span 2; flex-direction: column; align-items: flex-end; }
+    .rec-vb .deck .nm { white-space: normal; }
+  }
+  #view-gwrecords .gw-list-card { width: 400px; }
+  #recList .gw-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #recList .gw-item-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #recList .gw-badge, #recList .rec-rate { flex-shrink: 0; }
+  @media (max-width: 768px) { #view-gwrecords .gw-list-card { width: 100%; } }
   .rec-dhead { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
   .rec-dpos { display: flex; gap: 8px; flex-wrap: wrap; }
   .rec-dstat { font-size: 13px; color: var(--text-dim); line-height: 1.8; }
@@ -2747,19 +2762,19 @@ function initApp() {
     const left = groups.filter(g => !g.hero).length;
     const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
     const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-    const deck = ic3 => `<div class="deck">${ic3.map(ic => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')}">`).join('')}
-      <div class="nm ${ic3.every(iconHero) ? '' : 'q'}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
-    out.innerHTML = `${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
+    const deck = (ic3, cls) => `<div class="deck ${cls}"><div class="ics">${ic3.map(ic => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')}">`).join('')}</div>
+      <div class="nm ${ic3.every(iconHero) ? '' : 'q'}" title="${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
+    out.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button type="button" class="rec-x" id="recVideoClose" style="padding:6px 14px;">목록 닫기 ✕</button></div>${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
       <div class="rec-unk">${groups.map((g, k) => `<div class="rec-unk-item ${g.hero ? 'done' : ''}">
         <div class="imgs">${(g.icons && g.icons.length ? g.icons.map(x => x.img) : g.members.slice(0, 3).map(ic => ic.thumb || '')).map(u => `<img class="rec-icon" src="${u}">`).join('')}<span>${g.members.length}번 나옴</span>${g.hero && g.guess === g.hero ? '<span style="color:#f0b95c;font-weight:700;">추정</span>' : ''}</div>
         <input type="text" data-grp="${k}" list="recHeroList" value="${esc(g.hero || '')}" placeholder="누구인가요?"></div>`).join('')}</div>
       <datalist id="recHeroList">${Object.keys(getHeroAliasMap()).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
       <div class="gw-section-title">찾은 판 <span>저장할 판 ${ready.length}/${battles.length} · 체크를 풀면 빼고 저장 · 승패는 눌러서 고칠 수 있음</span></div>
-      <div>${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
+      <div>${battles.length ? '<div class="rec-vb head"><span></span><span>시각</span><span>공격덱</span><span></span><span>방어덱</span><span style="text-align:right">결과 (공격 기준)</span></div>' : ''}${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
         <input type="checkbox" data-use="${i}" ${b.use ? 'checked' : ''}>
         <span class="tm" style="color:var(--text-dim)">${mmss(b.t)}</span>
-        ${deck(b.att)}${deck(b.def)}
-        <div style="display:flex;align-items:center;gap:6px;">${b.unsure && !b.fixed ? `<span title="목록에서 같은 판을 확실히 찾지 못했습니다. 승패를 확인해 주세요." style="color:#f0b95c;font-size:11px;font-weight:700;white-space:nowrap;">${b.result ? '확인' : '승패 선택'}</span>` : ''}
+        ${deck(b.att, 'att')}<span class="vs">VS</span>${deck(b.def, 'def')}
+        <div class="res">${b.unsure && !b.fixed ? `<span title="목록에서 같은 판을 확실히 찾지 못했습니다. 승패를 확인해 주세요." style="color:#f0b95c;font-size:11px;font-weight:700;white-space:nowrap;">${b.result ? '확인' : '승패 선택'}</span>` : ''}
         <div class="rec-wlbtn"><button type="button" class="win ${b.result === 'win' ? 'on' : ''}" data-wl="${i}" data-r="win">승</button><button type="button" class="lose ${b.result === 'lose' ? 'on' : ''}" data-wl="${i}" data-r="lose">패</button></div></div>
       </div>`).join('') || '<div class="detail-empty" style="padding:16px;">리플레이 화면을 찾지 못했습니다. 전투 기록에서 판마다 ▶를 눌러 덱이 보이게 녹화했는지 확인하세요.</div>'}</div>
       ${battles.length ? `<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
@@ -2776,6 +2791,12 @@ function initApp() {
     out.querySelectorAll('[data-wl]').forEach(bt => bt.addEventListener('click', () => { const b = battles[+bt.dataset.wl]; b.result = bt.dataset.r; b.fixed = true; renderRecVideo(); }));
     const sv = document.getElementById('recVideoSave');
     if (sv) sv.addEventListener('click', recVideoSave);
+    document.getElementById('recVideoClose').addEventListener('click', closeRecVideo);
+  }
+  function closeRecVideo() {
+    recVid = null;
+    document.getElementById('recVideoOut').innerHTML = '';
+    document.getElementById('recVideoStatus').textContent = '';
   }
   async function recVideoSave() {
     const st = document.getElementById('recVideoSaveSt');
@@ -2801,11 +2822,17 @@ function initApp() {
       if (!res.ok) throw new Error(data.detail || '저장 실패');
       recCache = (recCache || []).concat(data.records || []);
       st.textContent = data.message; st.style.color = '#7fd88f';
-      if (recVid.pendingId && ready.length === battles.filter(b => b.use).length) {
+      const allDone = ready.length === battles.filter(b => b.use).length;
+      if (recVid.pendingId && allDone) {
         await fetch(`/gw-pending/${encodeURIComponent(recVid.pendingId)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
         recPending = recPending.filter(p => p.id !== recVid.pendingId); renderPending();
       }
       renderRecords();
+      if (allDone) {     // 전부 저장했으면 확인 목록을 닫고 결과만 남김
+        const msg = data.message;
+        closeRecVideo();
+        document.getElementById('recVideoStatus').textContent = msg + ' 아래 전적에 반영됐습니다.';
+      }
     } catch (e) { st.textContent = e.message || String(e); st.style.color = '#f87171'; }
   }
 
