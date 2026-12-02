@@ -216,7 +216,8 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
     migration = {
       "renames": {"옛 이름": "새 이름", ...},       # 같은 새 이름으로 가는 덱이 여럿이면 합침
       "patches": {"새 이름": {필드: 값}, ...},       # 덱 영웅 정정 등
-      "fix_counter_decks": {"새 이름": [...]}        # 쉼표로 깨진 예전 카운터 목록 복구
+      "fix_counter_decks": {"새 이름": [...]},       # 쉼표로 깨진 예전 카운터 목록 복구
+      "add_counters": [{"deck": 이름, "heroes": [3명], "counters": [카드...], "general_tips": [...], "avoid": [...]}]  # 공략 추가
     }
     반환: (새 가이드 데이터, 적용 내역 로그)
     """
@@ -280,4 +281,45 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
         if name in out:
             out[name]["counter_decks"] = list(fixed)
             log.append(f"카운터 목록 복구: {name}")
+
+    # 3) 공략 추가: 방어덱(이름 또는 영웅 3명 조합으로 찾음)에 카운터 카드를 더하고, 없으면 방어덱을 새로 만든다.
+    #    같은 공격 조합 카드가 이미 있으면 한 장으로 합치고(TIP·장비 중복 정리), 공통 TIP·사용 금지도 더한다.
+    def find_deck(name, heroes):
+        if name in out:
+            return name
+        if heroes:
+            key = tuple(sorted(canonical_heroes(heroes, canon)))
+            for n, d in out.items():
+                if d.get("heroes") and tuple(sorted(d["heroes"])) == key:
+                    return n
+        return None
+
+    for item in migration.get("add_counters", []):
+        deck_heroes = canonical_heroes(item.get("heroes") or [], canon)
+        n = find_deck(item["deck"], deck_heroes)
+        if n is None:
+            n = item["deck"]
+            out[n] = {"counter_decks": [], "priority_note": "", "equipment": "", "notes": "", "heroes": deck_heroes,
+                      "difficulty": item.get("difficulty", ""), "avoid": [], "general_tips": [], "counters": [], "images": []}
+            log.append(f"새 방어덱: {n}")
+        d = out[n]
+        cards = []
+        for c in item.get("counters", []):
+            c = copy.deepcopy(c)
+            c["heroes"] = canonical_heroes(c.get("heroes"), canon)
+            for f, v in (("name", " ".join(c["heroes"])), ("short", ""), ("rank_label", ""), ("pet", ""), ("formation", ""),
+                         ("skill_order", ""), ("speed", ""), ("equipment", []), ("tips", [])):
+                c.setdefault(f, v)
+            cards.append(c)
+        before = {_hero_key(c) for c in d.get("counters") or []}
+        d["counters"] = merge_counter_lists([d.get("counters") or [], cards])
+        d["counter_decks"] = [c.get("short") or c.get("name") for c in d["counters"]]
+        for key in ("general_tips", "avoid"):
+            if item.get(key):
+                d[key] = dedupe_texts([*(d.get(key) or []), *item[key]])
+        if item.get("difficulty") and not d.get("difficulty"):
+            d["difficulty"] = item["difficulty"]
+        added = [c["name"] for c in cards if _hero_key(c) not in before]
+        merged = [c["name"] for c in cards if _hero_key(c) in before]
+        log.append(f"공략 추가: {n} — 새 카드 {added}, 기존 카드에 합침 {merged}")
     return out, log
