@@ -41,9 +41,9 @@
   .banner .s2{font-size:12px;color:var(--sub);}
   /* 편성판 */
   .board{display:flex;flex-direction:column;gap:8px;}
-  .line{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;}
-  .line .lt{width:44px;flex-shrink:0;align-self:center;font-size:12px;font-weight:700;color:var(--sub);text-align:center;}
-  @media(max-width:600px){.line .lt{width:100%;text-align:left;} .line{justify-content:flex-start;}}
+  .line{position:relative;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:flex-start;padding:10px 56px;border:1px dashed var(--line);border-radius:10px;}
+  .line .lt{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--sub);}
+  @media(max-width:600px){.line{padding:28px 8px 10px;} .line .lt{top:8px;left:12px;transform:none;}}
   .slot{width:132px;min-height:142px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px;text-align:center;cursor:pointer;position:relative;}
   .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,178,107,.35);}
   .slot.drop{border-color:#2f9e5b;}
@@ -343,7 +343,7 @@ function renderBoard(hpMap){
       <div class="bdg">${raw?`<span class="badge">${TYPE_KO[raw.type]||raw.type}</span>`:''}${m.awakened?'<span class="badge a">각성</span>':''}${verified?'<span class="badge v">실측</span>':''}${m.guess?'<span class="badge w">스탯 입력</span>':''}</div>
       <div class="bon">${slotBonus(i).split(' · ')[1]}</div>${hp}</div>`;
   };
-  document.getElementById('board').innerHTML = `<div class="line"><div class="lt">앞줄</div>${front.map(card).join('')}</div><div class="line"><div class="lt">뒷줄</div>${back.map(card).join('')}</div>`;
+  document.getElementById('board').innerHTML = `<div class="line"><div class="lt">뒷줄</div>${back.map(card).join('')}</div><div class="line"><div class="lt">앞줄</div>${front.map(card).join('')}</div>`;
   document.querySelectorAll('#board [data-slot]').forEach(el => {
     const i = +el.dataset.slot;
     el.onclick = () => { if (!ST.team[i]) openPick(i); else { selSlot = i; renderBoard(); renderEditor(); } };
