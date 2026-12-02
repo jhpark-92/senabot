@@ -31,7 +31,9 @@ async function* frames() {
   for await (const chunk of ff.stdout) { buf = Buffer.concat([buf, chunk]); while (buf.length >= size) { const data = Buffer.from(buf.subarray(0, size)); buf = buf.subarray(size); const frame = { width: W, height: H, data }; frame.crop = b => crop(frame, b); yield { t: i++/fps, frame }; } }
 }
 (async () => {
-  const out = await G.analyze(frames());
+  const trace = [];
+  const out = await G.analyze(frames(), null, { trace });
+  fs.writeFileSync(OUT + '/trace.json', JSON.stringify(trace));
   const icons = out.flatMap(b => [...b.att, ...b.def]); const groups = G.clusterUnknown(icons);
   groups.forEach((g, gi) => g.members.forEach(ic => { ic.g = gi; }));
   const pack = a => ({ g: a.g, line: a.line, col: a.col, vec: G.quantize(a.vec), img: a.thumb });
@@ -96,6 +98,9 @@ json.dump({'video': D['name'], 'size': D['size'], 'battles': out,
            'groups': [{'g': g, 'n': D['groups'][g]['n'], 'icons': icons.get(g, [])} for g in range(len(D['groups']))]},
           open(f'{W}/export/gw_video_export.json', 'w'))
 print('battles', len(out), 'ocr', sum(o['src'] == 'ocr' for o in out), 'images', len(conv))
+# 영상 없이 짝짓기 기준을 맞춰 볼 수 있게: 장면 기록 + 정답(시각·승패만, 닉네임 없음)
+shutil.copy(f'{W}/seed/trace.json', f'{W}/export/trace.json')
+json.dump([{'t0': t['t0'], 't1': t['t1'], 'res': t['res']} for t in merged], open(f'{W}/export/truth.json', 'w'))
 # 분석기(사이트와 같은 코드) 자체 승패 정확도: 글자 인식 정답과 비교
 chk = [(b, merged[next(i for i, t in enumerate(merged) if t['t0'] - 1.0 <= b['t'] <= t['t1'] + 0.6)]['res'])
        for b in D['battles'] if any(t['t0'] - 1.0 <= b['t'] <= t['t1'] + 0.6 and t['res'] for t in merged)]

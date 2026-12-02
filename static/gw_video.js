@@ -120,96 +120,128 @@
   }
 
   // ---------- 영상 전체 ----------
-  /* frames: 시간순 프레임 반복자 (async iterable of {t, frame}) / onProgress(t)
-   * 반환: battles [{t, att:[icon], def:[icon], result, matchScore}] */
-  /* 영상 전체 분석.
+  /* 두 단계: 화면 → 장면(목록 행들 / 리플레이 팝업) → 짝짓기(makeMatcher).
+   * 장면 기록(trace)만 있으면 영상 없이도 짝짓기를 다시 돌려 볼 수 있다(analyzeTrace).
    * 목록은 위에서부터 스크롤하며 리플레이를 차례로 연다 → 멈춘 목록 화면의 행들을 위→아래 한 줄(seq)로 이어 붙이고,
    * 리플레이는 직전에 짝지은 행 바로 다음부터 두 프로필이 맞는 행과 짝짓는다(같은 두 사람 행이 여러 개여도 순서로 구분).
    * 순서로 안 맞으면 화면에 보이는 행 중 안 쓴 행, 그래도 애매하면 unsure(글자 인식으로 확인). */
-  async function analyze(frames, onProgress) {
-    let lastList = null, prevRows = null;
-    let cur = null;          // 진행 중인 팝업 {t, best, n, frame}
-    const out = [];
-    const seq = [];          // 목록 전체 행 (위→아래) {att, def, result, used}
-    let lastIdx = -1;        // 직전에 짝지은 행 위치
-    const rowSame = (a, b) => a.result === b.result && dist(a.attAvatar || a.att, b.attAvatar || b.att) < 0.35 && dist(a.defAvatar || a.def, b.defAvatar || b.def) < 0.35;
-    const same = (a, b) => dist(a.attAvatar, b.attAvatar) + dist(a.defAvatar, b.defAvatar) < 0.6
-      && a.att.every((x, i) => dist(x.vec, b.att[i].vec) < 0.4) && a.def.every((x, i) => dist(x.vec, b.def[i].vec) < 0.4);
-    // 멈춘 목록 화면의 행들을 seq에 이어 붙이고, 화면 행 → seq 위치를 돌려준다
+  const P = { rowSame: 0.35, seqMax: 1.2, seqSure: 0.9, seqLook: 8, visMax: 2.4, visSure: 1.4, visTie: 0.15, stillPx: 3 };
+  function sig(v) { const o = new Float32Array(Math.ceil(v.length / 7)); for (let i = 0, k = 0; i < v.length; i += 7, k++) o[k] = v[i]; return o; }
+  function makeMatcher(opt) {
+    const Q = Object.assign({}, P, opt || {});
+    let lastList = null, prevRows = null, cur = null, lastIdx = -1;
+    const out = [], seq = [];
+    const rowSame = (a, b) => a.result === b.result && dist(a.att, b.att) < Q.rowSame && dist(a.def, b.def) < Q.rowSame;
+    const iconsSame = (a, b, th) => a.every((x, i) => dist(x.sig, b[i].sig) < th);
+    const same = (a, b) => dist(a.attAvatar, b.attAvatar) + dist(a.defAvatar, b.defAvatar) < 0.6 && iconsSame(a.att, b.att, 0.4) && iconsSame(a.def, b.def, 0.4);
     function addRows(rows, append) {
       let best = null;
       for (let i = 0; i < seq.length; i++) {
         let k = 0;
         while (k < rows.length && i + k < seq.length && rowSame(rows[k], seq[i + k])) k++;
-        if (k > 0 && (k === rows.length || i + k === seq.length)) {      // 겹치는 부분이 전부 맞음
+        if (k > 0 && (k === rows.length || i + k === seq.length)) {
           const near = Math.abs(i - Math.max(0, lastIdx - 2));
           if (!best || k > best.k || (k === best.k && near < best.near)) best = { i, k, near };
         }
       }
       if (!append && !best) return null;          // 움직이는 화면은 이미 아는 행과 맞을 때만 사용
       const start = best ? best.i : seq.length;
-      rows.forEach((r, k) => {
-        if (!append && start + k >= seq.length) return;
-        if (start + k >= seq.length) seq.push({ att: r.attAvatar, def: r.defAvatar, result: r.result, used: false });
-      });
-        return rows.map((r, k) => start + k).filter(i => i < seq.length);
+      rows.forEach((r, k) => { if (append && start + k >= seq.length) seq.push({ att: r.att, def: r.def, result: r.result, used: false }); });
+      return rows.map((r, k) => start + k).filter(i => i < seq.length);
     }
-    const finish = () => {
+    function finish() {
       if (!cur || cur.n < 2) { cur = null; return; }   // 한 장만 보인 팝업은 여는 중 장면일 수 있어 버림
       const p = cur.best;
       const prev = out[out.length - 1];                 // 같은 리플레이를 바로 다시 연 경우 한 판으로
-      if (prev && cur.t - prev.t < 4 && prev.att.every((x, i) => dist(x.vec, p.att[i].vec) < 0.4) && prev.def.every((x, i) => dist(x.vec, p.def[i].vec) < 0.4)) { cur = null; return; }
+      if (prev && cur.t - prev.t < 4 && iconsSame(prev.att, p.att, 0.4) && iconsSame(prev.def, p.def, 0.4)) { cur = null; return; }
       const D = e => dist(p.attAvatar, e.att) + dist(p.defAvatar, e.def);
-      let pick = null, unsure = true;
-      // 1) 순서: 직전 행 다음부터 안 쓴 행 중 두 프로필이 맞는 첫 행
-      for (let i = lastIdx + 1; i < Math.min(seq.length, lastIdx + 8); i++) {
+      let pick = null, unsure = true, how = '';
+      for (let i = lastIdx + 1; i < Math.min(seq.length, lastIdx + Q.seqLook); i++) {     // 1) 순서
         if (seq[i].used) continue;
         const d = D(seq[i]);
-        if (d < 1.2) { pick = { i, d }; unsure = d > 0.9; break; }
+        if (d < Q.seqMax) { pick = { i, d }; unsure = d > Q.seqSure; how = 'seq'; break; }
       }
-      // 2) 화면에 보이는 행 중 안 쓴 행에서 가장 닮은 행 (다른 결과의 비슷한 후보가 있으면 애매)
-      if (!pick && lastList) {
+      if (!pick && lastList) {                                                              // 2) 보이는 행
         const c = lastList.idx.map(i => ({ i, d: D(seq[i]) })).filter(x => !seq[x.i].used).sort((a, b) => a.d - b.d);
-        if (c.length && c[0].d < 2.4) {
-          pick = c[0];
-          unsure = c[0].d > 1.4 || c.some(x => x !== c[0] && x.d <= c[0].d + 0.15 && seq[x.i].result !== seq[c[0].i].result);
+        if (c.length && c[0].d < Q.visMax) {
+          pick = c[0]; how = 'vis';
+          unsure = c[0].d > Q.visSure || c.some(x => x !== c[0] && x.d <= c[0].d + Q.visTie && seq[x.i].result !== seq[c[0].i].result);
         }
       }
       if (pick) { seq[pick.i].used = true; lastIdx = pick.i; }
-      const b = { t: cur.t, att: p.att, def: p.def, result: pick ? seq[pick.i].result : null, unsure: !pick || unsure, matchScore: pick ? pick.d : null };
-      // 애매한 판은 닉네임·WIN/LOSE를 글자로 읽을 수 있게 팝업 이름 부분과 직전 목록 화면을 이미지로 남김
+      const b = { t: cur.t, att: p.att, def: p.def, result: pick ? seq[pick.i].result : null, unsure: !pick || unsure, matchScore: pick ? pick.d : null, how };
       if (b.unsure && cur.frame && cur.frame.encode && lastList && lastList.frame && lastList.frame.encode) {
         b.popupImg = cur.frame.encode([150, 270, 560, 340], 560);
         b.listImg = lastList.frame.encode([235, 140, 1105, 800], 900);
       }
       out.push(b);
       cur = null;
+    }
+    return {
+      popup(t, p, frame) {
+        prevRows = null;
+        if (cur && same(cur.best, p)) { cur.n++; cur.best = p; cur.frame = frame; return 'same'; }
+        finish();
+        cur = { t, best: p, n: 1, frame };
+        return 'new';
+      },
+      list(t, rows, frame) {
+        finish();
+        if (!rows) { prevRows = null; return; }
+        const still = prevRows && prevRows.length === rows.length && rows.every((r, k) => Math.abs(r.yc - prevRows[k].yc) < Q.stillPx);
+        prevRows = rows;
+        const idx = addRows(rows, still || !lastList);
+        if (idx) lastList = { t, rows, frame, idx };
+      },
+      end() { finish(); return out; },
     };
+  }
+  /* frames: 시간순 프레임 반복자 (async iterable of {t, frame}) / onProgress(t) / opts.trace: 장면 기록을 담을 배열
+   * 반환: battles [{t, att:[icon], def:[icon], result, unsure, matchScore}] */
+  async function analyze(frames, onProgress, opts) {
+    const M = makeMatcher(opts && opts.params);
+    const trace = opts && opts.trace;
     const thumbs = (frame, p) => { if (frame.crop) [...p.att, ...p.def].forEach(ic => { ic.thumb = frame.crop(ic.box); }); };
     for await (const { t, frame } of frames) {
       if (onProgress) onProgress(t);
       if (isPopup(frame)) {
-        prevRows = null;
         const p = readPopup(frame);
         if (!p) continue;
-        if (cur && same(cur.best, p)) { cur.n++; cur.best = p; cur.frame = frame; thumbs(frame, p); continue; }
-        finish();
+        [...p.att, ...p.def].forEach(ic => { ic.sig = sig(ic.vec); });
+        const r = M.popup(t, p, frame);
+        if (trace) trace.push(r === 'same' ? { k: 'P', t, same: 1 } : { k: 'P', t, a: quantize(p.attAvatar), d: quantize(p.defAvatar), s: [...p.att, ...p.def].map(ic => quantize(ic.sig)) });
         thumbs(frame, p);
-        cur = { t, best: p, n: 1, frame };
       } else {
-        finish();
         const rows = listRows(frame);
-        if (rows.length >= 2 && stats(frame, 560, 75, 220, 40).lum > 150) {
-          // 스크롤이 멈춘 화면(직전 장면과 행 위치가 같음)만 목록 순서에 반영
-          const still = prevRows && prevRows.length === rows.length && rows.every((r, k) => Math.abs(r.yc - prevRows[k].yc) < 3);
-          prevRows = rows;
-          const idx = addRows(rows, still || !lastList);
-          if (idx) lastList = { t, rows, frame, idx };
-        } else prevRows = null;
+        const ok = rows.length >= 2 && stats(frame, 560, 75, 220, 40).lum > 150;
+        const R = ok ? rows.map(r => ({ yc: r.yc, result: r.result, att: r.attAvatar, def: r.defAvatar })) : null;
+        if (trace) {
+          // 같은 화면 판단: 행 위치·승패·프로필 특징 일부가 모두 같을 때 (스크롤로 내용만 바뀐 경우 구분)
+          const ys = ok ? R.map(r => [Math.round(r.yc), r.result, ...quantize(r.att.slice(0, 24)).map(v => v >> 3), ...quantize(r.def.slice(0, 24)).map(v => v >> 3)].join('.')).join(',') : '';
+          if (!ok) trace.push({ k: 'N', t });
+          else if (ys === trace.lastYs) trace.push({ k: 'L', t, same: 1 });   // 같은 화면이면 행 정보 생략(직전 것 재사용)
+          else trace.push({ k: 'L', t, r: R.map(r => [Math.round(r.yc), r.result === 'win' ? 1 : 0, quantize(r.att), quantize(r.def)]) });
+          trace.lastYs = ys;
+        }
+        M.list(t, R, frame);
       }
     }
-    finish();
-    return out;
+    return M.end();
+  }
+  /* 장면 기록으로 짝짓기만 다시 (영상 없이 기준값 조정용) */
+  function analyzeTrace(trace, params) {
+    const M = makeMatcher(params);
+    let lastP = null, lastR = null;
+    for (const e of trace) {
+      if (e.k === 'P') {
+        if (!e.same) { const ic = e.s.map(x => ({ sig: dequantize(x) })); lastP = { attAvatar: dequantize(e.a), defAvatar: dequantize(e.d), att: ic.slice(0, 3), def: ic.slice(3) }; }
+        M.popup(e.t, lastP, null);
+      } else if (e.k === 'L') {
+        if (!e.same) lastR = e.r.map(([yc, w, a, d]) => ({ yc, result: w ? 'win' : 'lose', att: dequantize(a), def: dequantize(d) }));
+        M.list(e.t, lastR, null);
+      } else { M.list(e.t, null, null); }
+    }
+    return M.end();
   }
 
   // ---------- 아이콘 → 영웅 ----------
@@ -234,7 +266,7 @@
     return groups.sort((a, b) => b.members.length - a.members.length);
   }
 
-  const API = { BW, BH, isPopup, isList, readPopup, listRows, analyze, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
+  const API = { BW, BH, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.GwVideo = API;
 })(typeof window !== 'undefined' ? window : this);
