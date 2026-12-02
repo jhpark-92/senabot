@@ -2887,7 +2887,7 @@ function initApp() {
         const ic = { vec: GwVideo.dequantize(r.vec), thumb: r.img, line, col, group: G, sample: G.icons };
         const m = GwVideo.identify(ic.vec, lib); ic.hero = m && !m.weak ? m.hero : null;
         if (!ic.hero) G.members.push(ic); return ic; };
-      return { t: b.t, result: b.result, unsure: b.src !== 'ocr', use: true, idx: i, att: b.att.map(mk), def: b.def.map(mk) };
+      return { t: b.t, result: b.result, unsure: b.unsure != null ? b.unsure : b.src !== 'ocr', use: true, idx: i, att: b.att.map(mk), def: b.def.map(mk) };
     });
     const live = groups.filter(g => g.members.length);
     live.forEach(g => { if (g.guess && getHeroAliasMap()[g.guess]) g.hero = g.guess; });
