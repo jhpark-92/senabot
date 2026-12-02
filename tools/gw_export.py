@@ -1,5 +1,5 @@
 """길드전 영상 분석 결과를 임시 브랜치(gw-video-tmp)로 올린다. Mac에서 한 번 실행.
-   사용: python3 tools/gw_export.py
+   사용: Sena_Bot 폴더에서  git fetch && git show origin/main:tools/gw_export.py | python3 -
    (/tmp/sena_gw 에 있는 분석 결과를 사용. 닉네임은 올리지 않고 덱·위치·승패만.)"""
 import json, subprocess, os
 
@@ -53,7 +53,8 @@ json.dump({'video': D['name'], 'size': D['size'], 'battles': out,
           open(f'{W}/export/gw_video_export.json', 'w'))
 print('battles', len(out), 'ocr', sum(o['src'] == 'ocr' for o in out), 'images', len(conv))
 
-origin = subprocess.run(['git', '-C', os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'remote', 'get-url', 'origin'], capture_output=True, text=True, check=True).stdout.strip()
+# Sena_Bot 폴더에서 실행 (git show origin/main:tools/gw_export.py | python3 - 로도 실행 가능)
+origin = subprocess.run(['git', 'remote', 'get-url', 'origin'], capture_output=True, text=True, check=True).stdout.strip()
 ex = f'{W}/export'
 for cmd in (['git', 'init', '-q', '-b', 'gw-video-tmp'], ['git', 'add', '-A'],
             ['git', '-c', 'user.name=senabot', '-c', 'user.email=senabot@local', 'commit', '-q', '-m', '임시: 길드전 영상 분석 결과'],
