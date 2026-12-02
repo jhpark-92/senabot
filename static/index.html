@@ -2831,7 +2831,7 @@ function initApp() {
         groups.forEach(g => { if (g.hero) g.members.forEach(ic => { ic.hero = g.hero; }); });
       }
       const records = ready.map(b => ({ attack: b.att.map(iconHero), defense: b.def.map(iconHero), result: b.result, vkey: `${fileKey}|${Math.round(b.t * 10)}`,
-        attack_pos: b.att.map(ic => ic.line), defense_pos: b.def.map(ic => ic.line) }));
+        attack_pos: b.att.every(ic => ic.line) ? b.att.map(ic => ic.line) : [], defense_pos: b.def.every(ic => ic.line) ? b.def.map(ic => ic.line) : [] }));
       const res = await fetch('/gw-records', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, records, source: 'video' }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || '저장 실패');
@@ -2850,7 +2850,7 @@ function initApp() {
 
   /* ---- 확인 대기 영상 (Mac에서 분석해 둔 결과) ---- */
   let recPending = [];
-  const pendKey = (p, b) => `${p.video}|${p.size}|${Math.round(b.t * 10)}`;
+  const pendKey = (p, b) => `${p.key_video || p.video}|${p.size}|${Math.round(b.t * 10)}`;
   function pendingLeft(p) {
     const saved = new Set((recCache || []).map(r => r.vkey).filter(Boolean));
     return p.battles.filter(b => !saved.has(pendKey(p, b)));
@@ -2894,7 +2894,7 @@ function initApp() {
     let draft = {};   // 저장 전에 화면을 벗어나도 입력한 이름 유지 (이 브라우저에만)
     try { draft = JSON.parse(localStorage.getItem('gwPendingDraft:' + p.id) || '{}'); } catch (e) {}
     groups.forEach((g, gi) => { if (draft[gi] !== undefined && g.members.length) { g.hero = draft[gi] || null; g.guess = null; } g.gi = gi; });
-    recVid = { battles, groups: live, fileKey: `${p.video}|${p.size}`, pendingId: p.id };
+    recVid = { battles, groups: live, fileKey: `${p.key_video || p.video}|${p.size}`, pendingId: p.id };
     document.getElementById('recVideoStatus').textContent = `${p.video}: ${battles.length}판. 노란 '추정' 표시가 있는 이름은 제가 아이콘을 보고 채운 것이라 확인해 주세요.`;
     renderRecVideo();
     document.getElementById('recVideoOut').scrollIntoView({ behavior: 'smooth', block: 'start' });

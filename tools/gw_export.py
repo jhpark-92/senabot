@@ -80,11 +80,11 @@ def jpg(p):
 used, out = set(), []
 for b in D['battles']:
     ti = next((i for i, t in enumerate(merged) if t['t0'] - 1.0 <= b['t'] <= t['t1'] + 0.6), None)
-    if ti is not None and ti in used:      # 같은 리플레이가 두 번 잡힌 것
-        continue
+    # 중복 판정은 분석기가 함(덱·두 프로필이 같을 때만). 정답 구간이 여러 판에 걸치면 첫 판에만 글자 인식 승패를 씀
+    first = ti is not None and ti not in used
     if ti is not None:
         used.add(ti)
-    ocr = ti is not None and merged[ti]['res']
+    ocr = first and merged[ti]['res']
     out.append({'t': b['t'], 'result': merged[ti]['res'] if ocr else b['result'], 'src': 'ocr' if ocr else ('video' if b['result'] else 'none'),
                 'video_result': b['result'], 'video_unsure': bool(b.get('unsure')),
                 'att': [[x['g'], x['line'], x['col']] for x in b['att']], 'def': [[x['g'], x['line'], x['col']] for x in b['def']]})

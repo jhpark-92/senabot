@@ -126,7 +126,7 @@
    * 리플레이는 직전에 짝지은 행 바로 다음부터 두 프로필이 맞는 행과 짝짓는다(같은 두 사람 행이 여러 개여도 순서로 구분).
    * 순서로 안 맞으면 화면에 보이는 행 중 안 쓴 행, 그래도 애매하면 unsure(글자 인식으로 확인). */
   // 기준값: 실제 녹화 영상(150판) 장면 기록으로 맞춤 — 승패 133/136, 틀린 3판은 모두 '확인' 표시, 확인 표시 4판
-  const P = { rowSame: 0.6, seqMax: 1.2, seqSure: 1.4, seqLook: 8, visMax: 2.4, visSure: 1.8, visTie: 0.15, stillPx: 3 };
+  const P = { dupAvatar: 0.3, rowSame: 0.6, seqMax: 1.2, seqSure: 1.4, seqLook: 8, visMax: 2.4, visSure: 1.8, visTie: 0.15, stillPx: 3 };
   function sig(v) { const o = new Float32Array(Math.ceil(v.length / 7)); for (let i = 0, k = 0; i < v.length; i += 7, k++) o[k] = v[i]; return o; }
   function makeMatcher(opt) {
     const Q = Object.assign({}, P, opt || {});
@@ -153,8 +153,11 @@
     function finish() {
       if (!cur || cur.n < 2) { cur = null; return; }   // 한 장만 보인 팝업은 여는 중 장면일 수 있어 버림
       const p = cur.best;
-      const prev = out[out.length - 1];                 // 같은 리플레이를 바로 다시 연 경우 한 판으로
-      if (prev && cur.t - prev.t < 4 && iconsSame(prev.att, p.att, 0.4) && iconsSame(prev.def, p.def, 0.4)) { cur = null; return; }
+      // 같은 리플레이를 다시 연 경우 한 판으로: 양쪽 덱과 두 프로필 사진이 모두 같으면 중복
+      // (덱만 같고 사람이 다르면 다른 판 — 같은 덱끼리 붙는 일은 흔함)
+      const dupOf = out.find(o => o.aa && iconsSame(o.att, p.att, 0.4) && iconsSame(o.def, p.def, 0.4)
+        && dist(o.aa, p.attAvatar) < Q.dupAvatar && dist(o.da, p.defAvatar) < Q.dupAvatar);
+      if (dupOf) { dupOf.reopened = (dupOf.reopened || 0) + 1; cur = null; return; }
       const D = e => dist(p.attAvatar, e.att) + dist(p.defAvatar, e.def);
       let pick = null, unsure = true, how = '';
       for (let i = lastIdx + 1; i < Math.min(seq.length, lastIdx + Q.seqLook); i++) {     // 1) 순서
@@ -170,7 +173,7 @@
         }
       }
       if (pick) { seq[pick.i].used = true; lastIdx = pick.i; }
-      const b = { t: cur.t, att: p.att, def: p.def, result: pick ? seq[pick.i].result : null, unsure: !pick || unsure, matchScore: pick ? pick.d : null, how };
+      const b = { t: cur.t, att: p.att, def: p.def, result: pick ? seq[pick.i].result : null, unsure: !pick || unsure, matchScore: pick ? pick.d : null, how, aa: p.attAvatar, da: p.defAvatar };
       if (b.unsure && cur.frame && cur.frame.encode && lastList && lastList.frame && lastList.frame.encode) {
         b.popupImg = cur.frame.encode([150, 270, 560, 340], 560);
         b.listImg = lastList.frame.encode([235, 140, 1105, 800], 900);
