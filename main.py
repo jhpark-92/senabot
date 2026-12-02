@@ -134,6 +134,55 @@ def merge_gw_seed():
             print(f"[gw seed] {seed_name} 합치기 실패: {e}")
 
 
+def apply_gw_fixes():
+    """
+    잘못 붙인 아이콘 이름 바로잡기(gw_fixes_seed.json): 지정한 판(vkey)의 해당 칸 영웅과,
+    사전에서 같은 아이콘(특징값이 가까운 것)의 이름을 바꾼다. 적용한 수정 id는 기록해서 한 번만.
+    """
+    if not os.path.exists("gw_fixes_seed.json"):
+        return
+    try:
+        with open("gw_fixes_seed.json", "r", encoding="utf-8") as f:
+            fixes = json.load(f)
+        done_path = path("gw_fixes_applied.json")
+        done = json.load(open(done_path, encoding="utf-8")) if os.path.exists(done_path) else []
+        todo = [x for x in fixes if x.get("id") not in done]
+        if not todo:
+            return
+        def _load(name):   # 서버 시작 중이라 아래쪽 load_gw_* 함수가 아직 없음 → 파일 직접
+            fp = path(name)
+            return json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else []
+        recs = _load("gw_records.json")
+        icons = _load("gw_icons.json")
+        by_vkey = {r.get("vkey"): r for r in recs if r.get("vkey")}
+        for fx in todo:
+            n_rec = n_ic = 0
+            for rf in fx.get("records", []):
+                r = by_vkey.get(rf["vkey"])
+                if r and rf["side"] in ("attack", "defense") and rf["idx"] < len(r[rf["side"]]) and r[rf["side"]][rf["idx"]] == rf["from"]:
+                    r[rf["side"]][rf["idx"]] = rf["to"]
+                    n_rec += 1
+            for icf in fx.get("icons", []):
+                refs = [[v / 25 for v in vec] for vec in icf["vecs"]]
+                for ic in icons:
+                    if ic.get("hero") != icf["from"] or len(ic.get("vec", [])) != len(refs[0]):
+                        continue
+                    v = [x / 25 for x in ic["vec"]]
+                    if min(sum((a - b) ** 2 for a, b in zip(v, ref)) / len(v) for ref in refs) < icf.get("th", 0.35):
+                        ic["hero"] = icf["to"]
+                        n_ic += 1
+            print(f"[gw fix] {fx['id']}: 전적 {n_rec}칸, 아이콘 {n_ic}개 수정")
+            done.append(fx["id"])
+        with open(path("gw_records.json"), "w", encoding="utf-8") as f:
+            json.dump(recs, f, ensure_ascii=False, indent=1)
+        with open(path("gw_icons.json"), "w", encoding="utf-8") as f:
+            json.dump(icons, f, ensure_ascii=False)
+        with open(done_path, "w", encoding="utf-8") as f:
+            json.dump(done, f)
+    except Exception as e:
+        print(f"[gw fix] 실패: {e}")
+
+
 def merge_guide_seed():
     """
     저장소의 guide_structured.json(카운터 카드 데이터)을 Volume의 guide_data.json에 합친다.
@@ -258,6 +307,7 @@ def ensure_data_files():
 
     merge_hero_seed()
     merge_gw_seed()
+    apply_gw_fixes()
     run_guide_migrations()   # 덱 이름 정리/중복 합치기 (시드 병합보다 먼저 — 옛 이름 덱이 되살아나지 않게)
     merge_guide_seed()
 
