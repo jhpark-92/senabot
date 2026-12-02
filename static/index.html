@@ -609,6 +609,7 @@
       <div class="tab" data-group="raid" data-view="raid-돌발레이드">돌발레이드</div>
       <div class="tab" data-group="info" data-view="heroes">영웅 도감</div>
       <div class="tab" data-group="info" data-view="rules">전투 판정</div>
+      <div class="tab" data-group="info" data-view="icons">아이콘 사전</div>
       <div class="tab" data-group="corrections" data-view="corrections">정정 내역</div>
       <div class="tab" data-group="admin" data-view="memo">메모장</div>
       <div class="tab" data-group="admin" data-view="admin">사용자 관리</div>
@@ -775,9 +776,7 @@
         </div>
         <button class="save-btn" id="recAddBtn" style="margin-top:0;">+ 전적 입력</button>
         <button class="save-btn" id="recVideoBtn" style="margin-top:0;">영상으로 입력</button>
-        <button class="save-btn" id="recIconsBtn" style="margin-top:0;">아이콘 사전</button>
       </div>
-      <div class="rec-form" id="recIcons"></div>
       <div class="rec-form" id="recVideo">
         <div style="font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;">
           길드전 <b>전투 기록</b> 화면을 녹화한 영상을 고르세요. 목록에서 판마다 <b>리플레이(▶)</b>를 눌러 양쪽 덱이 보이게 찍어야 그 판이 들어갑니다.
@@ -818,6 +817,17 @@
         </div>
         <div class="gw-detail-card" id="recDetail"><div class="detail-empty">왼쪽에서 덱을 선택하세요</div></div>
       </div>
+    </section>
+
+    <!-- ---------- 아이콘 사전 탭 (게임 정보): 영상 입력용 게임 아이콘 → 영웅 ---------- -->
+    <section id="view-icons" class="view">
+      <div class="gw-head">
+        <div>
+          <h2 class="gw-title">아이콘 사전</h2>
+          <p class="gw-desc">길드전 영상 입력 때 이름 붙인 게임 아이콘입니다. 다음 영상부터 이 사전으로 영웅을 자동 인식합니다. 잘못 붙은 아이콘을 눌러 고른 뒤 이름을 바꾸거나 지우세요. (사전만 고쳐지고, 이미 저장한 전적의 영웅 이름은 그대로입니다.)</p>
+        </div>
+      </div>
+      <div class="rec-form open" id="recIcons"></div>
     </section>
 
     <!-- ---------- 정정 내역 탭 (통합 이력) ---------- -->
@@ -1170,6 +1180,7 @@ function initApp() {
       if (view === 'gwrecords') loadRecords();
       if (view === 'heroes') loadHeroes();
       if (view === 'rules') loadBattleRules();
+      if (view === 'icons') { renderRecIcons(); loadRecIcons(); }
       if (view === 'corrections') loadCorrections();
       if (view === 'raid-강림') loadRaidList('강림');
       if (view === 'raid-돌발레이드') loadRaidList('돌발레이드');
@@ -2717,9 +2728,7 @@ function initApp() {
     recIconList.forEach(x => (by[x.hero] = by[x.hero] || []).push(x));
     const q = recIconQ.trim(), qh = q ? recHeroOne(q) : null;
     const names = Object.keys(by).filter(h => !q || h === qh || h.includes(q)).sort((a, b) => a.localeCompare(b, 'ko'));
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.6;">영상 입력 때 이름 붙인 아이콘입니다 (영웅 ${Object.keys(by).length}명 · 아이콘 ${recIconList.length}개). 잘못 붙은 아이콘을 눌러 고른 뒤 이름을 바꾸거나 지우세요.<br>사전만 고쳐지고, 이미 저장한 전적의 영웅 이름은 그대로입니다.</div>
-        <button type="button" class="rec-x" id="recIconsClose" style="padding:6px 14px;">닫기 ✕</button></div>
+    box.innerHTML = `<div style="font-size:12.5px;color:var(--text-dim);margin-bottom:6px;">영웅 ${Object.keys(by).length}명 · 아이콘 ${recIconList.length}개</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;position:sticky;top:0;background:var(--panel);padding:6px 0;z-index:2;">
         <input type="text" id="recIconQ" value="${esc(q)}" placeholder="영웅 이름으로 찾기" style="width:150px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 10px;">
         <span style="font-size:12.5px;">선택 <b>${recIconSel.size}</b>개</span>
@@ -2735,7 +2744,6 @@ function initApp() {
           <span style="display:flex;gap:6px;align-items:center;color:var(--text-dim);font-size:11.5px;">${by[h].length}개<button type="button" class="rec-x" data-selall="${esc(h)}" style="padding:2px 8px;font-size:11px;">전체 선택</button></span></div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;">${by[h].map(x => `<img class="rec-icon" data-icid="${esc(x.id)}" src="${x.thumb || ''}" title="${esc(h)} · ${esc(x.created_by || '')} ${esc(x.created_at || '')}"
           style="cursor:pointer;outline:${recIconSel.has(x.id) ? '3px solid #f0b95c' : '1px solid transparent'};outline-offset:1px;">`).join('')}</div></div>`).join('') || '<div class="detail-empty" style="padding:16px;">아이콘이 없습니다.</div>'}</div>`;
-    box.querySelector('#recIconsClose').addEventListener('click', () => box.classList.remove('open'));
     const qi = box.querySelector('#recIconQ');
     qi.addEventListener('input', () => { recIconQ = qi.value; renderRecIcons(); const n = document.getElementById('recIconQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
     box.querySelectorAll('[data-icid]').forEach(im => im.addEventListener('click', () => { const id = im.dataset.icid; recIconSel.has(id) ? recIconSel.delete(id) : recIconSel.add(id); renderRecIcons(); }));
@@ -2759,10 +2767,6 @@ function initApp() {
     });
     box.querySelector('#recIconDelete').addEventListener('click', () => { if (confirm(`선택한 아이콘 ${recIconSel.size}개를 사전에서 지울까요?`)) send(''); });
   }
-  document.getElementById('recIconsBtn').addEventListener('click', () => {
-    const box = document.getElementById('recIcons');
-    if (box.classList.toggle('open')) { renderRecIcons(); loadRecIcons(); }
-  });
   function recHeroOne(text) {
     const q = normalizeHeroQuery(text);
     if (!q) return null;
