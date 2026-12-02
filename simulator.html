@@ -40,11 +40,11 @@
   .banner .dmg{font-size:24px;font-weight:800;color:#ff8fb3;font-variant-numeric:tabular-nums;}
   .banner .s2{font-size:12px;color:var(--sub);}
   /* 편성판 */
-  .board{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;}
-  .rowlab{font-size:11px;color:var(--sub);writing-mode:vertical-rl;text-align:center;letter-spacing:.2em;}
-  .line{display:flex;gap:8px;flex-wrap:wrap;padding:8px;border:1px dashed var(--line);border-radius:10px;flex:1;min-width:0;}
-  .line .lt{width:100%;font-size:11px;color:var(--sub);}
-  .slot{width:112px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px;text-align:center;cursor:pointer;position:relative;}
+  .board{display:flex;flex-direction:column;gap:8px;}
+  .line{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;}
+  .line .lt{width:44px;flex-shrink:0;align-self:center;font-size:12px;font-weight:700;color:var(--sub);text-align:center;}
+  @media(max-width:600px){.line .lt{width:100%;text-align:left;} .line{justify-content:flex-start;}}
+  .slot{width:132px;min-height:142px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px;text-align:center;cursor:pointer;position:relative;}
   .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(224,178,107,.35);}
   .slot.drop{border-color:#2f9e5b;}
   .slot .no{position:absolute;top:4px;left:6px;font-size:11px;color:var(--gold2);font-weight:800;}
@@ -52,7 +52,8 @@
   .face{width:64px;height:64px;border-radius:10px;object-fit:cover;object-position:center top;border:2px solid var(--line);background:var(--panel);display:block;margin:2px auto 4px;}
   .face.ph{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;}
   .slot .nm{font-size:12.5px;font-weight:700;}
-  .badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#2b3245;color:#cfd5e6;margin:2px 1px 0;}
+  .slot .bdg{white-space:nowrap;}
+  .badge{display:inline-block;font-size:10px;padding:1px 5px;border-radius:5px;background:#2b3245;color:#cfd5e6;margin:2px 1px 0;}
   .badge.v{background:#173d2a;color:#8de0ad;} .badge.a{background:#3a2a52;color:#d7b6ff;} .badge.w{background:#3b2f17;color:#f0c46a;}
   .hpbar{height:6px;background:#2a2f3d;border-radius:3px;overflow:hidden;margin-top:4px;position:relative;}
   .hpbar i{display:block;height:100%;background:#4cc274;}
@@ -331,7 +332,7 @@ function renderBoard(hpMap){
   const front = [0,1,2,3,4].filter(i => f.def[i + 1]), back = [0,1,2,3,4].filter(i => !f.def[i + 1]);
   const card = i => {
     const m = ST.team[i];
-    if (!m) return `<div class="slot ${i===selSlot?'sel':''}" data-slot="${i}" draggable="false"><span class="no">${i+1}</span><span class="face ph" style="background:var(--panel);border:1px dashed var(--line);color:var(--sub)">+</span><div class="nm" style="color:var(--sub)">영웅 넣기</div><div class="bon">${slotBonus(i)}</div></div>`;
+    if (!m) return `<div class="slot ${i===selSlot?'sel':''}" data-slot="${i}" draggable="false"><span class="no">${i+1}</span><span class="face ph" style="background:var(--panel);border:1px dashed var(--line);color:var(--sub)">+</span><div class="nm" style="color:var(--sub)">영웅 넣기</div><div class="bon">${slotBonus(i).split(' · ')[1]}</div></div>`;
     const raw = HERO[m.name] && HERO[m.name].raw;
     const verified = E.OVERRIDES[m.name] && (m.awakened || !E.OVERRIDES[m.name].awakenedBase);
     let hp = '';
@@ -339,8 +340,8 @@ function renderBoard(hpMap){
     const dead = hpMap && hpMap[m.name] && hpMap[m.name].dead;
     return `<div class="slot ${i===selSlot?'sel':''} ${dead?'dead':''}" data-slot="${i}" draggable="true"><span class="no">${i+1}</span>${faceHtml(m.name)}
       <div class="nm">${m.name}</div>
-      <div>${raw?`<span class="badge">${TYPE_KO[raw.type]||raw.type}</span>`:''}${m.awakened?'<span class="badge a">각성</span>':''}${verified?'<span class="badge v">실측</span>':''}${m.guess?'<span class="badge w">스탯 입력</span>':''}</div>
-      <div class="bon">${slotBonus(i)}</div>${hp}</div>`;
+      <div class="bdg">${raw?`<span class="badge">${TYPE_KO[raw.type]||raw.type}</span>`:''}${m.awakened?'<span class="badge a">각성</span>':''}${verified?'<span class="badge v">실측</span>':''}${m.guess?'<span class="badge w">스탯 입력</span>':''}</div>
+      <div class="bon">${slotBonus(i).split(' · ')[1]}</div>${hp}</div>`;
   };
   document.getElementById('board').innerHTML = `<div class="line"><div class="lt">앞줄</div>${front.map(card).join('')}</div><div class="line"><div class="lt">뒷줄</div>${back.map(card).join('')}</div>`;
   document.querySelectorAll('#board [data-slot]').forEach(el => {
