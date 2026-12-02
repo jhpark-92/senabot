@@ -959,6 +959,37 @@ def delete_gw_icon(icon_id: str, body: DeckDelete):
     save_gw_icons([x for x in data if x.get("id") != icon_id])
     return {"message": "삭제했습니다."}
 
+# ---- 확인 대기 영상: Mac에서 분석해 git에 넣은 결과(gw_pending_seed.json)를 사이트에서 확인 후 저장 ----
+@app.get("/gw-pending")
+def get_gw_pending():
+    """아직 저장하지 않은 분석 영상 목록."""
+    try:
+        with open("gw_pending_seed.json", "r", encoding="utf-8") as f:
+            items = json.load(f)
+    except FileNotFoundError:
+        return {"items": []}
+    try:
+        with open(path("gw_pending_done.json"), "r", encoding="utf-8") as f:
+            done = set(json.load(f))
+    except FileNotFoundError:
+        done = set()
+    return {"items": [x for x in items if x.get("id") not in done]}
+
+@app.post("/gw-pending/{pending_id}/done")
+def done_gw_pending(pending_id: str, body: DeckDelete):
+    """확인 대기 영상을 저장 완료로 표시."""
+    check_login(body.username, body.password)
+    try:
+        with open(path("gw_pending_done.json"), "r", encoding="utf-8") as f:
+            done = json.load(f)
+    except FileNotFoundError:
+        done = []
+    if pending_id not in done:
+        done.append(pending_id)
+    with open(path("gw_pending_done.json"), "w", encoding="utf-8") as f:
+        json.dump(done, f)
+    return {"message": "완료로 표시했습니다."}
+
 @app.delete("/gw-records/{record_id}")
 def delete_gw_record(record_id: str, body: DeckDelete):
     """전적 한 판 삭제. 올린 사람 또는 관리자만."""

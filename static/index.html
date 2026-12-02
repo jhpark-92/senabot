@@ -770,6 +770,7 @@
           <button class="save-btn" id="recVideoRun" style="margin-top:0;">분석</button>
           <span id="recVideoStatus" style="font-size:12.5px;color:var(--text-dim);"></span>
         </div>
+        <div id="recPending"></div>
         <div class="rec-prog" id="recVideoProg" style="display:none;"><i></i></div>
         <div id="recVideoOut"></div>
       </div>
@@ -2478,6 +2479,8 @@ function initApp() {
     if (!guideDataCache) { try { guideDataCache = (await (await fetch('/guide')).json()).guide_data; } catch (e) { guideDataCache = {}; } }
     try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = []; }
     renderRecords();
+    try { recPending = (await (await fetch('/gw-pending')).json()).items || []; } catch (e) { recPending = []; }
+    renderPending();
   };
 
   /* 승률 하한(윌슨 95%): 판 수가 적으면 낮게 → 추천순 기준 */
@@ -2747,7 +2750,7 @@ function initApp() {
       <div class="nm ${ic3.every(iconHero) ? '' : 'q'}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
     out.innerHTML = `${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
       <div class="rec-unk">${groups.map((g, k) => `<div class="rec-unk-item ${g.hero ? 'done' : ''}">
-        <div class="imgs">${g.members.slice(0, 3).map(ic => `<img class="rec-icon" src="${ic.thumb || ''}">`).join('')}<span>${g.members.length}번 나옴</span></div>
+        <div class="imgs">${(g.icons && g.icons.length ? g.icons.map(x => x.img) : g.members.slice(0, 3).map(ic => ic.thumb || '')).map(u => `<img class="rec-icon" src="${u}">`).join('')}<span>${g.members.length}번 나옴</span>${g.hero && g.guess === g.hero ? '<span style="color:#f0b95c;font-weight:700;">추정</span>' : ''}</div>
         <input type="text" data-grp="${k}" list="recHeroList" value="${esc(g.hero || '')}" placeholder="누구인가요?"></div>`).join('')}</div>
       <datalist id="recHeroList">${Object.keys(getHeroAliasMap()).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
       <div class="gw-section-title">찾은 판 <span>저장할 판 ${ready.length}/${battles.length} · 체크를 풀면 빼고 저장 · 승패는 눌러서 고칠 수 있음</span></div>
@@ -2763,7 +2766,7 @@ function initApp() {
         <span id="recVideoSaveSt" style="font-size:12.5px;color:var(--text-dim);">${left ? `이름을 고르지 않은 아이콘 ${left}종이 있는 판은 저장되지 않습니다.` : ''}</span></div>` : ''}`;
     out.querySelectorAll('[data-grp]').forEach(inp => inp.addEventListener('change', () => {
       const g = groups[+inp.dataset.grp], h = recHeroOne(inp.value);
-      g.hero = h; if (!h && inp.value.trim()) alert(`"${inp.value}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.`);
+      g.hero = h; g.guess = null; if (!h && inp.value.trim()) alert(`"${inp.value}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.`);
       renderRecVideo();
     }));
     out.querySelectorAll('[data-use]').forEach(c => c.addEventListener('change', () => { battles[+c.dataset.use].use = c.checked; renderRecVideo(); }));
@@ -2781,7 +2784,8 @@ function initApp() {
     try {
       // 새로 이름 붙인 아이콘을 사전에 (묶음마다 최대 3개)
       const icons = [];
-      groups.filter(g => g.hero).forEach(g => g.members.slice(0, 3).forEach(ic => icons.push({ hero: g.hero, vec: GwVideo.quantize(ic.vec), thumb: ic.thumb || '' })));
+      groups.filter(g => g.hero).forEach(g => (g.icons && g.icons.length ? g.icons.map(x => ({ vec: x.vec, thumb: x.img })) : g.members.slice(0, 3).map(ic => ({ vec: GwVideo.quantize(ic.vec), thumb: ic.thumb || '' })))
+        .forEach(x => icons.push({ hero: g.hero, vec: x.vec, thumb: x.thumb })));
       if (icons.length) {
         const r = await fetch('/gw-icons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, icons }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || '아이콘 저장 실패');
@@ -2794,8 +2798,42 @@ function initApp() {
       if (!res.ok) throw new Error(data.detail || '저장 실패');
       recCache = (recCache || []).concat(data.records || []);
       st.textContent = data.message; st.style.color = '#7fd88f';
+      if (recVid.pendingId && ready.length === battles.filter(b => b.use).length) {
+        await fetch(`/gw-pending/${encodeURIComponent(recVid.pendingId)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+        recPending = recPending.filter(p => p.id !== recVid.pendingId); renderPending();
+      }
       renderRecords();
     } catch (e) { st.textContent = e.message || String(e); st.style.color = '#f87171'; }
+  }
+
+  /* ---- 확인 대기 영상 (Mac에서 분석해 둔 결과) ---- */
+  let recPending = [];
+  function renderPending() {
+    const el = document.getElementById('recPending');
+    if (!el) return;
+    if (recPending.length) document.getElementById('recVideo').classList.add('open');
+    el.innerHTML = recPending.map((p, i) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--gold-dim);border-radius:8px;background:var(--bg);">
+      <b style="color:var(--gold)">확인 대기</b><span>${esc(p.video)} · ${p.battles.length}판 · 아이콘 ${p.groups.length}종 (추정 이름 ${p.groups.filter(g => g.hero).length}종 채워둠)</span>
+      <button class="save-btn" data-pend="${i}" style="margin-top:0;">열어서 확인</button></div>`).join('');
+    el.querySelectorAll('[data-pend]').forEach(b => b.addEventListener('click', () => openPending(recPending[+b.dataset.pend])));
+  }
+  async function openPending(p) {
+    await ensureHeroes();
+    const lib = ((await (await fetch('/gw-icons')).json()).icons || []).map(e => ({ hero: e.hero, vec: GwVideo.dequantize(e.vec) }));
+    const groups = p.groups.map(g => ({ hero: null, guess: g.hero || null, members: [], icons: g.icons || [] }));
+    const battles = p.battles.map((b, i) => {
+      const mk = ([gi, line, col]) => { const G = groups[gi], r = G.icons[0] || { vec: [], img: '' };
+        const ic = { vec: GwVideo.dequantize(r.vec), thumb: r.img, line, col, group: G, sample: G.icons };
+        const m = GwVideo.identify(ic.vec, lib); ic.hero = m && !m.weak ? m.hero : null;
+        if (!ic.hero) G.members.push(ic); return ic; };
+      return { t: b.t, result: b.result, unsure: b.src !== 'ocr', use: true, idx: i, att: b.att.map(mk), def: b.def.map(mk) };
+    });
+    const live = groups.filter(g => g.members.length);
+    live.forEach(g => { if (g.guess && getHeroAliasMap()[g.guess]) g.hero = g.guess; });
+    recVid = { battles, groups: live, fileKey: `${p.video}|${p.size}`, pendingId: p.id };
+    document.getElementById('recVideoStatus').textContent = `${p.video}: ${battles.length}판. 노란 '추정' 표시가 있는 이름은 제가 아이콘을 보고 채운 것이라 확인해 주세요.`;
+    renderRecVideo();
+    document.getElementById('recVideoOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* -------------------- 5. 정정 내역 (통합 이력) -------------------- */

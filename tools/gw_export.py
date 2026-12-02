@@ -4,8 +4,51 @@
 import json, subprocess, os
 
 W = '/tmp/sena_gw'
+VIDEO = os.path.expanduser('~/Sena_Bot/data/길드전/길드전 공격 기록.mp4')
+
+# 1) 최신 분석 코드(origin/main)로 영상을 다시 분석
+os.makedirs(f'{W}/js', exist_ok=True)
+with open(f'{W}/js/gw_video.js', 'w') as f:
+    f.write(subprocess.run(['git', 'show', 'origin/main:static/gw_video.js'], capture_output=True, text=True, check=True).stdout)
+RUN2 = r"""
+const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
+const G = require('./gw_video.js');
+const file = process.argv[2], fps = 2.5, OUT = '/tmp/sena_gw/seed';
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT + '/ic', { recursive: true });
+const [W, H] = execFileSync('ffprobe', ['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0', file]).toString().trim().split(',').map(Number);
+let n = 0;
+function crop(frame, box) {
+  const kx = frame.width / G.BW, ky = frame.height / G.BH, x0 = box[0]*kx, y0 = box[1]*ky, w = box[2]*kx, h = box[3]*ky, S = 64, buf = Buffer.alloc(S*S*3);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x = Math.floor(x0+(i+0.5)*w/S), y = Math.floor(y0+(j+0.5)*h/S), k = (y*frame.width+x)*4; buf[(j*S+i)*3]=frame.data[k]; buf[(j*S+i)*3+1]=frame.data[k+1]; buf[(j*S+i)*3+2]=frame.data[k+2]; }
+  const p = OUT + '/ic/' + String(n++).padStart(5, '0') + '.ppm';
+  fs.writeFileSync(p, Buffer.concat([Buffer.from('P6\n64 64\n255\n'), buf])); return p;
+}
+async function* frames() {
+  const size = W*H*4; const ff = spawn('ffmpeg', ['-v','error','-i', file, '-vf', 'fps='+fps, '-f','rawvideo','-pix_fmt','rgba','-']);
+  let buf = Buffer.alloc(0), i = 0;
+  for await (const chunk of ff.stdout) { buf = Buffer.concat([buf, chunk]); while (buf.length >= size) { const data = Buffer.from(buf.subarray(0, size)); buf = buf.subarray(size); const frame = { width: W, height: H, data }; frame.crop = b => crop(frame, b); yield { t: i++/fps, frame }; } }
+}
+(async () => {
+  const out = await G.analyze(frames());
+  const icons = out.flatMap(b => [...b.att, ...b.def]); const groups = G.clusterUnknown(icons);
+  groups.forEach((g, gi) => g.members.forEach(ic => { ic.g = gi; }));
+  const pack = a => ({ g: a.g, line: a.line, col: a.col, vec: G.quantize(a.vec), img: a.thumb });
+  fs.writeFileSync(OUT + '/battles.json', JSON.stringify({ size: fs.statSync(file).size, name: file.split('/').pop(),
+    battles: out.map(b => ({ t: b.t, result: b.result, unsure: b.unsure, att: b.att.map(pack), def: b.def.map(pack) })),
+    groups: groups.map(g => ({ n: g.members.length })) }));
+  console.log('analysis: battles', out.length, 'groups', groups.length);
+})();
+"""
+with open(f'{W}/js/run2.js', 'w') as f:
+    f.write(RUN2)
+subprocess.run(['node', 'run2.js', VIDEO], cwd=f'{W}/js', check=True)
+
 D = json.load(open(f'{W}/seed/battles.json'))
 C = json.load(open(f'{W}/clean.json'))
+import shutil
+shutil.rmtree(f'{W}/export', ignore_errors=True)
 os.makedirs(f'{W}/export/ic', exist_ok=True)
 
 # 글자 인식으로 닉네임까지 맞춘 승패(정답)를 리플레이 시각으로 연결

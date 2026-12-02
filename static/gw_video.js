@@ -57,19 +57,19 @@
     const panel = [stats(f, 180, 440, 300, 6), stats(f, 950, 440, 150, 6), stats(f, 400, 640, 500, 10)];
     return bar.every(s => s.lum < 90) && panel.every(s => s.lum > 185);
   }
-  // 다섯 칸 중 아이콘이 있는 세 칸 (팀은 늘 3명): 칸마다 뒷줄/앞줄 중 더 진한 쪽 점수, 상위 3칸
+  // 다섯 칸 중 아이콘이 있는 세 칸 (팀은 늘 3명). 뒷줄(B) 아이콘은 y~y+82, 앞줄(F)은 y+49~y+131이라
+  // 두 줄이 겹치는 가운데는 피하고, 뒷줄만 덮는 윗부분과 앞줄만 덮는 아랫부분을 비교해 줄을 정한다.
   function popupSlots(f, side) {
+    const yt = TEAM_Y[side];
+    const score = s => s.sat + Math.max(0, 225 - s.lum);          // 빈 칸은 밝은 회색(채도 낮음)
     const cols = SLOT_X.map((x, c) => {
-      let best = null;
-      [['B', TEAM_Y[side]], ['F', TEAM_Y[side] + 49]].forEach(([line, y]) => {
-        const s = stats(f, x + 6, y + 6, ICON - 12, ICON - 30);
-        const score = s.sat + Math.max(0, 225 - s.lum);      // 빈 칸은 밝은 회색(채도 낮음)
-        if (!best || score > best.score) best = { score, line, y };
-      });
-      return { col: c, line: best.line, x, y: best.y, score: best.score };
+      const top = score(stats(f, x + 10, yt + 2, ICON - 20, 34));      // 뒷줄 아이콘 얼굴 윗부분
+      const bot = score(stats(f, x + 10, yt + 92, ICON - 20, 34));     // 앞줄 아이콘 아랫부분(뒷줄 아이콘은 y+82에서 끝)
+      const line = top >= bot ? 'B' : 'F';
+      return { col: c, line, x, y: line === 'B' ? yt : yt + 49, score: Math.max(top, bot) };
     });
     const top = cols.slice().sort((a, b) => b.score - a.score);
-    if (top[2].score < 70 || top[3].score > top[2].score * 0.7) return [];
+    if (top[2].score < 60 || top[3].score > top[2].score * 0.7) return [];
     return top.slice(0, 3).sort((a, b) => a.col - b.col);
   }
   function iconFeature(f, x, y) { return feature(f, x + 8, y + 4, 54, 42, 18, 14); }   // 얼굴 부분 (배지·별·레벨 제외)
