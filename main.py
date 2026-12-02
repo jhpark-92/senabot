@@ -216,6 +216,7 @@ def ensure_data_files():
         "heroes.json": {},
         "calculator_data.json": {},
         "gw_records.json": [],
+        "gw_icons.json": [],
     }
     for filename, empty_value in defaults.items():
         dest = path(filename)
@@ -802,6 +803,7 @@ class GwRecordIn(BaseModel):
     defense: list[str]            # 방어덱 영웅 3명
     result: str                   # "win" | "lose" (공격 기준)
     date: str = ""                # YYYY-MM-DD, 비우면 오늘
+    vkey: str = ""                # 영상 입력: 같은 영상의 같은 판을 두 번 넣지 않게 하는 표시
 
 class GwRecordsCreate(BaseModel):
     records: list[GwRecordIn]
@@ -839,8 +841,12 @@ def add_gw_records(body: GwRecordsCreate):
         raise HTTPException(status_code=400, detail="추가할 전적이 없습니다.")
     today = datetime.now(KST).strftime("%Y-%m-%d")
     data = load_gw_records()
-    added = []
+    have = {r.get("vkey") for r in data if r.get("vkey")}
+    added, skipped = [], 0
     for r in body.records:
+        if r.vkey and r.vkey in have:
+            skipped += 1
+            continue
         if r.result not in ("win", "lose"):
             raise HTTPException(status_code=400, detail="결과는 win 또는 lose 입니다.")
         rec = {
@@ -853,11 +859,72 @@ def add_gw_records(body: GwRecordsCreate):
             "created_by": body.username,
             "created_at": now_kst(),
         }
+        if r.vkey:
+            rec["vkey"] = r.vkey
+            have.add(r.vkey)
         data.append(rec)
         added.append(rec)
     save_gw_records(data)
-    add_activity_log("save", body.username, f"길드전 전적 {len(added)}판 추가")
-    return {"message": f"{len(added)}판을 추가했습니다.", "records": added}
+    add_activity_log("save", body.username, f"길드전 전적 {len(added)}판 추가" + (" (영상)" if body.source == "video" else ""))
+    msg = f"{len(added)}판을 추가했습니다." + (f" 이미 들어간 {skipped}판은 건너뛰었습니다." if skipped else "")
+    return {"message": msg, "records": added}
+
+# ---- 영상 입력용 게임 아이콘 사전: 아이콘 특징값 → 영웅 ----
+class GwIconIn(BaseModel):
+    hero: str
+    vec: list[int]                # 아이콘 얼굴 부분 18×14 RGB 정규화 값(×25 정수)
+    thumb: str = ""               # 작은 아이콘 이미지 (data:image/jpeg;base64,...)
+
+class GwIconsCreate(BaseModel):
+    icons: list[GwIconIn]
+    username: str
+    password: str
+
+def load_gw_icons():
+    try:
+        with open(path("gw_icons.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_gw_icons(data):
+    with open(path("gw_icons.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+
+@app.get("/gw-icons")
+def get_gw_icons():
+    """영상 입력용 아이콘 사전."""
+    return {"icons": load_gw_icons()}
+
+@app.post("/gw-icons")
+def add_gw_icons(body: GwIconsCreate):
+    """영웅 이름을 붙인 게임 아이콘을 사전에 추가."""
+    check_login(body.username, body.password)
+    heroes = load_heroes()
+    data = load_gw_icons()
+    for ic in body.icons:
+        if ic.hero not in heroes:
+            raise HTTPException(status_code=400, detail=f"도감에 없는 영웅입니다: {ic.hero}")
+        if len(ic.vec) != 18 * 14 * 3 or len(ic.thumb) > 30000:
+            raise HTTPException(status_code=400, detail="아이콘 데이터 형식이 맞지 않습니다.")
+        data.append({"id": secrets.token_hex(6), "hero": ic.hero, "vec": ic.vec, "thumb": ic.thumb,
+                     "created_by": body.username, "created_at": now_kst()})
+    save_gw_icons(data)
+    add_activity_log("save", body.username, f"길드전 아이콘 {len(body.icons)}개 등록")
+    return {"message": f"아이콘 {len(body.icons)}개를 등록했습니다.", "count": len(data)}
+
+@app.delete("/gw-icons/{icon_id}")
+def delete_gw_icon(icon_id: str, body: DeckDelete):
+    """잘못 붙인 아이콘 하나 삭제. 등록한 사람 또는 관리자만."""
+    check_login(body.username, body.password)
+    data = load_gw_icons()
+    ic = next((x for x in data if x.get("id") == icon_id), None)
+    if not ic:
+        raise HTTPException(status_code=404, detail="없는 아이콘입니다.")
+    if ic.get("created_by") != body.username and body.username != "admin":
+        raise HTTPException(status_code=403, detail="등록한 사람이나 관리자만 지울 수 있습니다.")
+    save_gw_icons([x for x in data if x.get("id") != icon_id])
+    return {"message": "삭제했습니다."}
 
 @app.delete("/gw-records/{record_id}")
 def delete_gw_record(record_id: str, body: DeckDelete):

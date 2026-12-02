@@ -302,6 +302,20 @@
   .rec-wlbtn button { background: none; border: none; color: var(--text-dim); padding: 7px 12px; cursor: pointer; font-size: 13px; font-weight: 700; }
   .rec-wlbtn button.on.win { background: #2f5a3c; color: #bfeccc; } .rec-wlbtn button.on.lose { background: #6b3330; color: #f3c3bd; }
   .rec-x { background: none; border: 1px solid var(--border); color: var(--text-dim); border-radius: 6px; padding: 6px 9px; cursor: pointer; }
+  .rec-prog { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-top: 10px; }
+  .rec-prog i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+  .rec-icon { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+  .rec-unk { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+  .rec-unk-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .rec-unk-item.done { border-color: #2f5a3c; }
+  .rec-unk-item .imgs { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--text-dim); }
+  .rec-unk-item input { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 5px 7px; font-size: 12.5px; width: 100%; }
+  .rec-vb { display: grid; grid-template-columns: 26px 46px 1fr 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .rec-vb.off { opacity: .4; }
+  .rec-vb .deck { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; min-width: 0; }
+  .rec-vb .deck .nm { width: 100%; font-size: 11.5px; color: var(--text); }
+  .rec-vb .deck .nm.q { color: var(--warn, #f0b95c); }
+  @media (max-width: 768px) { .rec-vb { grid-template-columns: 22px 1fr; } .rec-vb .deck, .rec-vb .rec-wlbtn { grid-column: 2; } .rec-vb .tm { display: none; } }
   #recDetail .gw-section-title { flex-wrap: wrap; gap: 4px; }
   @media (max-width: 768px) { .rec-line { grid-template-columns: 1fr; } }
 
@@ -728,6 +742,20 @@
           <button type="button" class="gw-toggle-btn" data-recmode="attack">공격덱 기준</button>
         </div>
         <button class="save-btn" id="recAddBtn" style="margin-top:0;">+ 전적 입력</button>
+        <button class="save-btn" id="recVideoBtn" style="margin-top:0;">영상으로 입력</button>
+      </div>
+      <div class="rec-form" id="recVideo">
+        <div style="font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;">
+          길드전 <b>전투 기록</b> 화면을 녹화한 영상을 고르세요. 목록에서 판마다 <b>리플레이(▶)</b>를 눌러 양쪽 덱이 보이게 찍어야 그 판이 들어갑니다.
+          영상은 서버에 올라가지 않고 이 브라우저에서만 분석합니다. 처음 보는 영웅 아이콘은 한 번만 이름을 골라주면 다음부터 자동으로 알아봅니다.
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="file" id="recVideoFile" accept="video/*">
+          <button class="save-btn" id="recVideoRun" style="margin-top:0;">분석</button>
+          <span id="recVideoStatus" style="font-size:12.5px;color:var(--text-dim);"></span>
+        </div>
+        <div class="rec-prog" id="recVideoProg" style="display:none;"><i></i></div>
+        <div id="recVideoOut"></div>
       </div>
       <div class="rec-form" id="recForm">
         <div style="font-size:12.5px;color:var(--text-dim);margin-bottom:10px;">덱은 영웅 이름이나 줄임말로 입력하세요 (예: 선파이, 아쥬하, 카일 란드 칼헤론). 아래에 인식된 영웅이 보입니다.</div>
@@ -870,6 +898,7 @@
 
 </div>
 
+<script src="/static/gw_video.js"></script>
 <script>
 /* ============================================================
    1. 로그인 / 회원가입 처리
@@ -2567,6 +2596,130 @@ function initApp() {
     document.getElementById('recLines').innerHTML = ''; recAddLine();
     renderRecords();
   });
+
+  /* ---- 영상으로 입력 ---- */
+  let recVid = null;   // {battles, groups, fileKey}
+  document.getElementById('recVideoBtn').addEventListener('click', () => document.getElementById('recVideo').classList.toggle('open'));
+  function recHeroOne(text) {
+    const q = normalizeHeroQuery(text);
+    if (!q) return null;
+    const m = getHeroAliasMap();
+    if (m[q]) return q;
+    const hit = Object.keys(m).filter(h => m[h].includes(q));
+    if (hit.length === 1) return hit[0];
+    const pre = Object.keys(m).filter(h => m[h].some(a => a.startsWith(q)));
+    return pre.length === 1 ? pre[0] : null;
+  }
+  async function* recFrames(file, step, onDur) {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    await new Promise((ok, ng) => { v.onloadedmetadata = ok; v.onerror = () => ng(new Error('영상을 열 수 없습니다.')); });
+    onDur(v.duration);
+    const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const cc = document.createElement('canvas'); cc.width = 64; cc.height = 64;
+    const cctx = cc.getContext('2d');
+    try {
+      for (let t = 0.2; t < v.duration; t += step) {
+        await new Promise(ok => { v.onseeked = ok; v.currentTime = t; });
+        ctx.drawImage(v, 0, 0);
+        const img = ctx.getImageData(0, 0, cv.width, cv.height);
+        const frame = { width: cv.width, height: cv.height, data: img.data,
+          crop: box => { const kx = cv.width / GwVideo.BW, ky = cv.height / GwVideo.BH;
+            cctx.drawImage(cv, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, 64, 64); return cc.toDataURL('image/jpeg', 0.8); } };
+        yield { t, frame };
+      }
+    } finally { URL.revokeObjectURL(url); }
+  }
+  document.getElementById('recVideoRun').addEventListener('click', async () => {
+    const file = document.getElementById('recVideoFile').files[0];
+    const st = document.getElementById('recVideoStatus'), prog = document.getElementById('recVideoProg');
+    if (!file) { st.textContent = '영상을 먼저 고르세요.'; return; }
+    document.getElementById('recVideoRun').disabled = true;
+    prog.style.display = ''; st.textContent = '아이콘 사전 불러오는 중...';
+    try {
+      await ensureHeroes();
+      const lib = ((await (await fetch('/gw-icons')).json()).icons || []).map(e => ({ hero: e.hero, vec: GwVideo.dequantize(e.vec) }));
+      let dur = 1;
+      const battles = await GwVideo.analyze(recFrames(file, 0.4, d => { dur = d; }), t => {
+        prog.firstElementChild.style.width = Math.min(100, 100 * t / dur) + '%';
+        st.textContent = `분석 중 ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / ${Math.floor(dur / 60)}:${String(Math.floor(dur % 60)).padStart(2, '0')}`;
+      });
+      const unknown = [];
+      battles.forEach((b, i) => {
+        b.use = true; b.idx = i;
+        [...b.att, ...b.def].forEach(ic => { const m = GwVideo.identify(ic.vec, lib); ic.hero = m && !m.weak ? m.hero : null; if (!ic.hero) unknown.push(ic); });
+      });
+      const groups = GwVideo.clusterUnknown(unknown);
+      groups.forEach(g => g.members.forEach(ic => { ic.group = g; }));
+      recVid = { battles, groups, fileKey: `${file.name}|${file.size}` };
+      st.textContent = `리플레이 ${battles.length}판을 찾았습니다.` + (groups.length ? ` 처음 보는 아이콘 ${groups.length}종의 이름을 골라주세요.` : '');
+      renderRecVideo();
+    } catch (e) {
+      st.textContent = '분석 실패: ' + (e.message || e);
+    } finally { document.getElementById('recVideoRun').disabled = false; prog.style.display = 'none'; }
+  });
+  function iconHero(ic) { return ic.hero || (ic.group && ic.group.hero) || null; }
+  function renderRecVideo() {
+    const out = document.getElementById('recVideoOut');
+    if (!recVid) { out.innerHTML = ''; return; }
+    const { battles, groups } = recVid;
+    const left = groups.filter(g => !g.hero).length;
+    const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
+    const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const deck = ic3 => `<div class="deck">${ic3.map(ic => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')}">`).join('')}
+      <div class="nm ${ic3.every(iconHero) ? '' : 'q'}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
+    out.innerHTML = `${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
+      <div class="rec-unk">${groups.map((g, k) => `<div class="rec-unk-item ${g.hero ? 'done' : ''}">
+        <div class="imgs">${g.members.slice(0, 3).map(ic => `<img class="rec-icon" src="${ic.thumb || ''}">`).join('')}<span>${g.members.length}번 나옴</span></div>
+        <input type="text" data-grp="${k}" list="recHeroList" value="${esc(g.hero || '')}" placeholder="누구인가요?"></div>`).join('')}</div>
+      <datalist id="recHeroList">${Object.keys(getHeroAliasMap()).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
+      <div class="gw-section-title">찾은 판 <span>저장할 판 ${ready.length}/${battles.length} · 체크를 풀면 빼고 저장 · 승패는 눌러서 고칠 수 있음</span></div>
+      <div>${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
+        <input type="checkbox" data-use="${i}" ${b.use ? 'checked' : ''}>
+        <span class="tm" style="color:var(--text-dim)">${mmss(b.t)}</span>
+        ${deck(b.att)}${deck(b.def)}
+        <div class="rec-wlbtn"><button type="button" class="win ${b.result === 'win' ? 'on' : ''}" data-wl="${i}" data-r="win">승</button><button type="button" class="lose ${b.result === 'lose' ? 'on' : ''}" data-wl="${i}" data-r="lose">패</button></div>
+      </div>`).join('') || '<div class="detail-empty" style="padding:16px;">리플레이 화면을 찾지 못했습니다. 전투 기록에서 판마다 ▶를 눌러 덱이 보이게 녹화했는지 확인하세요.</div>'}</div>
+      ${battles.length ? `<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+        <button class="save-btn" id="recVideoSave" style="margin-top:0;" ${ready.length ? '' : 'disabled'}>${ready.length}판 저장</button>
+        <span id="recVideoSaveSt" style="font-size:12.5px;color:var(--text-dim);">${left ? `이름을 고르지 않은 아이콘 ${left}종이 있는 판은 저장되지 않습니다.` : ''}</span></div>` : ''}`;
+    out.querySelectorAll('[data-grp]').forEach(inp => inp.addEventListener('change', () => {
+      const g = groups[+inp.dataset.grp], h = recHeroOne(inp.value);
+      g.hero = h; if (!h && inp.value.trim()) alert(`"${inp.value}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.`);
+      renderRecVideo();
+    }));
+    out.querySelectorAll('[data-use]').forEach(c => c.addEventListener('change', () => { battles[+c.dataset.use].use = c.checked; renderRecVideo(); }));
+    out.querySelectorAll('[data-wl]').forEach(bt => bt.addEventListener('click', () => { battles[+bt.dataset.wl].result = bt.dataset.r; renderRecVideo(); }));
+    const sv = document.getElementById('recVideoSave');
+    if (sv) sv.addEventListener('click', recVideoSave);
+  }
+  async function recVideoSave() {
+    const st = document.getElementById('recVideoSaveSt');
+    const { username, password } = getAuth();
+    const { battles, groups, fileKey } = recVid;
+    const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
+    const bad = ready.find(b => new Set(b.att.map(iconHero)).size !== 3 || new Set(b.def.map(iconHero)).size !== 3);
+    if (bad) { st.textContent = `${Math.floor(bad.t / 60)}:${String(Math.floor(bad.t % 60)).padStart(2, '0')} 판: 한 덱에 같은 영웅이 두 번 들어갔습니다. 아이콘 이름을 확인하세요.`; return; }
+    try {
+      // 새로 이름 붙인 아이콘을 사전에 (묶음마다 최대 3개)
+      const icons = [];
+      groups.filter(g => g.hero).forEach(g => g.members.slice(0, 3).forEach(ic => icons.push({ hero: g.hero, vec: GwVideo.quantize(ic.vec), thumb: ic.thumb || '' })));
+      if (icons.length) {
+        const r = await fetch('/gw-icons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, icons }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || '아이콘 저장 실패');
+        groups.forEach(g => { if (g.hero) g.members.forEach(ic => { ic.hero = g.hero; }); });
+      }
+      const records = ready.map(b => ({ attack: b.att.map(iconHero), defense: b.def.map(iconHero), result: b.result, vkey: `${fileKey}|${Math.round(b.t * 10)}` }));
+      const res = await fetch('/gw-records', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, records, source: 'video' }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || '저장 실패');
+      recCache = (recCache || []).concat(data.records || []);
+      st.textContent = data.message; st.style.color = '#7fd88f';
+      renderRecords();
+    } catch (e) { st.textContent = e.message || String(e); st.style.color = '#f87171'; }
+  }
 
   /* -------------------- 5. 정정 내역 (통합 이력) -------------------- */
   window.loadCorrections = async function() {
