@@ -131,6 +131,8 @@
     const finish = () => {
       if (!cur || cur.n < 2) { cur = null; return; }   // 한 장만 보인 팝업은 여는 중 장면일 수 있어 버림
       const p = cur.best;
+      const prev = out[out.length - 1];                 // 같은 리플레이를 바로 다시 연 경우 한 판으로
+      if (prev && cur.t - prev.t < 4 && prev.att.every((x, i) => dist(x.vec, p.att[i].vec) < 0.4) && prev.def.every((x, i) => dist(x.vec, p.def[i].vec) < 0.4)) { cur = null; return; }
       let match = null;
       if (lastList) {
         // 두 프로필이 가장 닮은 행. 거의 같은 후보가 여럿이면(같은 사람이 같은 상대를 두 번 친 경우)
