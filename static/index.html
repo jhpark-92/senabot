@@ -308,7 +308,8 @@
   .rec-unk { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 14px; }
   .rec-unk-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
   .rec-unk-item.done { border-color: #2f5a3c; }
-  .rec-unk-item .imgs { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--text-dim); }
+  .rec-unk-item .imgs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); }
+  .rec-unk-item .imgs span { white-space: nowrap; }
   .rec-unk-item input { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 5px 7px; font-size: 12.5px; width: 100%; }
   .rec-vb { display: grid; grid-template-columns: 26px 46px 1fr 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
   .rec-vb.off { opacity: .4; }
@@ -2766,7 +2767,9 @@ function initApp() {
         <span id="recVideoSaveSt" style="font-size:12.5px;color:var(--text-dim);">${left ? `이름을 고르지 않은 아이콘 ${left}종이 있는 판은 저장되지 않습니다.` : ''}</span></div>` : ''}`;
     out.querySelectorAll('[data-grp]').forEach(inp => inp.addEventListener('change', () => {
       const g = groups[+inp.dataset.grp], h = recHeroOne(inp.value);
-      g.hero = h; g.guess = null; if (!h && inp.value.trim()) alert(`"${inp.value}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.`);
+      g.hero = h; g.guess = null;
+      if (recVid.pendingId && g.gi !== undefined) { try { const k = 'gwPendingDraft:' + recVid.pendingId, dr = JSON.parse(localStorage.getItem(k) || '{}'); dr[g.gi] = h || ''; localStorage.setItem(k, JSON.stringify(dr)); } catch (e) {} }
+      if (!h && inp.value.trim()) alert(`"${inp.value}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.`);
       renderRecVideo();
     }));
     out.querySelectorAll('[data-use]').forEach(c => c.addEventListener('change', () => { battles[+c.dataset.use].use = c.checked; renderRecVideo(); }));
@@ -2830,6 +2833,9 @@ function initApp() {
     });
     const live = groups.filter(g => g.members.length);
     live.forEach(g => { if (g.guess && getHeroAliasMap()[g.guess]) g.hero = g.guess; });
+    let draft = {};   // 저장 전에 화면을 벗어나도 입력한 이름 유지 (이 브라우저에만)
+    try { draft = JSON.parse(localStorage.getItem('gwPendingDraft:' + p.id) || '{}'); } catch (e) {}
+    groups.forEach((g, gi) => { if (draft[gi] !== undefined && g.members.length) { g.hero = draft[gi] || null; g.guess = null; } g.gi = gi; });
     recVid = { battles, groups: live, fileKey: `${p.video}|${p.size}`, pendingId: p.id };
     document.getElementById('recVideoStatus').textContent = `${p.video}: ${battles.length}판. 노란 '추정' 표시가 있는 이름은 제가 아이콘을 보고 채운 것이라 확인해 주세요.`;
     renderRecVideo();
