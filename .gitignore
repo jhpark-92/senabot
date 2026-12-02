@@ -2,3 +2,11 @@ venv/
 .env
 guide_migrations/preview_after.json
 eval_results_*.json
+
+# 로컬 분석용 영상 (git에 올리지 않음)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4v
+data/길드전/
