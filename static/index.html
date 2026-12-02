@@ -1380,7 +1380,7 @@ function initApp() {
   let gwMode = 'defense';
   let gwSelected = { defense: null, attack: null };
   const SORT_OPTIONS = {
-    defense: [['name', '이름순'], ['counters', '카운터 많은 순'], ['hard', '어려운 덱 먼저'], ['easy', '쉬운 덱 먼저']],
+    defense: [['played', '실전 많이 상대한 순'], ['name', '이름순'], ['counters', '카운터 많은 순'], ['hard', '어려운 덱 먼저'], ['easy', '쉬운 덱 먼저']],
     attack: [['decks', '잡는 방어덱 많은 순'], ['name', '이름순']],
   };
 
@@ -1391,6 +1391,7 @@ function initApp() {
       guideDataCache = data.guide_data;
     }
     try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
+    if (mode === 'guide' && !recCache) { try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = []; } }
     if (mode === 'guide') renderGuideView();
     else renderEditList();
   };
@@ -1440,6 +1441,11 @@ function initApp() {
       let names = all.filter(n => deckMatches(keyword, n, deckHeroes(n)));
       names.sort((a, b) => a.localeCompare(b, 'ko'));
       names = exactFirst(names, keyword, deckHeroes);
+      // 실전 전적: 방어덱 3명 조합(순서 무관)별 판 수·공격 성공
+      const played = {};
+      (recCache || []).forEach(r => { const k = r.defense.slice().sort().join('|'); const x = played[k] = played[k] || { n: 0, w: 0 }; x.n++; if (r.result === 'win') x.w++; });
+      const pOf = n => { const h = deckHeroes(n); return h.length === 3 ? played[h.slice().sort().join('|')] : null; };
+      if (sort === 'played') names.sort((a, b) => ((pOf(b) || {}).n || 0) - ((pOf(a) || {}).n || 0));
       if (sort === 'counters') names.sort((a, b) => deckCounters(b).length - deckCounters(a).length);
       if (sort === 'hard') names.sort((a, b) => diffRank(guideDataCache[a].difficulty) - diffRank(guideDataCache[b].difficulty));
       if (sort === 'easy') names.sort((a, b) => (diffRank(guideDataCache[b].difficulty) % 3) - (diffRank(guideDataCache[a].difficulty) % 3));
@@ -1450,7 +1456,7 @@ function initApp() {
         return `<div class="gw-item${gwSelected.defense === n ? ' selected' : ''}" data-key="${esc(n)}">
           ${avatarRow(deckHeroes(n))}
           <div class="gw-item-main"><div class="gw-item-name">${esc(n)}</div>
-          <div class="gw-item-sub">${cnt ? `카운터 ${cnt}개` : '글 공략'}</div></div>
+          <div class="gw-item-sub">${cnt ? `카운터 ${cnt}개` : '글 공략'}${pOf(n) ? ` · 실전 ${pOf(n).n}판 (공격 성공 ${Math.round(100 * pOf(n).w / pOf(n).n)}%)` : ''}</div></div>
           ${difficultyBadge(guideDataCache[n].difficulty)}
         </div>`;
       }).join('') || '<div class="empty-state">일치하는 방어덱이 없습니다.</div>';
