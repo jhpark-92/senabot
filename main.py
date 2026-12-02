@@ -1448,6 +1448,47 @@ async def extract_character_stats(
 
     return {"results": results}
 
+class GwReadResult(BaseModel):
+    popup: str          # 리플레이 팝업의 두 닉네임 부분 (data:image/jpeg;base64,...)
+    list: str           # 팝업을 열기 직전 전투 기록 목록 화면
+    username: str
+    password: str
+
+GW_READ_PROMPT = """세븐나이츠 리버스 길드전 '전투 기록' 화면 두 장입니다.
+1번 이미지: 리플레이 팝업. 위 줄이 공격자 닉네임, 아래 줄이 방어자 닉네임(본성/외성/내성 표시가 붙음)입니다.
+2번 이미지: 전투 기록 목록. 각 행은 왼쪽 공격자 닉네임, 가운데 WIN 또는 LOSE, 오른쪽 성 표시와 방어자 닉네임입니다.
+WIN은 왼쪽 공격자가 이겼다는 뜻입니다.
+목록에서 공격자·방어자 닉네임이 팝업과 같은 행을 찾아 그 행의 결과를 알려주세요.
+같은 두 사람의 행이 여러 개라 하나로 정할 수 없거나, 그런 행이 보이지 않으면 result를 null로 하세요.
+JSON 하나만 출력: {"attacker": "...", "defender": "...", "result": "WIN" | "LOSE" | null, "rows_matched": 숫자}"""
+
+def _data_url_part(u: str) -> dict:
+    head, _, data = u.partition(",")
+    mime = head.split(";")[0].replace("data:", "") or "image/jpeg"
+    if not data or len(data) > 3_000_000:
+        raise HTTPException(status_code=400, detail="이미지 형식이 맞지 않습니다.")
+    return {"inline_data": {"mime_type": mime, "data": data}}
+
+@app.post("/gw-read-result")
+def gw_read_result(body: GwReadResult):
+    """영상 입력에서 프로필 사진으로 승패를 확정 못 한 판: 두 닉네임과 WIN/LOSE를 글자로 읽어 확정."""
+    check_login(body.username, body.password)
+    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    response = gemini_client.models.generate_content(
+        model="gemini-3.6-flash",
+        contents=[{"role": "user", "parts": [{"text": GW_READ_PROMPT}, _data_url_part(body.popup), _data_url_part(body.list)]}],
+    )
+    text = (response.text or "").strip()
+    if text.startswith("```"):
+        text = text.split("```")[1].replace("json", "", 1).strip()
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        return {"result": None, "raw": text[:300]}
+    r = str(parsed.get("result") or "").upper()
+    ok = r in ("WIN", "LOSE") and int(parsed.get("rows_matched") or 1) == 1
+    return {"result": r.lower() if ok else None, "rows_matched": parsed.get("rows_matched")}
+
 # =========================================================
 # 영웅 도감 (영웅·펫 기본 정보와 스킬) - 다른 기능들이 함께 쓰는 원천 데이터
 # =========================================================

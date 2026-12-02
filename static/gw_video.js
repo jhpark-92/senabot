@@ -146,7 +146,13 @@
       }
       const ok = match && match.d < 2.4;      // 닮은 행이 없으면 승패를 비워 두고 사람이 고르게
       if (ok) used.push({ result: match.row.result, att: match.row.attAvatar, def: match.row.defAvatar });
-      out.push({ t: cur.t, att: p.att, def: p.def, result: ok ? match.row.result : null, unsure: !ok || match.unsure, matchScore: match ? match.d : null });
+      const b = { t: cur.t, att: p.att, def: p.def, result: ok ? match.row.result : null, unsure: !ok || match.unsure, matchScore: match ? match.d : null };
+      // 애매한 판은 닉네임·WIN/LOSE를 글자로 읽을 수 있게 팝업 이름 부분과 직전 목록 화면을 이미지로 남김
+      if (b.unsure && cur.frame && cur.frame.encode && lastList && lastList.frame && lastList.frame.encode) {
+        b.popupImg = cur.frame.encode([150, 270, 560, 340], 560);
+        b.listImg = lastList.frame.encode([235, 140, 1105, 800], 900);
+      }
+      out.push(b);
       cur = null;
     };
     const thumbs = (frame, p) => { if (frame.crop) [...p.att, ...p.def].forEach(ic => { ic.thumb = frame.crop(ic.box); }); };
@@ -155,14 +161,14 @@
       if (isPopup(frame)) {
         const p = readPopup(frame);
         if (!p) continue;
-        if (cur && same(cur.best, p)) { cur.n++; cur.best = p; thumbs(frame, p); continue; }
+        if (cur && same(cur.best, p)) { cur.n++; cur.best = p; cur.frame = frame; thumbs(frame, p); continue; }
         finish();
         thumbs(frame, p);
-        cur = { t, best: p, n: 1 };
+        cur = { t, best: p, n: 1, frame };
       } else {
         finish();
         const rows = listRows(frame);
-        if (rows.length >= 2 && stats(frame, 560, 75, 220, 40).lum > 150) lastList = { t, rows };
+        if (rows.length >= 2 && stats(frame, 560, 75, 220, 40).lum > 150) lastList = { t, rows, frame };
       }
     }
     finish();

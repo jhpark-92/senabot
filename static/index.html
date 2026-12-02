@@ -2719,6 +2719,10 @@ function initApp() {
         ctx.drawImage(v, 0, 0);
         const img = ctx.getImageData(0, 0, cv.width, cv.height);
         const frame = { width: cv.width, height: cv.height, data: img.data,
+          encode: (box, outW) => { const kx = cv.width / GwVideo.BW, ky = cv.height / GwVideo.BH;
+            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').putImageData(img, 0, 0);
+            const o = document.createElement('canvas'); o.width = outW; o.height = Math.round(outW * box[3] / box[2]);
+            o.getContext('2d').drawImage(tmp, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.85); },
           crop: box => { const kx = cv.width / GwVideo.BW, ky = cv.height / GwVideo.BH;
             cctx.drawImage(cv, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, 64, 64); return cc.toDataURL('image/jpeg', 0.8); } };
         yield { t, frame };
@@ -2739,6 +2743,17 @@ function initApp() {
         prog.firstElementChild.style.width = Math.min(100, 100 * t / dur) + '%';
         st.textContent = `분석 중 ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / ${Math.floor(dur / 60)}:${String(Math.floor(dur % 60)).padStart(2, '0')}`;
       });
+      const todo = battles.filter(b => b.unsure && b.popupImg && b.listImg);
+      const { username, password } = getAuth();
+      for (const [k, b] of todo.entries()) {
+        st.textContent = `승패를 닉네임 글자로 확인 중 ${k + 1}/${todo.length}`;
+        try {
+          const r = await fetch('/gw-read-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, popup: b.popupImg, list: b.listImg }) });
+          const d = await r.json();
+          if (r.ok && d.result) { b.result = d.result; b.unsure = false; b.readByText = true; }
+        } catch (e) {}
+        delete b.popupImg; delete b.listImg;
+      }
       const unknown = [];
       battles.forEach((b, i) => {
         b.use = true; b.idx = i;
