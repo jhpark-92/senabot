@@ -279,6 +279,7 @@
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .an-mini { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
   .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
+  .an-rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   .an-mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
   .an-mem { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .an-mem-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; color: var(--text-dim); margin-bottom: 6px; }
@@ -956,7 +957,7 @@
         </div>
         <select id="anRound" class="rec-sel" title="라운드"></select>
       </div>
-      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="hero">영웅 영향력</button><button type="button" class="an-chip" data-go="match">영웅 상성</button><button type="button" class="an-chip" data-go="pos">배치 비교</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="member">길드원별</button></div>
+      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="hero">영웅 영향력</button><button type="button" class="an-chip" data-go="match">영웅 상성</button><button type="button" class="an-chip" data-go="pos">배치 비교</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="rank">길드원 순위</button><button type="button" class="an-chip" data-go="member" id="anMemberChip">길드원별</button></div>
       <div id="anBody"></div>
     </section>
 
@@ -1279,8 +1280,6 @@ function initApp() {
   const currentUsername = localStorage.getItem('sena_bot_username');
   if (currentUsername === 'admin') {
     document.getElementById('adminGroup').style.display = '';
-  } else {
-    document.querySelector('.tab[data-view="gwanalysis"]')?.remove();   // 길드전 분석은 관리자만
   }
 
   const tabs = document.querySelectorAll('.tab');
@@ -2865,9 +2864,17 @@ function initApp() {
     try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
     if (!guideDataCache) { try { guideDataCache = (await (await fetch('/guide')).json()).guide_data; } catch (e) { guideDataCache = {}; } }
     try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = recCache || []; }
-    await anLoadNames();
+    await Promise.all([anLoadNames(), anLoadRank()]);
     renderAnalysis();
   };
+  let anRank = null;          // 길드원 공격·방어 성공률 상위 5명 (서버 계산, 로그인한 회원)
+  async function anLoadRank() {
+    const { username, password } = getAuth();
+    anRank = null;
+    if (!username || !password) return;
+    try { const r = await fetch('/gw-ranking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, round: anRound }) });
+      if (r.ok) anRank = await r.json(); } catch (e) {}
+  }
   let anNames = {}, anNamesMsg = '';          // vkey → {att, def} 닉네임 (서버에만 저장, 로그인한 회원만)
   async function anLoadNames() {
     const { username, password } = getAuth();
@@ -2908,8 +2915,9 @@ function initApp() {
     sel.innerHTML = `<option value="">전체 라운드</option>` + rs.map(r => `<option value="${esc(r)}"${r === anRound ? ' selected' : ''}>${esc(r)}</option>`).join('');
     const base = anBase();
     document.getElementById('anBody').innerHTML = !base.length ? '<div class="empty-state">전적 기록이 없습니다.</div>' : [
-      anSummary(rs), anCounters(base), anOurDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuide(base), anMembers(base),
+      anSummary(rs), anCounters(base), anOurDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuide(base), anRanking(), getAuth().username === 'admin' ? anMembers(base) : '',
     ].join('');
+    const mc = document.getElementById('anMemberChip'); if (mc) mc.hidden = getAuth().username !== 'admin';     // 길드원별은 관리자만
     document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
     const nf = document.getElementById('anNamesFile');
     if (nf) nf.addEventListener('change', () => nf.files[0] && anUploadNames(nf.files[0], document.getElementById('anNamesSt')));
@@ -3045,13 +3053,22 @@ function initApp() {
        <div class="an-lab" style="margin-top:14px;">가이드 추천 공격덱의 실전 성적 (두 길드 전체 판)</div>${checked.length ? anList(checked.map(x => x.html), 6) : '<div class="gw-desc">가이드 추천 조합으로 싸운 판이 없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드에 없는데 실전에서 잘 이긴 조합 (${AN_MIN}판 이상 · 70% 이상)</div>${cand.length ? anList(cand.map(x => x.html), 6) : '<div class="gw-desc">없습니다.</div>'}`);
   }
-  // 8) 길드원별 (닉네임: 서버 gw_names.json, 판 vkey로 연결)
+  // 8) 길드원 순위: 공격·방어 성공률 상위 5명 (모든 회원)
+  function anRanking() {
+    const tbl = (rows, def) => rows && rows.length ? `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>순위</th><th>닉네임</th><th>${def ? '방어' : '공격'} 성공률</th><th>판</th></tr></thead><tbody>
+      ${rows.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.name)}</b></td><td>${anRate(x, def ? 'def' : '')}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="gw-desc">닉네임이 있는 전적이 아직 없습니다.</div>';
+    return anSec('rank', '8. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
+      !anRank ? '<div class="gw-desc">로그인한 회원만 볼 수 있습니다.</div>'
+        : `<div class="an-rank"><div><div class="an-lab">공격 성공률 TOP 5</div>${tbl(anRank.attack)}</div><div><div class="an-lab">방어 성공률 TOP 5 <small style="font-weight:400">(상대 공격을 막은 비율)</small></div>${tbl(anRank.defense, true)}</div></div>`);
+  }
+  // 9) 길드원별 (관리자만. 닉네임: 서버 gw_names.json, 판 vkey로 연결)
   function anMembers(base) {
     const { username } = getAuth();
     const upload = username ? `<div class="an-upload"><label class="ce-mini-btn" style="cursor:pointer;">닉네임 파일 올리기<input type="file" id="anNamesFile" accept=".json" hidden></label>
       <span class="gw-desc" style="margin:0;">Mac에서 만든 data/길드전/길드전_닉네임.json · 닉네임은 서버에만 저장되고 관리자만 봅니다</span><span class="save-status ok" id="anNamesSt">${esc(anNamesMsg)}</span></div>` : '';
     const named = base.filter(r => anNames[r.vkey]);
-    if (!named.length) return anSec('member', '8. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
+    if (!named.length) return anSec('member', '9. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
       `<div class="gw-desc">${username ? '이 라운드 전적에는 닉네임이 아직 없습니다.' : '로그인한 회원만 볼 수 있습니다.'}</div>${upload}`);
     // 우리 길드원별: 어떤 공격덱으로 어떤 방어덱을 잡으러 갔는지(덱은 한 번씩만 쓰므로 한 판씩) + 승패. 방어는 막음/뚫림 수만
     const m = {};
@@ -3071,10 +3088,10 @@ function initApp() {
       return `<div class="an-fight"><span class="an-rd">${esc(String(r.round || '').replace('라운드', 'R'))}</span>${avatarRow(r.attack)}<span class="an-vs">→</span>${avatarRow(r.defense)}<b class="${win ? 'w' : 'l'}">${win ? '승' : '패'}</b></div>`; };
     const card = x => `<div class="an-mem"><div class="an-mem-h"><b>${esc(x.n)}</b><span>공격 ${recWLHtml(x.a, 'attack')}</span>${x.d.n ? `<span>방어 ${recWLHtml(x.d, 'defense')}</span>` : ''}</div>
       ${x.o.att.slice().sort(byTime).map(fight).join('') || '<div class="gw-desc">공격 기록 없음</div>'}</div>`;
-    return anSec('member', '8. 길드원별', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
+    return anSec('member', '9. 길드원별 (관리자)', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
       `<div class="an-mems">${rows.map(card).join('')}</div>${upload}`);
   }
-  document.getElementById('anRound').addEventListener('change', e => { anRound = e.target.value; renderAnalysis(); });
+  document.getElementById('anRound').addEventListener('change', async e => { anRound = e.target.value; renderAnalysis(); await anLoadRank(); renderAnalysis(); });
   document.getElementById('anNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) document.getElementById('an-' + b.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   /* -------------------- 4-5. 길드전 전적 (공격덱 vs 방어덱 승패) -------------------- */

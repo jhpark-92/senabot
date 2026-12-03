@@ -1021,6 +1021,39 @@ def list_gw_names(body: GwNamesIn):
     check_admin_login(body.username, body.password)
     return {"names": load_gw_names()}
 
+class GwRankIn(BaseModel):
+    username: str
+    password: str
+    round: str = ""
+
+@app.post("/gw-ranking")
+def gw_ranking(body: GwRankIn):
+    """길드원 공격·방어 성공률 상위 5명(3판 이상). 닉네임 전체는 관리자만 보므로 순위만 따로. 로그인한 회원."""
+    check_login(body.username, body.password)
+    names = load_gw_names()
+    att: dict[str, list[int]] = {}
+    de: dict[str, list[int]] = {}
+    for r in load_gw_records():
+        if body.round and r.get("round", "") != body.round:
+            continue
+        nm = names.get(r.get("vkey") or "")
+        if not nm:
+            continue
+        if r.get("ours") == "attack":
+            who, d, ok = nm.get("att"), att, r.get("result") == "win"
+        elif r.get("ours") == "defense":
+            who, d, ok = nm.get("def"), de, r.get("result") != "win"     # 공격 기준 결과: 상대 공격이 지면 우리 방어 성공
+        else:
+            continue
+        if who:
+            s = d.setdefault(who, [0, 0])
+            s[0 if ok else 1] += 1
+    def top(d: dict[str, list[int]]) -> list[dict]:
+        rows = [{"name": k, "w": w, "l": l, "n": w + l, "rate": w / (w + l)} for k, (w, l) in d.items() if w + l >= 3]
+        rows.sort(key=lambda x: (-x["rate"], -x["n"], x["name"]))
+        return rows[:5]
+    return {"attack": top(att), "defense": top(de)}
+
 @app.post("/gw-names")
 def add_gw_names(body: GwNamesIn):
     """Mac 도구(tools/gw_names.py)가 만든 닉네임 파일을 올려 합침. 관리자만."""
