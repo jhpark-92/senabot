@@ -1002,6 +1002,41 @@ def save_gw_icons(data):
     with open(path("gw_icons.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
 
+# ---- 길드전 닉네임: 저장소(git)에는 올리지 않고 서버(Volume)에만. 로그인한 회원만 보고 올림 ----
+def load_gw_names() -> dict:
+    try:
+        with open(path("gw_names.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+class GwNamesIn(BaseModel):
+    username: str
+    password: str
+    names: dict[str, dict[str, str]] = {}     # vkey → {"att": 공격한 사람, "def": 방어한 사람}
+
+@app.post("/gw-names/list")
+def list_gw_names(body: GwNamesIn):
+    """전적 판(vkey)별 닉네임. 로그인한 회원만."""
+    check_login(body.username, body.password)
+    return {"names": load_gw_names()}
+
+@app.post("/gw-names")
+def add_gw_names(body: GwNamesIn):
+    """Mac 도구(tools/gw_names.py)가 만든 닉네임 파일을 올려 합침."""
+    check_login(body.username, body.password)
+    data = load_gw_names()
+    n = 0
+    for k, v in body.names.items():
+        att, de = str(v.get("att", "")).strip()[:30], str(v.get("def", "")).strip()[:30]
+        if k and (att or de):
+            data[k] = {"att": att, "def": de}
+            n += 1
+    with open(path("gw_names.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    add_activity_log("save", body.username, f"길드전 닉네임 올림: {n}판")
+    return {"ok": True, "count": n, "total": len(data)}
+
 @app.get("/gw-icons")
 def get_gw_icons():
     """영상 입력용 아이콘 사전."""

@@ -286,6 +286,7 @@
   .an-pair .an-rate { margin-left: auto; } .an-vs { color: var(--text-dim); }
   .an-pos b { font-size: 11px; margin-right: 2px; } .an-pos b.b { color: #8fb0e6; } .an-pos b.f { color: #e6a08f; margin-left: 6px; }
   .an-morebtn { margin-top: 8px; }
+  .an-upload { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
   @media (max-width: 768px) { .an-row, .an-two { grid-template-columns: 1fr; } }
   .gc-sec { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .gc-title { color: var(--gold); font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
@@ -2849,8 +2850,28 @@ function initApp() {
     try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
     if (!guideDataCache) { try { guideDataCache = (await (await fetch('/guide')).json()).guide_data; } catch (e) { guideDataCache = {}; } }
     try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = recCache || []; }
+    await anLoadNames();
     renderAnalysis();
   };
+  let anNames = {}, anNamesMsg = '';          // vkey → {att, def} 닉네임 (서버에만 저장, 로그인한 회원만)
+  async function anLoadNames() {
+    const { username, password } = getAuth();
+    anNames = {};
+    if (!username || !password) return;
+    try { const r = await fetch('/gw-names/list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+      if (r.ok) anNames = (await r.json()).names || {}; } catch (e) {}
+  }
+  async function anUploadNames(file, st) {
+    const { username, password } = getAuth();
+    try {
+      const names = JSON.parse(await file.text());
+      const r = await fetch('/gw-names', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, names }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || '올리기 실패');
+      anNamesMsg = `${d.count}판 올림 (서버 전체 ${d.total}판)`;
+      await anLoadNames(); renderAnalysis();
+    } catch (e) { st.textContent = e.message || '파일을 읽지 못했습니다.'; st.className = 'save-status err'; }
+  }
   const anBase = () => (recCache || []).filter(r => !anRound || (r.round || '') === anRound);
   function anGroup(list, keyFn) {          // key → {key, items}
     const m = new Map();
@@ -2875,6 +2896,8 @@ function initApp() {
       anSummary(rs), anCounters(base), anOurDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuide(base), anMembers(base),
     ].join('');
     document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
+    const nf = document.getElementById('anNamesFile');
+    if (nf) nf.addEventListener('change', () => nf.files[0] && anUploadNames(nf.files[0], document.getElementById('anNamesSt')));
     document.querySelectorAll('#anBody [data-more]').forEach(b => b.addEventListener('click', () => { b.previousElementSibling.hidden = false; b.remove(); }));
   }
   const anSec = (id, title, desc, body) => `<section class="an-sec" id="an-${id}"><div class="gw-section-title">${title}<span>${desc}</span></div>${body}</section>`;
@@ -3007,24 +3030,35 @@ function initApp() {
        <div class="an-lab" style="margin-top:14px;">가이드 추천 공격덱의 실전 성적 (두 길드 전체 판)</div>${checked.length ? anList(checked.map(x => x.html), 6) : '<div class="gw-desc">가이드 추천 조합으로 싸운 판이 없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드에 없는데 실전에서 잘 이긴 조합 (${AN_MIN}판 이상 · 70% 이상)</div>${cand.length ? anList(cand.map(x => x.html), 6) : '<div class="gw-desc">없습니다.</div>'}`);
   }
-  // 8) 길드원별 (닉네임 데이터가 있을 때만)
+  // 8) 길드원별 (닉네임: 서버 gw_names.json, 판 vkey로 연결)
   function anMembers(base) {
-    const named = base.filter(r => r.att_name || r.def_name);
-    if (!named.length) return anSec('member', '8. 길드원별', '닉네임 데이터 필요', '<div class="gw-desc">전적에 닉네임이 아직 없습니다.</div>');
-    const ours = {};
-    named.forEach(r => {
-      const me = r.ours === 'attack' ? r.att_name : r.ours === 'defense' ? r.def_name : '';
-      if (!me) return;
-      const o = ours[me] = ours[me] || { att: [], def: [] };
-      (r.ours === 'attack' ? o.att : o.def).push(r);
-    });
-    const rows = Object.entries(ours).map(([n, o]) => ({ n, a: recWL(o.att, 'attack'), d: recWL(o.def, 'defense'), o }))
-      .sort((x, y) => y.a.n - x.a.n || x.n.localeCompare(y.n, 'ko'));
+    const { username } = getAuth();
+    const upload = username ? `<div class="an-upload"><label class="ce-mini-btn" style="cursor:pointer;">닉네임 파일 올리기<input type="file" id="anNamesFile" accept=".json" hidden></label>
+      <span class="gw-desc" style="margin:0;">Mac에서 만든 data/길드전/길드전_닉네임.json · 닉네임은 서버에만 저장되고 로그인한 회원만 봅니다</span><span class="save-status ok" id="anNamesSt">${esc(anNamesMsg)}</span></div>` : '';
+    const named = base.filter(r => anNames[r.vkey]);
+    if (!named.length) return anSec('member', '8. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
+      `<div class="gw-desc">${username ? '이 라운드 전적에는 닉네임이 아직 없습니다.' : '로그인한 회원만 볼 수 있습니다.'}</div>${upload}`);
+    const tally = (who) => {     // who: ours / enemy
+      const m = {};
+      named.forEach(r => {
+        const nm = anNames[r.vkey], ourAtt = r.ours === 'attack';
+        if (!r.ours) return;
+        const attacker = nm.att, defender = nm.def;
+        const usAtt = who === 'ours' ? ourAtt : !ourAtt;       // 이 사람(쪽)이 공격한 판인지
+        const person = usAtt ? attacker : defender;
+        if (!person) return;
+        const o = m[person] = m[person] || { att: [], def: [] };
+        (usAtt ? o.att : o.def).push(r);
+      });
+      return Object.entries(m).map(([n, o]) => ({ n, a: recWL(o.att, 'attack'), d: recWL(o.def, 'defense'), o }))
+        .sort((x, y) => y.a.n - x.a.n || y.d.n - x.d.n || x.n.localeCompare(y.n, 'ko'));
+    };
     const topDeck = (L, side) => { const g = anGroup(L, r => deckKey(r[side])).sort((a, b) => b.items.length - a.items.length)[0]; return g ? `${avatarRow(g.items[0][side])}<span class="an-sub">${g.items.length}판</span>` : ''; };
-    return anSec('member', '8. 길드원별', '우리 길드원 기준 · 공격 = 직접 공격한 판, 방어 = 공격받은 판',
-      `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>길드원</th><th>공격</th><th>공격 성공률</th><th>주력 공격덱</th><th>공격받음</th><th>방어 성공률</th><th>방어덱</th></tr></thead><tbody>
+    const table = rows => `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>닉네임</th><th>공격</th><th>공격 성공률</th><th>주력 공격덱</th><th>공격받음</th><th>방어 성공률</th><th>방어덱</th></tr></thead><tbody>
       ${rows.map(x => `<tr><td>${esc(x.n)}</td><td>${x.a.n}</td><td>${anRate(x.a)}</td><td><div class="an-deck">${topDeck(x.o.att, 'attack')}</div></td><td>${x.d.n}</td><td>${anRate(x.d, 'def')}</td><td><div class="an-deck">${topDeck(x.o.def, 'defense')}</div></td></tr>`).join('')}
-      </tbody></table></div>`);
+      </tbody></table></div>`;
+    return anSec('member', '8. 길드원별', `닉네임이 있는 ${named.length}판 기준 · 공격 = 직접 공격한 판, 공격받음 = 그 사람 방어덱을 상대가 친 판`,
+      `<div class="an-lab">우리 길드원</div>${table(tally('ours'))}<div class="an-lab" style="margin-top:14px;">상대 길드원</div>${table(tally('enemy'))}${upload}`);
   }
   document.getElementById('anRound').addEventListener('change', e => { anRound = e.target.value; renderAnalysis(); });
   document.getElementById('anNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) document.getElementById('an-' + b.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
