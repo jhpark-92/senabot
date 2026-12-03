@@ -2788,17 +2788,25 @@ function initApp() {
     const cc = document.createElement('canvas'); cc.width = 64; cc.height = 64;
     const cctx = cc.getContext('2d');
     try {
+      // 녹화 창 크기·여백이 영상마다 달라서, 먼저 리플레이 팝업 한 장을 찾아 화면 배율·위치를 잰다
+      let T = null;
+      for (let t = 0.2; t < v.duration && !T; t += 1) {
+        await new Promise(ok => { v.onseeked = ok; v.currentTime = t; });
+        ctx.drawImage(v, 0, 0);
+        T = GwVideo.calibrate({ width: cv.width, height: cv.height, data: ctx.getImageData(0, 0, cv.width, cv.height).data });
+      }
       for (let t = 0.2; t < v.duration; t += step) {
         await new Promise(ok => { v.onseeked = ok; v.currentTime = t; });
         ctx.drawImage(v, 0, 0);
         const img = ctx.getImageData(0, 0, cv.width, cv.height);
-        const frame = { width: cv.width, height: cv.height, data: img.data,
-          encode: (box, outW) => { const kx = cv.width / GwVideo.BW, ky = cv.height / GwVideo.BH;
-            const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').putImageData(img, 0, 0);
-            const o = document.createElement('canvas'); o.width = outW; o.height = Math.round(outW * box[3] / box[2]);
-            o.getContext('2d').drawImage(tmp, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.85); },
-          crop: box => { const kx = cv.width / GwVideo.BW, ky = cv.height / GwVideo.BH;
-            cctx.drawImage(cv, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, 64, 64); return cc.toDataURL('image/jpeg', 0.8); } };
+        const frame = { width: cv.width, height: cv.height, data: img.data };
+        if (T) frame.T = T;
+        frame.encode = (box, outW) => { const [x, y, w, h] = GwVideo.toPx(frame, box);
+          const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').putImageData(img, 0, 0);
+          const o = document.createElement('canvas'); o.width = outW; o.height = Math.round(outW * box[3] / box[2]);
+          o.getContext('2d').drawImage(tmp, x, y, w, h, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.85); };
+        frame.crop = box => { const [x, y, w, h] = GwVideo.toPx(frame, box);
+          cctx.drawImage(cv, x, y, w, h, 0, 0, 64, 64); return cc.toDataURL('image/jpeg', 0.8); };
         yield { t, frame };
       }
     } finally { URL.revokeObjectURL(url); }

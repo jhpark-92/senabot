@@ -11,8 +11,15 @@
   const BW = 1340, BH = 1070;
 
   // ---------- 픽셀 도우미 ----------
-  function sx(f, x) { return Math.round(x * f.width / BW); }
-  function sy(f, y) { return Math.round(y * f.height / BH); }
+  // 기준 좌표 → 영상 픽셀. 녹화 창 크기·여백이 영상마다 달라서 calibrate()로 잰 배율·위치(f.T)가 있으면 그걸 쓴다.
+  function kx(f) { return f.T ? f.T.sx : f.width / BW; }
+  function ky(f) { return f.T ? f.T.sy : f.height / BH; }
+  function gx(f, x) { return x * kx(f) + (f.T ? f.T.ox : 0); }
+  function gy(f, y) { return y * ky(f) + (f.T ? f.T.oy : 0); }
+  function sx(f, x) { return Math.round(gx(f, x)); }
+  function sy(f, y) { return Math.round(gy(f, y)); }
+  function baseY(f, y) { return (y - (f.T ? f.T.oy : 0)) / ky(f); }
+  function toPx(f, box) { return [gx(f, box[0]), gy(f, box[1]), box[2] * kx(f), box[3] * ky(f)]; }
   function px(f, x, y) { const i = (y * f.width + x) * 4; return [f.data[i], f.data[i + 1], f.data[i + 2]]; }
   function lum(c) { return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; }
   function sat(c) { const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]); return mx ? (mx - mn) / mx * 255 : 0; }
@@ -30,7 +37,7 @@
   // 기준 좌표 영역을 gw×gh RGB로 줄여 정규화한 특징 벡터
   function feature(f, x, y, w, h, gw, gh) {
     const v = new Float32Array(gw * gh * 3);
-    const x0 = x * f.width / BW, y0 = y * f.height / BH, cw = w * f.width / BW / gw, ch = h * f.height / BH / gh;
+    const x0 = gx(f, x), y0 = gy(f, y), cw = w * kx(f) / gw, ch = h * ky(f) / gh;
     let k = 0;
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
       let r = 0, g = 0, b = 0, n = 0;
@@ -100,12 +107,12 @@
       if (bright && start < 0) start = y;
       if ((!bright || y === y1) && start >= 0) { runs.push([start, y]); start = -1; }
     }
-    const minH = sy(f, 110), maxH = sy(f, 150);
+    const minH = 110 * ky(f), maxH = 150 * ky(f);
     return runs.filter(([a, b]) => b - a >= minH && b - a <= maxH && a > y0 + 1 && b < y1 - 1).filter(([a, b]) => {
       let dark = 0; for (let y = a; y < b; y += 3) if (lum(px(f, xt, y)) < 185) dark++;
       return dark > (b - a) / 3 * 0.8;
     }).map(([a, b]) => {
-      const top = a * BH / f.height, yc = (a + b) / 2 * BH / f.height;   // 기준 좌표
+      const top = baseY(f, a), yc = baseY(f, (a + b) / 2);   // 기준 좌표
       const tri = stats(f, 650, top + 8, 90, 30);  // 삼각형 윗부분: WIN 올리브 금색 / LOSE 회보라
       return {
         yc, result: (tri.r + tri.g) / 2 - tri.b > 14 ? 'win' : 'lose', tri,
@@ -113,6 +120,40 @@
         defAvatar: feature(f, 1052, yc - 33, 60, 60, 12, 12),
       };
     });
+  }
+  /* 녹화 화면 맞추기: 리플레이 팝업 한 장에서
+   *  - 세로: 화면 양쪽 끝 세로줄의 밝은 띠(팝업 바탕) 위·아래 끝 — 기준 152~777, 제목 아래 구분선으로 한 번 끊김
+   *  - 가로: 기준 y=500 가로줄에서 팀 칸 테두리 왼쪽·오른쪽 — 기준 148, 1162
+   * 을 재서 배율·위치 {sx, sy, ox, oy}를 구한다. 팝업이 아니면 null. */
+  const CAL = { top: 152, bot: 777, sep: 0.163, left: 148, right: 1162, y: 500 };
+  function calibrate(f) {
+    const W = f.width, H = f.height, L = (x, y) => lum(px(f, x, y));
+    const bands = [0.02, 0.04, 0.97].map(fx => {
+      const x = Math.round(W * fx), runs = [];
+      let st = -1;
+      for (let y = 0; y <= H; y++) {
+        const on = y < H && L(x, y) >= 200;
+        if (on && st < 0) st = y;
+        if (!on && st >= 0) { if (y - st >= 8) runs.push([st, y - 1]); st = -1; }
+      }
+      for (let i = 0; i + 1 < runs.length; i++) {
+        const [a, b] = runs[i], [c, d] = runs[i + 1], r = (b - a) / (d - a);
+        if (c - b <= 6 && Math.abs(r - CAL.sep) < 0.03 && d - a > H * 0.3) return [a, d];
+      }
+      return null;
+    });
+    if (bands.some(b => !b) || bands.some(b => Math.abs(b[0] - bands[0][0]) > 3 || Math.abs(b[1] - bands[0][1]) > 3)) return null;
+    const [a, d] = bands[0], sy_ = (d - a) / (CAL.bot - CAL.top), oy = a - sy_ * CAL.top;
+    const Y = Math.round(CAL.y * sy_ + oy);
+    let s0 = 0; while (s0 < W && L(s0, Y) < 225) s0++;
+    let xl = s0; while (xl < W && L(xl, Y) >= 215) xl++;
+    let s1 = W - 1; while (s1 >= 0 && L(s1, Y) < 225) s1--;
+    let xr = s1; while (xr >= 0 && L(xr, Y) >= 215) xr--;
+    if (xr - xl < W * 0.3) return null;
+    const sx_ = (xr - xl) / (CAL.right - CAL.left), ox = xl - sx_ * CAL.left;
+    if (sx_ / sy_ < 0.9 || sx_ / sy_ > 1.1) return null;
+    const T = { sx: sx_, sy: sy_, ox, oy };
+    return isPopup(Object.assign({}, f, { T })) ? T : null;
   }
   function isList(f) {
     const t = stats(f, 560, 75, 220, 40);           // '전투 기록' 제목 띠
@@ -206,8 +247,10 @@
     const M = makeMatcher(opts && opts.params);
     const trace = opts && opts.trace;
     const thumbs = (frame, p) => { if (frame.crop) [...p.att, ...p.def].forEach(ic => { ic.thumb = frame.crop(ic.box); }); };
+    let T = opts && opts.calib || null;
     for await (const { t, frame } of frames) {
       if (onProgress) onProgress(t);
+      if (T) frame.T = T;
       if (isPopup(frame)) {
         const p = readPopup(frame);
         if (!p) continue;
@@ -270,7 +313,7 @@
     return groups.sort((a, b) => b.members.length - a.members.length);
   }
 
-  const API = { BW, BH, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
+  const API = { BW, BH, calibrate, toPx, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.GwVideo = API;
 })(typeof window !== 'undefined' ? window : this);
