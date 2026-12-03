@@ -281,6 +281,8 @@
   .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
   .an-rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
   .an-rank-col { display: flex; flex-direction: column; gap: 10px; }
+  .an-rank-col .an-mem { height: 300px; overflow-y: auto; padding-top: 0; }     /* 길드원 순위: 카드 크기 고정, 안에서 스크롤 */
+  .an-rank-col .an-mem-h { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 8px 0 6px; margin-bottom: 0; }
   .an-defdeck { display: flex; align-items: center; gap: 8px; padding: 6px 0 4px; border-top: 1px solid var(--border); }
   .an-mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
   .an-mem { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
