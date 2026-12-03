@@ -178,6 +178,11 @@ def apply_gw_fixes():
                     if min(sum((a - b) ** 2 for a, b in zip(v, ref)) / len(v) for ref in refs) < icf.get("th", 0.35):
                         ic["hero"] = icf["to"]
                         n_ic += 1
+            for ad in fx.get("add_icons", []):     # 아이콘 사전에 새 아이콘 추가 (같은 특징이 이미 있으면 건너뜀)
+                if not any(ic.get("vec") == ad["vec"] for ic in icons):
+                    icons.append({"id": ad.get("id") or secrets.token_hex(6), "hero": ad["hero"], "vec": ad["vec"], "thumb": ad.get("thumb", ""),
+                                  "created_by": "fix", "created_at": now_kst()})
+                    n_ic += 1
             print(f"[gw fix] {fx['id']}: 전적 {n_rec}칸, 아이콘 {n_ic}개 수정")
             done.append(fx["id"])
         with open(path("gw_records.json"), "w", encoding="utf-8") as f:
