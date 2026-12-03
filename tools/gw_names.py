@@ -32,13 +32,15 @@ open(f'{W}/ocr.swift', 'w').write(SWIFT)
 subprocess.run(['swiftc', '-O', '-o', f'{W}/ocr', f'{W}/ocr.swift'], check=True)
 
 TAG = re.compile(r'^(외성|본성|내성|성)\s*\d*$')
+LV = re.compile(r'[VvYy]\W*\d0\b|^\d+(?:[.,:]\d+)?$|\d[.,:]\d0')        # 영웅 레벨(LV.30, 7.30, 30) 등. '수완37' 같은 이름은 통과
 def clean(t):
-    t = re.sub(r'[*®©™①-⑳]', '', t).strip()
-    return '' if (not t or t.isdigit() or TAG.match(t) or len(t) > 20) else t
-def pick(items, x0, x1, y0, y1):
-    c = [clean(i['t']) for i in items if x0 <= i['x'] <= x1 and y0 <= i['y'] <= y1]
-    c = [t for t in c if t]
-    return max(c, key=len) if c else ''
+    t = re.sub(r'[*®©™①-⑳☆★§]', '', t)
+    t = re.sub(r'^[^0-9A-Za-z가-힣ㄱ-ㅎ]+|[^0-9A-Za-z가-힣ㄱ-ㅎ]+$', '', t).strip()   # 앞뒤 기호
+    return '' if (not t or TAG.match(t) or LV.search(t) or len(t) > 20) else t
+def cands(items, x0, x1, y0, y1):
+    return [c for c in (clean(i['t']) for i in items if x0 <= i['x'] <= x1 and y0 <= i['y'] <= y1) if c]
+# 이름 자리(왼쪽 위 기준 0~1): 아래 덱 칸(위=공격, 아래=방어)과 맨 위 목록 행(왼쪽=공격, 오른쪽=방어) 두 곳
+BOX = {'att': [(0.15, 0.30, 0.44, 0.60), (0.0, 0.25, 0.15, 0.27)], 'def': [(0.15, 0.30, 0.78, 0.92), (0.52, 0.72, 0.20, 0.30)]}
 
 OUT = os.path.abspath('data/길드전/길드전_닉네임.json')
 names = json.load(open(OUT)) if os.path.exists(OUT) else {}
@@ -47,17 +49,20 @@ for folder in sys.argv[1:]:
     label = unicodedata.normalize('NFC', os.path.basename(folder.rstrip('/')))
     files = [n for n in sorted(os.listdir(folder)) if unicodedata.normalize('NFC', n).lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
     res = subprocess.run([f'{W}/ocr', *[os.path.join(folder, n) for n in files]], capture_output=True, text=True, check=True).stdout.splitlines()
-    got = diff = 0
-    for i, line in enumerate(res):
-        items = json.loads(line or '{}').get('items', [])
-        att = pick(items, 0.15, 0.45, 0.44, 0.60) or pick(items, 0.0, 0.35, 0.15, 0.27)     # 아래 덱 칸 이름, 없으면 위 목록 행
-        de = pick(items, 0.15, 0.45, 0.78, 0.92) or pick(items, 0.55, 0.80, 0.20, 0.30)
-        h_att, h_de = pick(items, 0.0, 0.35, 0.15, 0.27), pick(items, 0.55, 0.80, 0.20, 0.30)
-        diff += bool(h_att and h_att != att) + bool(h_de and h_de != de)
+    per = [{side: [c for b in BOX[side] for c in cands(json.loads(line or '{}').get('items', []), *b)] for side in BOX} for line in res]
+    freq = {}
+    for p in per:
+        for side in p:
+            for c in set(p[side]):
+                freq[c] = freq.get(c, 0) + 1
+    got = 0
+    for i, p in enumerate(per):
+        # 두 자리에서 읽은 후보 중, 폴더 전체에서 가장 자주 나온 표기(=제대로 읽힌 표기)를 고른다
+        att, de = (max(p[s], key=lambda c: (freq[c], len(c))) if p[s] else '' for s in ('att', 'def'))
         if att or de:
             names[f'{label}|{len(files)}|{(i + 1) * 10}'] = {'att': att, 'def': de}
             got += 1
-    print(f'{label}: 이미지 {len(files)}장 · 이름 읽음 {got}판 · 위/아래 표기 다른 곳 {diff}곳(아래 덱 칸 이름 사용)')
+    print(f'{label}: 이미지 {len(files)}장 · 이름 읽음 {got}판')
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(names, open(OUT, 'w'), ensure_ascii=False, indent=1)
 people = {v[k] for v in names.values() for k in ('att', 'def') if v.get(k)}
