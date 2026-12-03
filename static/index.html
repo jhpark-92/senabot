@@ -961,7 +961,7 @@
         </div>
         <select id="anRound" class="rec-sel" title="라운드"></select>
       </div>
-      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="hero">영웅 영향력</button><button type="button" class="an-chip" data-go="match">영웅 상성</button><button type="button" class="an-chip" data-go="pos">배치 비교</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="rank">길드원 순위</button><button type="button" class="an-chip" data-go="member" id="anMemberChip">길드원별</button></div>
+      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="recdef">추천 방어덱</button><button type="button" class="an-chip" data-go="hero">영웅 영향력</button><button type="button" class="an-chip" data-go="match">영웅 상성</button><button type="button" class="an-chip" data-go="pos">배치 비교</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="rank">길드원 순위</button><button type="button" class="an-chip" data-go="member" id="anMemberChip">길드원별</button></div>
       <div id="anBody"></div>
     </section>
 
@@ -2919,7 +2919,7 @@ function initApp() {
     sel.innerHTML = `<option value="">전체 라운드</option>` + rs.map(r => `<option value="${esc(r)}"${r === anRound ? ' selected' : ''}>${esc(r)}</option>`).join('');
     const base = anBase();
     document.getElementById('anBody').innerHTML = !base.length ? '<div class="empty-state">전적 기록이 없습니다.</div>' : [
-      anSummary(rs), anCounters(base), anOurDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuide(base), anRanking(), getAuth().username === 'admin' ? anMembers(base) : '',
+      anSummary(rs), anCounters(base), anOurDefense(base), anRecDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuide(base), anRanking(), getAuth().username === 'admin' ? anMembers(base) : '',
     ].join('');
     const mc = document.getElementById('anMemberChip'); if (mc) mc.hidden = getAuth().username !== 'admin';     // 길드원별은 관리자만
     document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
@@ -2972,7 +2972,25 @@ function initApp() {
     return anSec('ourdef', '3. 우리 방어덱 성적표', '상대가 우리 방어덱을 공격한 판 기준 · 5판 이상에서 막음 35% 미만이면 교체 후보',
       rows.length ? anList(rows) : '<div class="gw-desc">우리 방어 기록이 없습니다.</div>');
   }
-  // 4) 영웅 영향력
+  // 4) 추천 방어덱: 두 길드가 세운 방어덱 전체에서 잘 막힌 덱 (상대가 우리를 친 판 + 우리가 상대를 친 판)
+  function anRecDefense(base) {
+    const L = base.filter(r => r.ours === 'attack' || r.ours === 'defense');
+    const avg = recWL(L, 'defense').rate, A = 5;         // 판 수가 적으면 평균 쪽으로 당겨서 순위 (A판만큼 평균을 섞음)
+    const rows = anGroup(L, r => deckKey(r.defense)).map(x => {
+      const st = recWL(x.items, 'defense');
+      return { ...x, st, score: (st.w + A * avg) / (st.n + A), ours: x.items.filter(r => r.ours === 'defense').length };
+    }).filter(x => x.st.n >= 5).sort((a, b) => b.score - a.score || b.st.n - a.st.n).slice(0, 10);
+    const html = rows.map(x => {
+      const enemy = x.st.n - x.ours;
+      const brk = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack') }))
+        .filter(y => y.st.w).sort((a, b) => b.st.w - a.st.w || b.st.rate - a.st.rate);
+      return `<div class="an-row">${anDeck(x.items[0].defense, `공격받음 ${x.st.n}판 · ${anRate(x.st, 'def')} · 우리가 씀 ${x.ours}판 · 상대가 씀 ${enemy}판${x.ours ? '' : ' <span class="gw-badge easy">우리 미사용</span>'}`)}
+        <div class="an-recs">${brk.length ? '<div class="an-lab">이 덱을 뚫은 공격덱 (약점)</div>' + brk.slice(0, 3).map(y => anMini(y.heroes, y.st)).join('') : '<div class="an-lab">뚫린 적 없음</div>'}</div></div>`;
+    });
+    return anSec('recdef', '4. 추천 방어덱', `두 길드 방어덱 전체에서 막음 비율이 높은 순 · 5판 이상 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
+      html.length ? anList(html, 6) : '<div class="gw-desc">5판 이상 공격받은 방어덱이 아직 없습니다.</div>');
+  }
+  // 5) 영웅 영향력
   function anHeroes(base) {
     const who = anHeroWho;
     const attL = base.filter(r => who === 'all' || r.ours === (who === 'ours' ? 'attack' : 'defense'));
@@ -2986,7 +3004,7 @@ function initApp() {
         </tbody></table></div><div class="an-sub">평균 ${recPct(all.rate)} (${all.n}판)</div>`;
     };
     const tg = `<div class="gw-toggle">${[['ours', '우리 길드'], ['enemy', '상대 길드'], ['all', '두 길드 전체']].map(([v, l]) => `<button type="button" class="gw-toggle-btn${who === v ? ' active' : ''}" data-anwho="${v}">${l}</button>`).join('')}</div>`;
-    return anSec('hero', '4. 영웅 영향력', `그 영웅이 덱에 있을 때 성공률 · ${AN_MIN}판 이상만 · 많이 쓴 순`,
+    return anSec('hero', '5. 영웅 영향력', `그 영웅이 덱에 있을 때 성공률 · ${AN_MIN}판 이상만 · 많이 쓴 순`,
       tg + `<div class="an-two"><div><div class="an-lab">공격에 쓴 영웅</div>${table(attL, 'attack', 'attack')}</div><div><div class="an-lab">방어에 쓴 영웅</div>${table(defL, 'defense', 'defense')}</div></div>`);
   }
   // 5) 영웅 상성 (공격 영웅 X vs 방어 영웅 Y)
@@ -3007,7 +3025,7 @@ function initApp() {
     const good = pick(pairs.slice().sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n)));
     const bad = pick(pairs.slice().sort((a, b) => recWilson(b.st.l, b.st.n) - recWilson(a.st.l, a.st.n)));
     const row = x => { const [a, d] = x.k.split('|'); return `<div class="an-pair"><div class="an-h">${heroAvatar(a)}${esc(a)}</div><span class="an-vs">→</span><div class="an-h">${heroAvatar(d)}${esc(d)}</div>${anRate(x.st)}</div>`; };
-    return anSec('match', '5. 영웅 상성', `공격 덱의 영웅 X가 방어 덱의 영웅 Y를 만난 판 · ${MIN}판 이상 · 같은 판에서 나온 짝은 하나만 · 전체 공격 성공률 ${recPct(all.rate)}`,
+    return anSec('match', '6. 영웅 상성', `공격 덱의 영웅 X가 방어 덱의 영웅 Y를 만난 판 · ${MIN}판 이상 · 같은 판에서 나온 짝은 하나만 · 전체 공격 성공률 ${recPct(all.rate)}`,
       pairs.length ? `<div class="an-two"><div><div class="an-lab">공격이 잘 통한 조합</div>${good.map(row).join('')}</div><div><div class="an-lab">방어가 잘 버틴 조합</div>${bad.map(row).join('')}</div></div>` : '<div class="gw-desc">판 수가 부족합니다.</div>');
   }
   // 6) 배치 비교 (같은 덱, 다른 전열/후열)
@@ -3026,7 +3044,7 @@ function initApp() {
       rows.sort((a, b) => b.gap - a.gap);
       return `<div class="an-lab">${title}</div>` + (rows.length ? anList(rows.map(x => x.html), 5) : '<div class="gw-desc">배치를 바꿔 2판 이상씩 쓴 덱이 없습니다.</div>');
     };
-    return anSec('pos', '6. 배치 비교', '같은 덱인데 전열·후열 배치가 달랐던 경우 · 배치마다 2판 이상 · 차이 큰 순',
+    return anSec('pos', '7. 배치 비교', '같은 덱인데 전열·후열 배치가 달랐던 경우 · 배치마다 2판 이상 · 차이 큰 순',
       sect('attack', 'attack', '공격덱 배치') + sect('defense', 'defense', '방어덱 배치'));
   }
   // 7) 가이드 점검
@@ -3052,7 +3070,7 @@ function initApp() {
     checked.sort((a, b) => (a.st.n >= AN_MIN && a.st.rate < 0.5 ? 0 : 1) - (b.st.n >= AN_MIN && b.st.rate < 0.5 ? 0 : 1) || b.st.n - a.st.n);
     cand.sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n));
     const nMiss = ourAtt.filter(r => !gk.has(deckKey(r.defense))).length;
-    return anSec('guide', '7. 가이드 점검', '공격 가이드와 실제 전적 비교',
+    return anSec('guide', '8. 가이드 점검', '공격 가이드와 실제 전적 비교',
       `<div class="an-lab">가이드에 없는 상대 방어덱 — 우리 공격 ${ourAtt.length}판 중 ${nMiss}판 (가이드 추가 후보)</div>${missing.length ? anList(missing, 6) : '<div class="gw-desc">없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드 추천 공격덱의 실전 성적 (두 길드 전체 판)</div>${checked.length ? anList(checked.map(x => x.html), 6) : '<div class="gw-desc">가이드 추천 조합으로 싸운 판이 없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드에 없는데 실전에서 잘 이긴 조합 (${AN_MIN}판 이상 · 70% 이상)</div>${cand.length ? anList(cand.map(x => x.html), 6) : '<div class="gw-desc">없습니다.</div>'}`);
@@ -3071,7 +3089,7 @@ function initApp() {
         ${g.items.map(f => `<div class="an-fight">${rd(f)}<span class="an-vs">상대</span>${avatarRow(f.attack)}${mark(f.ok, true)}</div>`).join('')}`; }).join('')}</div>`;
     const col = (rows, card) => rows && rows.length ? `<div class="an-rank-col">${rows.map(card).join('')}</div>` : '<div class="gw-desc">닉네임이 있는 전적이 아직 없습니다.</div>';
     const tbl = (rows, def) => col(rows, def ? defCard : attCard);
-    return anSec('rank', '8. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
+    return anSec('rank', '9. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
       !anRank ? '<div class="gw-desc">로그인한 회원만 볼 수 있습니다.</div>'
         : `<div class="an-rank"><div><div class="an-lab">공격 성공률 TOP 5</div>${tbl(anRank.attack)}</div><div><div class="an-lab">방어 성공률 TOP 5 <small style="font-weight:400">(상대 공격을 막은 비율)</small></div>${tbl(anRank.defense, true)}</div></div>`);
   }
@@ -3081,7 +3099,7 @@ function initApp() {
     const upload = username ? `<div class="an-upload"><label class="ce-mini-btn" style="cursor:pointer;">닉네임 파일 올리기<input type="file" id="anNamesFile" accept=".json" hidden></label>
       <span class="gw-desc" style="margin:0;">Mac에서 만든 data/길드전/길드전_닉네임.json · 닉네임은 서버에만 저장되고 관리자만 봅니다</span><span class="save-status ok" id="anNamesSt">${esc(anNamesMsg)}</span></div>` : '';
     const named = base.filter(r => anNames[r.vkey]);
-    if (!named.length) return anSec('member', '9. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
+    if (!named.length) return anSec('member', '10. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
       `<div class="gw-desc">${username ? '이 라운드 전적에는 닉네임이 아직 없습니다.' : '로그인한 회원만 볼 수 있습니다.'}</div>${upload}`);
     // 우리 길드원별: 어떤 공격덱으로 어떤 방어덱을 잡으러 갔는지(덱은 한 번씩만 쓰므로 한 판씩) + 승패. 방어는 막음/뚫림 수만
     const m = {};
@@ -3101,7 +3119,7 @@ function initApp() {
       return `<div class="an-fight"><span class="an-rd">${esc(String(r.round || '').replace('라운드', 'R'))}</span>${avatarRow(r.attack)}<span class="an-vs">→</span>${avatarRow(r.defense)}<b class="${win ? 'w' : 'l'}">${win ? '승' : '패'}</b></div>`; };
     const card = x => `<div class="an-mem"><div class="an-mem-h"><b>${esc(x.n)}</b><span>공격 ${recWLHtml(x.a, 'attack')}</span>${x.d.n ? `<span>방어 ${recWLHtml(x.d, 'defense')}</span>` : ''}</div>
       ${x.o.att.slice().sort(byTime).map(fight).join('') || '<div class="gw-desc">공격 기록 없음</div>'}</div>`;
-    return anSec('member', '9. 길드원별 (관리자)', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
+    return anSec('member', '10. 길드원별 (관리자)', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
       `<div class="an-mems">${rows.map(card).join('')}</div>${upload}`);
   }
   document.getElementById('anRound').addEventListener('change', async e => { anRound = e.target.value; renderAnalysis(); await anLoadRank(); renderAnalysis(); });
