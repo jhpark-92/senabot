@@ -260,6 +260,33 @@
   .ce-seq .ce-step { max-width: 200px; }
   .ce-struct .ce-ftype { min-width: 130px; }
   @media (max-width: 768px) { .ce-hrow { grid-template-columns: 1fr 1fr; } .ce-hname { grid-row: auto; grid-column: 1 / -1; } .ce-hrow .ce-set { grid-column: 1 / -1; } }
+  /* 길드전 분석 */
+  .an-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; }
+  .an-chip { background: var(--panel); border: 1px solid var(--border); color: var(--text-dim); border-radius: 20px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .an-chip:hover { color: var(--gold); border-color: var(--gold); }
+  .an-sec { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 4px 14px 14px; margin-bottom: 14px; scroll-margin-top: 50px; }
+  .an-tbl-wrap { overflow-x: auto; }
+  .an-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .an-tbl th { text-align: left; color: var(--text-dim); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .an-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+  .an-tbl tr.cur td { background: rgba(212,175,55,.08); }
+  .an-rate b { font-variant-numeric: tabular-nums; } .an-rate small { color: var(--text-dim); font-size: 11.5px; }
+  .an-rate.few, .an-mini.few { opacity: .5; }
+  .an-row { display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .an-row:last-child { border-bottom: none; }
+  .an-deck { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .an-dn { font-size: 13.5px; font-weight: 600; } .an-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .an-mini { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
+  .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
+  .an-lab { font-size: 12px; color: var(--text-dim); font-weight: 600; margin: 4px 0 6px; width: 100%; }
+  .an-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .an-h { display: inline-flex; align-items: center; gap: 6px; } .an-h .gw-ava { width: 24px; height: 24px; font-size: 10px; }
+  .an-pair { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .an-pair .an-rate { margin-left: auto; } .an-vs { color: var(--text-dim); }
+  .an-pos b { font-size: 11px; margin-right: 2px; } .an-pos b.b { color: #8fb0e6; } .an-pos b.f { color: #e6a08f; margin-left: 6px; }
+  .an-morebtn { margin-top: 8px; }
+  @media (max-width: 768px) { .an-row, .an-two { grid-template-columns: 1fr; } }
   .gc-sec { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .gc-title { color: var(--gold); font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
   .gc-comp { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
@@ -673,6 +700,7 @@
       <div class="tab" data-group="gw" data-view="guide">공격 가이드</div>
       <div class="tab" data-group="gw" data-view="defense">방어 가이드</div>
       <div class="tab" data-group="gw" data-view="gwrecords">전적</div>
+      <div class="tab" data-group="gw" data-view="gwanalysis">분석</div>
       <div class="tab" data-group="gw" data-view="edit">공격 가이드 수정</div>
       <div class="tab" data-group="raid" data-view="simulator">파괴신 시뮬레이터</div>
       <div class="tab" data-group="raid" data-view="raid-강림">강림</div>
@@ -903,6 +931,19 @@
         </div>
         <div class="gw-detail-card" id="recDetail"><div class="detail-empty">왼쪽에서 덱을 선택하세요</div></div>
       </div>
+    </section>
+
+    <!-- ---------- 길드전 분석 탭: 전적 → 요약·추천 ---------- -->
+    <section id="view-gwanalysis" class="view">
+      <div class="gw-head">
+        <div>
+          <h2 class="gw-title">길드전 분석</h2>
+          <p class="gw-desc">전적 데이터로 뽑은 요약과 추천입니다. 판 수가 적은 결과(3판 미만)는 흐리게 표시합니다 — 우연일 수 있습니다.</p>
+        </div>
+        <select id="anRound" class="rec-sel" title="라운드"></select>
+      </div>
+      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="hero">영웅 영향력</button><button type="button" class="an-chip" data-go="match">영웅 상성</button><button type="button" class="an-chip" data-go="pos">배치 비교</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="member">길드원별</button></div>
+      <div id="anBody"></div>
     </section>
 
     <!-- ---------- 아이콘 사전 탭 (게임 정보): 영상 입력용 게임 아이콘 → 영웅 ---------- -->
@@ -1265,6 +1306,7 @@ function initApp() {
       if (view === 'edit') loadGuide('edit');
       if (view === 'defense') loadDefense(); // 방어 가이드 호출
       if (view === 'gwrecords') loadRecords();
+      if (view === 'gwanalysis') loadAnalysis();
       if (view === 'heroes') loadHeroes();
       if (view === 'rules') loadBattleRules();
       if (view === 'icons') { renderRecIcons(); loadRecIcons(); }
@@ -2799,6 +2841,193 @@ function initApp() {
     }
   }
 
+
+  /* -------------------- 4-6. 길드전 분석 (전적 데이터 → 요약·추천) -------------------- */
+  let anRound = '', anHeroWho = 'ours';
+  const AN_MIN = 3;          // 이 판 수 미만은 흐리게(우연일 수 있음)
+  window.loadAnalysis = async function() {
+    try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
+    if (!guideDataCache) { try { guideDataCache = (await (await fetch('/guide')).json()).guide_data; } catch (e) { guideDataCache = {}; } }
+    try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = recCache || []; }
+    renderAnalysis();
+  };
+  const anBase = () => (recCache || []).filter(r => !anRound || (r.round || '') === anRound);
+  function anGroup(list, keyFn) {          // key → {key, items}
+    const m = new Map();
+    list.forEach(r => { const k = keyFn(r); if (k == null) return; if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+    return [...m.entries()].map(([key, items]) => ({ key, items }));
+  }
+  function anRate(st, word) {              // 성공률 + 승패, 표본 적으면 흐리게
+    if (!st.n) return '<span class="gc-dim">-</span>';
+    return `<span class="an-rate${st.n < AN_MIN ? ' few' : ''}"><b style="color:${recRateColor(st.rate)}">${recPct(st.rate)}</b> <small>${word === 'def' ? `막음 ${st.w} · 뚫림 ${st.l}` : `${st.w}승 ${st.l}패`}</small></span>`;
+  }
+  const anDeck = (heroes, sub) => `<div class="an-deck">${avatarRow(heroes)}<div><div class="an-dn">${esc(recDeckName(heroes))}</div>${sub ? `<div class="an-sub">${sub}</div>` : ''}</div></div>`;
+  const anMini = (heroes, st, word) => `<div class="an-mini${st.n < AN_MIN ? ' few' : ''}">${avatarRow(heroes)}<span>${esc(recDeckName(heroes))}</span>${anRate(st, word)}</div>`;
+  const anPp = d => `<span style="color:${d > 0 ? '#74c48c' : d < 0 ? '#e07a70' : 'var(--text-dim)'}">${d > 0 ? '+' : ''}${Math.round(d * 100)}%p</span>`;
+  const anGuideKeys = () => new Map(Object.keys(guideDataCache || {}).map(n => [deckKey(deckHeroes(n)), n]).filter(([k]) => k.split('|').length === 3));
+
+  function renderAnalysis() {
+    const rs = [...new Set((recCache || []).map(r => r.round || '').filter(Boolean))].sort((x, y) => (parseInt(y) || 0) - (parseInt(x) || 0));
+    const sel = document.getElementById('anRound');
+    sel.innerHTML = `<option value="">전체 라운드</option>` + rs.map(r => `<option value="${esc(r)}"${r === anRound ? ' selected' : ''}>${esc(r)}</option>`).join('');
+    const base = anBase();
+    document.getElementById('anBody').innerHTML = !base.length ? '<div class="empty-state">전적 기록이 없습니다.</div>' : [
+      anSummary(rs), anCounters(base), anOurDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuide(base), anMembers(base),
+    ].join('');
+    document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
+    document.querySelectorAll('#anBody [data-more]').forEach(b => b.addEventListener('click', () => { b.previousElementSibling.hidden = false; b.remove(); }));
+  }
+  const anSec = (id, title, desc, body) => `<section class="an-sec" id="an-${id}"><div class="gw-section-title">${title}<span>${desc}</span></div>${body}</section>`;
+  const anList = (rows, show = 8) => rows.length <= show ? rows.join('')
+    : rows.slice(0, show).join('') + `<div hidden>${rows.slice(show).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more>나머지 ${rows.length - show}개 더 보기</button>`;
+
+  // 1) 라운드 요약
+  function anSummary(rs) {
+    const order = rs.slice().reverse();     // 오래된 라운드 → 최근
+    const rows = order.map((rd, i) => {
+      const L = (recCache || []).filter(r => r.round === rd);
+      const a = recWL(L.filter(r => r.ours === 'attack'), 'attack'), d = recWL(L.filter(r => r.ours === 'defense'), 'defense');
+      const prev = i ? order[i - 1] : null, P = prev ? (recCache || []).filter(r => r.round === prev) : [];
+      const pa = recWL(P.filter(r => r.ours === 'attack'), 'attack'), pd = recWL(P.filter(r => r.ours === 'defense'), 'defense');
+      return `<tr${rd === anRound ? ' class="cur"' : ''}><td>${esc(rd)}</td><td>${a.n}판</td><td>${anRate(a)} ${prev && pa.n && a.n ? anPp(a.rate - pa.rate) : ''}</td>
+        <td>${d.n}판</td><td>${anRate(d, 'def')} ${prev && pd.n && d.n ? anPp(d.rate - pd.rate) : ''}</td></tr>`;
+    });
+    return anSec('sum', '1. 라운드 요약', '우리 공격 성공률 · 우리 방어 성공률(상대 공격을 막은 비율) · 직전 라운드 대비',
+      `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>라운드</th><th>우리 공격</th><th>공격 성공률</th><th>상대 공격</th><th>방어 성공률</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
+  }
+  // 2) 상대 방어덱별 추천 공격덱 (우리 공격 기록)
+  function anCounters(base) {
+    const g = anGroup(base.filter(r => r.ours === 'attack'), r => deckKey(r.defense)).sort((a, b) => b.items.length - a.items.length);
+    const rows = g.map(({ items }) => {
+      const st = recWL(items, 'attack');
+      const atk = anGroup(items, r => deckKey(r.attack)).map(x => ({ heroes: x.items[0].attack, st: recWL(x.items, 'attack') }))
+        .sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n) || b.st.n - a.st.n);
+      return `<div class="an-row">${anDeck(items[0].defense, `우리 공격 ${st.n}판 · ${anRate(st)}`)}
+        <div class="an-recs">${atk.slice(0, 3).map(x => anMini(x.heroes, x.st)).join('')}</div></div>`;
+    });
+    return anSec('counter', '2. 상대 방어덱별 추천 공격덱', `우리가 공격한 판 기준 · 오른쪽은 추천순(판 수까지 반영한 승률 하한) 상위 3개 · ${AN_MIN}판 미만은 흐리게`,
+      rows.length ? anList(rows) : '<div class="gw-desc">우리 공격 기록이 없습니다.</div>');
+  }
+  // 3) 우리 방어덱 성적표 (상대 공격 기록)
+  function anOurDefense(base) {
+    const g = anGroup(base.filter(r => r.ours === 'defense'), r => deckKey(r.defense))
+      .map(x => ({ ...x, st: recWL(x.items, 'defense') })).sort((a, b) => b.items.length - a.items.length);
+    const rows = g.map(({ items, st }) => {
+      const badge = st.n < 5 ? '<span class="gw-badge normal">표본 적음</span>' : st.rate >= 0.6 ? '<span class="gw-badge easy">잘 막음</span>' : st.rate >= 0.35 ? '<span class="gw-badge normal">보통</span>' : '<span class="gw-badge hard">교체 후보</span>';
+      const brk = anGroup(items, r => deckKey(r.attack)).map(x => ({ heroes: x.items[0].attack, st: recWL(x.items, 'attack') }))
+        .filter(x => x.st.w).sort((a, b) => b.st.w - a.st.w || b.st.rate - a.st.rate);
+      return `<div class="an-row">${anDeck(items[0].defense, `공격받음 ${st.n}판 · ${anRate(st, 'def')} ${badge}`)}
+        <div class="an-recs">${brk.length ? '<div class="an-lab">많이 뚫은 상대 공격덱</div>' + brk.slice(0, 3).map(x => anMini(x.heroes, x.st)).join('') : '<div class="an-lab">뚫린 적 없음</div>'}</div></div>`;
+    });
+    return anSec('ourdef', '3. 우리 방어덱 성적표', '상대가 우리 방어덱을 공격한 판 기준 · 5판 이상에서 막음 35% 미만이면 교체 후보',
+      rows.length ? anList(rows) : '<div class="gw-desc">우리 방어 기록이 없습니다.</div>');
+  }
+  // 4) 영웅 영향력
+  function anHeroes(base) {
+    const who = anHeroWho;
+    const attL = base.filter(r => who === 'all' || r.ours === (who === 'ours' ? 'attack' : 'defense'));
+    const defL = base.filter(r => who === 'all' || r.ours === (who === 'ours' ? 'defense' : 'attack'));
+    const table = (list, side, persp) => {
+      const all = recWL(list, persp), m = {};
+      list.forEach(r => (r[side] || []).forEach(h => { (m[h] = m[h] || []).push(r); }));
+      const rows = Object.entries(m).map(([h, L]) => ({ h, st: recWL(L, persp) })).filter(x => x.st.n >= AN_MIN).sort((a, b) => b.st.n - a.st.n);
+      return `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>영웅</th><th>판</th><th>${persp === 'defense' ? '막음' : '공격 성공'}</th><th>평균 대비</th></tr></thead><tbody>
+        ${rows.map(x => `<tr><td><div class="an-h">${heroAvatar(x.h)}${esc(x.h)}</div></td><td>${x.st.n}</td><td><b style="color:${recRateColor(x.st.rate)}">${recPct(x.st.rate)}</b></td><td>${anPp(x.st.rate - all.rate)}</td></tr>`).join('')}
+        </tbody></table></div><div class="an-sub">평균 ${recPct(all.rate)} (${all.n}판)</div>`;
+    };
+    const tg = `<div class="gw-toggle">${[['ours', '우리 길드'], ['enemy', '상대 길드'], ['all', '두 길드 전체']].map(([v, l]) => `<button type="button" class="gw-toggle-btn${who === v ? ' active' : ''}" data-anwho="${v}">${l}</button>`).join('')}</div>`;
+    return anSec('hero', '4. 영웅 영향력', `그 영웅이 덱에 있을 때 성공률 · ${AN_MIN}판 이상만 · 많이 쓴 순`,
+      tg + `<div class="an-two"><div><div class="an-lab">공격에 쓴 영웅</div>${table(attL, 'attack', 'attack')}</div><div><div class="an-lab">방어에 쓴 영웅</div>${table(defL, 'defense', 'defense')}</div></div>`);
+  }
+  // 5) 영웅 상성 (공격 영웅 X vs 방어 영웅 Y)
+  function anMatchups(base) {
+    const all = recWL(base, 'attack'), m = {};
+    base.forEach(r => r.attack.forEach(a => r.defense.forEach(d => { if (a !== d) (m[a + '|' + d] = m[a + '|' + d] || []).push(r); })));
+    const MIN = 6;
+    const pairs = Object.entries(m).map(([k, L]) => ({ k, st: recWL(L, 'attack') })).filter(x => x.st.n >= MIN);
+    const pick = sorted => {   // 같은 판들(같은 덱 매치업)에서 나온 짝은 하나만: 판이 80% 이상 겹치면 건너뜀
+      const out = [];
+      for (const x of sorted) {
+        const ids = new Set(m[x.k]);
+        if (out.some(o => m[o.k].filter(r => ids.has(r)).length >= 0.8 * Math.min(ids.size, m[o.k].length))) continue;
+        out.push(x); if (out.length === 8) break;
+      }
+      return out;
+    };
+    const good = pick(pairs.slice().sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n)));
+    const bad = pick(pairs.slice().sort((a, b) => recWilson(b.st.l, b.st.n) - recWilson(a.st.l, a.st.n)));
+    const row = x => { const [a, d] = x.k.split('|'); return `<div class="an-pair"><div class="an-h">${heroAvatar(a)}${esc(a)}</div><span class="an-vs">→</span><div class="an-h">${heroAvatar(d)}${esc(d)}</div>${anRate(x.st)}</div>`; };
+    return anSec('match', '5. 영웅 상성', `공격 덱의 영웅 X가 방어 덱의 영웅 Y를 만난 판 · ${MIN}판 이상 · 같은 판에서 나온 짝은 하나만 · 전체 공격 성공률 ${recPct(all.rate)}`,
+      pairs.length ? `<div class="an-two"><div><div class="an-lab">공격이 잘 통한 조합</div>${good.map(row).join('')}</div><div><div class="an-lab">방어가 잘 버틴 조합</div>${bad.map(row).join('')}</div></div>` : '<div class="gw-desc">판 수가 부족합니다.</div>');
+  }
+  // 6) 배치 비교 (같은 덱, 다른 전열/후열)
+  function anPositions(base) {
+    const sect = (side, persp, title) => {
+      const g = anGroup(base.filter(r => (r[side + '_pos'] || '').length === 3), r => deckKey(r[side]));
+      const rows = [];
+      g.forEach(({ items }) => {
+        const v = anGroup(items, r => { const B = [], F = []; r[side].forEach((h, i) => (r[side + '_pos'][i] === 'B' ? B : F).push(h)); return B.sort().join('·') + '/' + F.sort().join('·'); })
+          .map(x => ({ key: x.key, st: recWL(x.items, persp) })).filter(x => x.st.n >= 2).sort((a, b) => b.st.n - a.st.n);
+        if (v.length < 2) return;
+        const gap = Math.max(...v.map(x => x.st.rate)) - Math.min(...v.map(x => x.st.rate));
+        rows.push({ gap, html: `<div class="an-row">${anDeck(items[0][side])}<div class="an-recs">${v.map(x => { const [B, F] = x.key.split('/');
+          return `<div class="an-mini${x.st.n < AN_MIN ? ' few' : ''}"><span class="an-pos"><b class="b">후열</b> ${esc(B || '-')} <b class="f">전열</b> ${esc(F || '-')}</span>${anRate(x.st, persp === 'defense' ? 'def' : '')}</div>`; }).join('')}</div></div>` });
+      });
+      rows.sort((a, b) => b.gap - a.gap);
+      return `<div class="an-lab">${title}</div>` + (rows.length ? anList(rows.map(x => x.html), 5) : '<div class="gw-desc">배치를 바꿔 2판 이상씩 쓴 덱이 없습니다.</div>');
+    };
+    return anSec('pos', '6. 배치 비교', '같은 덱인데 전열·후열 배치가 달랐던 경우 · 배치마다 2판 이상 · 차이 큰 순',
+      sect('attack', 'attack', '공격덱 배치') + sect('defense', 'defense', '방어덱 배치'));
+  }
+  // 7) 가이드 점검
+  function anGuide(base) {
+    const gk = anGuideKeys();
+    const ourAtt = base.filter(r => r.ours === 'attack');
+    const missing = anGroup(ourAtt.filter(r => !gk.has(deckKey(r.defense))), r => deckKey(r.defense)).sort((a, b) => b.items.length - a.items.length).map(({ items }) => {
+      const st = recWL(items, 'attack');
+      const best = anGroup(items, r => deckKey(r.attack)).map(x => ({ heroes: x.items[0].attack, st: recWL(x.items, 'attack') })).sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n))[0];
+      return `<div class="an-row">${anDeck(items[0].defense, `상대한 판 ${st.n} · 우리 ${anRate(st)}`)}<div class="an-recs">${best ? '<div class="an-lab">가장 잘 이긴 공격덱</div>' + anMini(best.heroes, best.st) : ''}</div></div>`;
+    });
+    const checked = [], cand = [];
+    gk.forEach((name, dk) => {
+      const vs = base.filter(r => deckKey(r.defense) === dk);
+      if (!vs.length) return;
+      const ck = new Set(deckCounters(name).map(c => (c.heroes || []).filter(Boolean)).filter(h => h.length === 3).map(deckKey));
+      anGroup(vs, r => deckKey(r.attack)).forEach(x => {
+        const st = recWL(x.items, 'attack');
+        if (ck.has(x.key)) checked.push({ st, html: `<div class="an-row">${anDeck(x.items[0].defense, '가이드 방어덱')}<div class="an-recs">${anMini(x.items[0].attack, st)}${st.n >= AN_MIN && st.rate < 0.5 ? '<span class="gw-badge hard">실전 부진</span>' : st.n >= AN_MIN && st.rate >= 0.7 ? '<span class="gw-badge easy">실전 검증</span>' : ''}</div></div>` });
+        else if (st.n >= AN_MIN && st.rate >= 0.7) cand.push({ st, html: `<div class="an-row">${anDeck(x.items[0].defense, '가이드 방어덱')}<div class="an-recs">${anMini(x.items[0].attack, st)}<span class="gw-badge easy">가이드에 없음</span></div></div>` });
+      });
+    });
+    checked.sort((a, b) => (a.st.n >= AN_MIN && a.st.rate < 0.5 ? 0 : 1) - (b.st.n >= AN_MIN && b.st.rate < 0.5 ? 0 : 1) || b.st.n - a.st.n);
+    cand.sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n));
+    const nMiss = ourAtt.filter(r => !gk.has(deckKey(r.defense))).length;
+    return anSec('guide', '7. 가이드 점검', '공격 가이드와 실제 전적 비교',
+      `<div class="an-lab">가이드에 없는 상대 방어덱 — 우리 공격 ${ourAtt.length}판 중 ${nMiss}판 (가이드 추가 후보)</div>${missing.length ? anList(missing, 6) : '<div class="gw-desc">없습니다.</div>'}
+       <div class="an-lab" style="margin-top:14px;">가이드 추천 공격덱의 실전 성적 (두 길드 전체 판)</div>${checked.length ? anList(checked.map(x => x.html), 6) : '<div class="gw-desc">가이드 추천 조합으로 싸운 판이 없습니다.</div>'}
+       <div class="an-lab" style="margin-top:14px;">가이드에 없는데 실전에서 잘 이긴 조합 (${AN_MIN}판 이상 · 70% 이상)</div>${cand.length ? anList(cand.map(x => x.html), 6) : '<div class="gw-desc">없습니다.</div>'}`);
+  }
+  // 8) 길드원별 (닉네임 데이터가 있을 때만)
+  function anMembers(base) {
+    const named = base.filter(r => r.att_name || r.def_name);
+    if (!named.length) return anSec('member', '8. 길드원별', '닉네임 데이터 필요', '<div class="gw-desc">전적에 닉네임이 아직 없습니다.</div>');
+    const ours = {};
+    named.forEach(r => {
+      const me = r.ours === 'attack' ? r.att_name : r.ours === 'defense' ? r.def_name : '';
+      if (!me) return;
+      const o = ours[me] = ours[me] || { att: [], def: [] };
+      (r.ours === 'attack' ? o.att : o.def).push(r);
+    });
+    const rows = Object.entries(ours).map(([n, o]) => ({ n, a: recWL(o.att, 'attack'), d: recWL(o.def, 'defense'), o }))
+      .sort((x, y) => y.a.n - x.a.n || x.n.localeCompare(y.n, 'ko'));
+    const topDeck = (L, side) => { const g = anGroup(L, r => deckKey(r[side])).sort((a, b) => b.items.length - a.items.length)[0]; return g ? `${avatarRow(g.items[0][side])}<span class="an-sub">${g.items.length}판</span>` : ''; };
+    return anSec('member', '8. 길드원별', '우리 길드원 기준 · 공격 = 직접 공격한 판, 방어 = 공격받은 판',
+      `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>길드원</th><th>공격</th><th>공격 성공률</th><th>주력 공격덱</th><th>공격받음</th><th>방어 성공률</th><th>방어덱</th></tr></thead><tbody>
+      ${rows.map(x => `<tr><td>${esc(x.n)}</td><td>${x.a.n}</td><td>${anRate(x.a)}</td><td><div class="an-deck">${topDeck(x.o.att, 'attack')}</div></td><td>${x.d.n}</td><td>${anRate(x.d, 'def')}</td><td><div class="an-deck">${topDeck(x.o.def, 'defense')}</div></td></tr>`).join('')}
+      </tbody></table></div>`);
+  }
+  document.getElementById('anRound').addEventListener('change', e => { anRound = e.target.value; renderAnalysis(); });
+  document.getElementById('anNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) document.getElementById('an-' + b.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   /* -------------------- 4-5. 길드전 전적 (공격덱 vs 방어덱 승패) -------------------- */
   let recCache = null;
