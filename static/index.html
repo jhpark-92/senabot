@@ -279,7 +279,9 @@
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .an-mini { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
   .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
-  .an-rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .an-rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+  .an-rank-col { display: flex; flex-direction: column; gap: 10px; }
+  .an-defdeck { display: flex; align-items: center; gap: 8px; padding: 6px 0 4px; border-top: 1px solid var(--border); }
   .an-mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
   .an-mem { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .an-mem-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; color: var(--text-dim); margin-bottom: 6px; }
@@ -3055,9 +3057,18 @@ function initApp() {
   }
   // 8) 길드원 순위: 공격·방어 성공률 상위 5명 (모든 회원)
   function anRanking() {
-    const tbl = (rows, def) => rows && rows.length ? `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>순위</th><th>닉네임</th><th>${def ? '방어' : '공격'} 성공률</th><th>판</th></tr></thead><tbody>
-      ${rows.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.name)}</b></td><td>${anRate(x, def ? 'def' : '')}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="gw-desc">닉네임이 있는 전적이 아직 없습니다.</div>';
+    const rd = f => `<span class="an-rd">${esc(String(f.round || '').replace('라운드', 'R'))}</span>`;
+    const mark = (ok, def) => `<b class="${ok ? 'w' : 'l'}">${def ? (ok ? '막음' : '뚫림') : (ok ? '승' : '패')}</b>`;
+    const head = (x, i, def) => `<div class="an-mem-h"><b>${i + 1}. ${esc(x.name)}</b>${anRate(x, def ? 'def' : '')}</div>`;
+    // 공격: 판마다 내 공격덱 → 잡으러 간 상대 방어덱 · 승패
+    const attCard = (x, i) => `<div class="an-mem">${head(x, i)}${x.fights.map(f => `<div class="an-fight">${rd(f)}${avatarRow(f.attack)}<span class="an-vs">→</span>${avatarRow(f.defense)}${mark(f.ok)}</div>`).join('')}</div>`;
+    // 방어: 세운 방어덱별 막음·뚫림, 그 아래 상대 공격덱마다 결과
+    const defCard = (x, i) => `<div class="an-mem">${head(x, i, true)}${anGroup(x.fights, f => deckKey(f.defense)).sort((a, b) => b.items.length - a.items.length).map(g => {
+      const w = g.items.filter(f => f.ok).length;
+      return `<div class="an-defdeck">${avatarRow(g.items[0].defense)}<span class="an-sub">방어덱 · <span style="color:#74c48c">막음 ${w}</span> · <span style="color:#e07a70">뚫림 ${g.items.length - w}</span></span></div>
+        ${g.items.map(f => `<div class="an-fight">${rd(f)}<span class="an-vs">상대</span>${avatarRow(f.attack)}${mark(f.ok, true)}</div>`).join('')}`; }).join('')}</div>`;
+    const col = (rows, card) => rows && rows.length ? `<div class="an-rank-col">${rows.map(card).join('')}</div>` : '<div class="gw-desc">닉네임이 있는 전적이 아직 없습니다.</div>';
+    const tbl = (rows, def) => col(rows, def ? defCard : attCard);
     return anSec('rank', '8. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
       !anRank ? '<div class="gw-desc">로그인한 회원만 볼 수 있습니다.</div>'
         : `<div class="an-rank"><div><div class="an-lab">공격 성공률 TOP 5</div>${tbl(anRank.attack)}</div><div><div class="an-lab">방어 성공률 TOP 5 <small style="font-weight:400">(상대 공격을 막은 비율)</small></div>${tbl(anRank.defense, true)}</div></div>`);

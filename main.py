@@ -1031,8 +1031,8 @@ def gw_ranking(body: GwRankIn):
     """길드원 공격·방어 성공률 상위 5명(3판 이상). 닉네임 전체는 관리자만 보므로 순위만 따로. 로그인한 회원."""
     check_login(body.username, body.password)
     names = load_gw_names()
-    att: dict[str, list[int]] = {}
-    de: dict[str, list[int]] = {}
+    att: dict[str, list[dict]] = {}
+    de: dict[str, list[dict]] = {}
     for r in load_gw_records():
         if body.round and r.get("round", "") != body.round:
             continue
@@ -1046,10 +1046,16 @@ def gw_ranking(body: GwRankIn):
         else:
             continue
         if who:
-            s = d.setdefault(who, [0, 0])
-            s[0 if ok else 1] += 1
-    def top(d: dict[str, list[int]]) -> list[dict]:
-        rows = [{"name": k, "w": w, "l": l, "n": w + l, "rate": w / (w + l)} for k, (w, l) in d.items() if w + l >= 3]
+            vk = str(r.get("vkey") or "").rsplit("|", 1)
+            d.setdefault(who, []).append({"round": r.get("round", ""), "attack": r.get("attack", []), "defense": r.get("defense", []), "ok": ok,
+                                          "t": int(vk[1]) if len(vk) == 2 and vk[1].isdigit() else 0})
+    def top(d: dict[str, list[dict]]) -> list[dict]:
+        rows = []
+        for k, fs in d.items():
+            w = sum(f["ok"] for f in fs)
+            if len(fs) >= 3:
+                fs.sort(key=lambda f: (int("".join(c for c in f["round"] if c.isdigit()) or 0), f["t"]))
+                rows.append({"name": k, "w": w, "l": len(fs) - w, "n": len(fs), "rate": w / len(fs), "fights": fs})
         rows.sort(key=lambda x: (-x["rate"], -x["n"], x["name"]))
         return rows[:5]
     return {"attack": top(att), "defense": top(de)}
