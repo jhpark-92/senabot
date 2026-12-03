@@ -3281,7 +3281,7 @@ function initApp() {
     const { battles, groups } = recVid;
     const left = groups.filter(g => !g.hero).length;
     const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
-    const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const mmss = t => recVid.images ? `#${t}` : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;   // 이미지 폴더는 이미지 번호
     const deck = (ic3, cls) => `<div class="deck ${cls}"><div class="ics">${ic3.map(ic => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')}">`).join('')}</div>
       <div class="nm ${ic3.every(iconHero) ? '' : 'q'}" title="${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
     out.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button type="button" class="rec-x" id="recVideoClose" style="padding:6px 14px;">목록 닫기 ✕</button></div>${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
@@ -3290,7 +3290,7 @@ function initApp() {
         <input type="text" data-grp="${k}" list="recHeroList" value="${esc(g.hero || '')}" placeholder="누구인가요?"></div>`).join('')}</div>
       <datalist id="recHeroList">${Object.keys(getHeroAliasMap()).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
       <div class="gw-section-title">찾은 판 <span>저장할 판 ${ready.length}/${battles.length} · 체크를 풀면 빼고 저장 · 승패는 눌러서 고칠 수 있음</span></div>
-      <div>${battles.length ? '<div class="rec-vb head"><span></span><span>시각</span><span>공격덱</span><span></span><span>방어덱</span><span style="text-align:right">결과 (우리 길드원 기준)</span></div>' : ''}${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
+      <div>${battles.length ? `<div class="rec-vb head"><span></span><span>${recVid.images ? '번호' : '시각'}</span>`+'<span>공격덱</span><span></span><span>방어덱</span><span style="text-align:right">결과 (우리 길드원 기준)</span></div>' : ''}${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
         <input type="checkbox" data-use="${i}" ${b.use ? 'checked' : ''}>
         <span class="tm" style="color:var(--text-dim)">${mmss(b.t)}</span>
         ${deck(b.att, 'att')}<span class="vs">VS</span>${deck(b.def, 'def')}
@@ -3402,7 +3402,7 @@ function initApp() {
     let draft = {};   // 저장 전에 화면을 벗어나도 입력한 이름 유지 (이 브라우저에만)
     try { draft = JSON.parse(localStorage.getItem('gwPendingDraft:' + p.id) || '{}'); } catch (e) {}
     groups.forEach((g, gi) => { if (draft[gi] !== undefined && g.members.length) { g.hero = draft[gi] || null; g.guess = null; } g.gi = gi; });
-    recVid = { battles, groups: live, fileKey: `${p.key_video || p.video}|${p.size}`, pendingId: p.id };
+    recVid = { battles, groups: live, fileKey: `${p.key_video || p.video}|${p.size}`, pendingId: p.id, images: p.source === 'images' };
     document.getElementById('recVidOurs').value = p.ours === 'defense' ? 'defense' : 'attack';
     document.getElementById('recVidRound').value = p.round || '';
     document.getElementById('recVideoStatus').textContent = `${p.video}: ${battles.length}판. 노란 '추정' 표시가 있는 이름은 제가 아이콘을 보고 채운 것이라 확인해 주세요.`;
