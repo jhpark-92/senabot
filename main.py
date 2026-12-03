@@ -1017,14 +1017,14 @@ class GwNamesIn(BaseModel):
 
 @app.post("/gw-names/list")
 def list_gw_names(body: GwNamesIn):
-    """전적 판(vkey)별 닉네임. 로그인한 회원만."""
-    check_login(body.username, body.password)
+    """전적 판(vkey)별 닉네임. 관리자만."""
+    check_admin_login(body.username, body.password)
     return {"names": load_gw_names()}
 
 @app.post("/gw-names")
 def add_gw_names(body: GwNamesIn):
-    """Mac 도구(tools/gw_names.py)가 만든 닉네임 파일을 올려 합침."""
-    check_login(body.username, body.password)
+    """Mac 도구(tools/gw_names.py)가 만든 닉네임 파일을 올려 합침. 관리자만."""
+    check_admin_login(body.username, body.password)
     data = load_gw_names()
     n = 0
     for k, v in body.names.items():

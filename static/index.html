@@ -1266,6 +1266,8 @@ function initApp() {
   const currentUsername = localStorage.getItem('sena_bot_username');
   if (currentUsername === 'admin') {
     document.getElementById('adminGroup').style.display = '';
+  } else {
+    document.querySelector('.tab[data-view="gwanalysis"]')?.remove();   // 길드전 분석은 관리자만
   }
 
   const tabs = document.querySelectorAll('.tab');
