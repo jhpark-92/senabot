@@ -339,6 +339,22 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
                 for x in set(structure_card(c, alias)):
                     total[x] = total.get(x, 0) + 1
         log.append(f"입력칸으로 옮김(카드 수): {total}")
+
+    # 5) 진형별 기본 배치: [{"formation_type": "보호 진형", "hero": "선란", "side": "B"}]
+    #    그 진형 + 그 영웅이 든 카드 중 배치가 비었거나 덜 채워진 카드에 영웅 자리를 넣고, 나머지는 진형 칸 수로 채움
+    for rule in migration.get("default_positions") or []:
+        n = 0
+        for name, d in out.items():
+            for c in d.get("counters") or []:
+                heroes = [h for h in (c.get("heroes") or []) if h]
+                pos = dict(c.get("positions") or {})
+                if c.get("formation_type") != rule["formation_type"] or rule["hero"] not in heroes or len(pos) == len(heroes) or rule["hero"] in pos:
+                    continue
+                pos[rule["hero"]] = rule["side"]
+                c["positions"] = fill_positions(pos, heroes, c["formation_type"])
+                n += 1
+                log.append(f"배치 채움: {name} / {c.get('name') or heroes} -> {c['positions']}")
+        log.append(f"{rule['formation_type']} {rule['hero']} {'후열' if rule['side'] == 'B' else '전열'}: {n}장")
     return out, log
 
 

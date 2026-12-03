@@ -1,0 +1,15 @@
+{
+ "id": "2026-12-03-seollan-protect-back",
+ "description": "보호 진형 + 선란 카드: 선란 후열, 나머지 전열",
+ "renames": {},
+ "patches": {},
+ "fix_counter_decks": {},
+ "add_counters": [],
+ "default_positions": [
+  {
+   "formation_type": "보호 진형",
+   "hero": "선란",
+   "side": "B"
+  }
+ ]
+}
