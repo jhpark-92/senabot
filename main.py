@@ -553,6 +553,11 @@ class CounterEquipment(BaseModel):
     """카운터 조합 안의 영웅 한 명의 장비 세팅"""
     hero: str = ""
     setting: str = ""
+    ring: str = ""
+
+class SkillStep(BaseModel):
+    hero: str = ""
+    slot: str = ""                # "1" / "2" / "3"
 
 class CounterDeck(BaseModel):
     """방어덱 하나를 잡는 공격 조합(카운터) 한 개. 화면에서는 순위 카드 하나로 표시"""
@@ -567,6 +572,11 @@ class CounterDeck(BaseModel):
     speed: str = ""
     equipment: list[CounterEquipment] = []
     tips: list[str] = []
+    formation_type: str = ""                  # 기본/공격/방어/보호/밸런스 진형
+    positions: dict[str, str] = {}            # 영웅 → "F"(전열) / "B"(후열)
+    speeds: dict[str, str] = {}               # 영웅 → 추천 속공
+    speed_order: list[str] = []               # 속공 순서
+    skill_seq: list[list[SkillStep]] = []     # 스킬 순서 (여러 줄이면 '또는')
 
 # 구조화 필드(heroes ~ general_tips)는 None이면 기존 값을 유지한다.
 # (구조화 필드를 모르는 예전 화면/스크립트가 저장해도 카드 데이터가 지워지지 않도록)

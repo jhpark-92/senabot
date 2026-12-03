@@ -250,19 +250,31 @@
   .gw-counter.open .gw-caret { transform: rotate(180deg); }
   .gw-counter-body { display: none; border-top: 1px solid var(--border); padding: 12px 14px 14px; }
   .gw-counter.open .gw-counter-body { display: block; }
+  .ce-struct-box { margin: 10px 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+  .ce-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .ce-hrow { display: grid; grid-template-columns: 110px 90px 80px 1fr 1fr; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .ce-hrow .ce-set { grid-column: 2 / -1; }
+  .ce-hname { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gold); grid-row: span 2; }
+  .ce-hname .gw-ava { width: 26px; height: 26px; border-radius: 6px; }
+  .ce-seq { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  .ce-seq .ce-step { max-width: 200px; }
+  .ce-struct .ce-ftype { min-width: 130px; }
+  @media (max-width: 768px) { .ce-hrow { grid-template-columns: 1fr 1fr; } .ce-hname { grid-row: auto; grid-column: 1 / -1; } .ce-hrow .ce-set { grid-column: 1 / -1; } }
   .gc-sec { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .gc-title { color: var(--gold); font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
-  .gc-comp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; }
+  .gc-comp { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
   .gc-board { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; gap: 10px; align-items: stretch; }
   .gc-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .gc-line { display: flex; align-items: center; gap: 8px; }
   .gc-line-lab { font-size: 11px; font-weight: 700; color: var(--text-dim); width: 26px; flex-shrink: 0; text-align: center; }
   .gc-line.back .gc-line-lab { color: #8fb0e6; } .gc-line.front .gc-line-lab { color: #e6a08f; }
-  .gc-line-slots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; flex: 1; }
-  .gc-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 54px; }
+  .gc-line-slots { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; flex: 1; min-width: 0; }   /* 한 열은 항상 한 줄 */
+  .gc-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 54px; min-width: 0; flex-shrink: 1; }
+  .gc-tile em { font-style: normal; font-size: 10.5px; color: var(--gold); }
   .gc-tile span { font-size: 11px; color: var(--text); text-align: center; word-break: keep-all; line-height: 1.2; }
-  .gc-tile .gw-ava.lg { width: 44px; height: 44px; border-radius: 9px; }
-  .gc-empty { width: 44px; height: 44px; border: 1px dashed var(--border); border-radius: 9px; }
+  .gc-tile .gw-ava.lg { width: 44px; height: 44px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 9px; }
+  .gc-empty { width: 44px; max-width: 100%; aspect-ratio: 1; border: 1px dashed var(--border); border-radius: 9px; box-sizing: border-box; }
+  .gc-rec-note { font-size: 11px; text-align: center; }
   .gc-pets { border-left: 1px solid var(--border); padding-left: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .gc-noimg { display: inline-flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text-dim); font-weight: 700; }
   .gc-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -1623,7 +1635,7 @@ function initApp() {
     }
     return alts.length ? { alts, notes } : null;
   }
-  function gcPositions(c) {
+  function gcPositions(c, textOnly) {
     const heroes = c.heroes || [], pos = {};
     const text = [c.formation, ...(c.tips || [])].join(' ');
     heroes.forEach(h => {
@@ -1633,41 +1645,78 @@ function initApp() {
         if (m) { pos[h] = /후|뒷/.test(m[1]) ? 'B' : 'F'; break; }
       }
     });
-    if (c.positions) Object.assign(pos, c.positions);
-    if (heroes.length === 3 && Object.keys(pos).length < 3 && recCache && recCache.length) {   // 실전 기록(영상)에 남은 위치
-      const k = deckKey(heroes), rp = recPositions(recCache.filter(r => deckKey(r.attack) === k), 'attack', heroes);
-      if (rp) { rp.B.forEach(h => { if (!pos[h]) pos[h] = 'B'; }); rp.F.forEach(h => { if (!pos[h]) pos[h] = 'F'; }); }
+    const ftype = gcFormationName(c.formation_type) || gcFormationName(c.formation);
+    if (c.positions && Object.keys(c.positions).length) { Object.keys(pos).forEach(k => delete pos[k]); Object.assign(pos, c.positions); }
+    const out = gcFillPositions(pos, heroes, ftype);
+    if (!textOnly && heroes.length === 3 && !Object.keys(out).length && recCache && recCache.length) {   // 적힌 게 없을 때만 실전 기록(영상)에서 가장 많이 쓴 배치
+      const k = deckKey(heroes), cnt = {};
+      recCache.filter(r => deckKey(r.attack) === k && r.attack_pos && r.attack_pos.length === 3).forEach(r => {
+        const m = {}; r.attack.forEach((h, i) => { m[h] = r.attack_pos[i]; });
+        const key = heroes.map(h => m[h]).join(''); cnt[key] = (cnt[key] || 0) + 1; });
+      const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+      if (best) { const p = {}; heroes.forEach((h, i) => { p[h] = best[0][i]; }); if (gcPosFits(p, ftype)) return Object.assign(p, { _rec: best[1] }); }
     }
+    return out;
+  }
+  /* 진형 4종 [전열 칸, 후열 칸]. 출처: GameWith 진형 표, 인벤 '4가지 진형' 글. 방어 진형(防御型)=보호 진형 */
+  const GC_FORMATION_SLOTS = { '기본 진형': [2, 3], '밸런스 진형': [3, 2], '공격 진형': [1, 4], '보호 진형': [4, 1] };
+  function gcFormationName(t) {
+    const m = String(t || '').match(/(기본|공격|방어|보호|밸런스|벨런스|발란스|균형)\s*진형|보진|밸진|벨진|공진|방진|기진/);
+    if (!m) return '';
+    return { 기본: '기본 진형', 기진: '기본 진형', 공격: '공격 진형', 공진: '공격 진형', 방어: '보호 진형', 방진: '보호 진형', 보호: '보호 진형', 보진: '보호 진형',
+      밸런스: '밸런스 진형', 벨런스: '밸런스 진형', 발란스: '밸런스 진형', 균형: '밸런스 진형', 밸진: '밸런스 진형', 벨진: '밸런스 진형' }[m[1] || m[0]];
+  }
+  function gcFillPositions(pos, heroes, ftype) {   // 적힌 자리 + 진형 칸 수로 나머지 채우기 (guide_merge.fill_positions 와 같은 규칙)
+    pos = Object.fromEntries(Object.entries(pos).filter(([h]) => heroes.includes(h)));
+    const rest = heroes.filter(h => !pos[h]);
+    if (!rest.length || !Object.keys(pos).length) return pos;
+    const [capF, capB] = GC_FORMATION_SLOTS[ftype] || [heroes.length, heroes.length];
+    const nf = Object.values(pos).filter(v => v === 'F').length, nb = Object.keys(pos).length - nf;
+    const roomF = capF - nf, roomB = capB - nb;
+    if (roomF < 0 || roomB < 0) return pos;
+    let side = null;
+    if ((roomB <= 0 && roomF > 0) || (nb && !nf && roomF >= rest.length)) side = 'F';
+    else if ((roomF <= 0 && roomB > 0) || (nf && !nb && roomB >= rest.length)) side = 'B';
+    if (!side || (side === 'F' ? roomF : roomB) < rest.length) return pos;
+    rest.forEach(h => { pos[h] = side; });
     return pos;
   }
-  function gcFormationName(t) {
-    const m = String(t || '').match(/(기본|공격|방어|보호|밸런스|균형)\s*진형|보진|밸진|공진|방진|기진/);
-    if (!m) return '';
-    return { 보진: '보호 진형', 밸진: '밸런스 진형', 공진: '공격 진형', 방진: '방어 진형', 기진: '기본 진형' }[m[0]] || m[0].replace(/\s*진형/, ' 진형');
+  function gcPosFits(pos, ftype) {
+    const cap = GC_FORMATION_SLOTS[ftype]; if (!cap) return true;
+    const v = Object.values(pos);
+    return v.filter(x => x === 'F').length <= cap[0] && v.filter(x => x === 'B').length <= cap[1];
   }
-  function gcTile(h, size) {
-    return `<div class="gc-tile">${heroAvatar(h, size || 'lg')}<span>${esc(h)}</span></div>`;
+  function gcTile(h, size, spd) {
+    return `<div class="gc-tile">${heroAvatar(h, size || 'lg')}<span>${esc(h)}</span>${spd ? `<em>속공 ${esc(spd)}</em>` : ''}</div>`;
   }
   function counterBodyHtml(c) {
     const heroes = (c.heroes || []).filter(Boolean);
     const pos = gcPositions(c);
+    const ftype = gcFormationName(c.formation_type) || gcFormationName(c.formation), cap = GC_FORMATION_SLOTS[ftype];
     const back = heroes.filter(h => pos[h] === 'B'), front = heroes.filter(h => pos[h] === 'F'), none = heroes.filter(h => !pos[h]);
     const pets = String(c.pet || '').split(/[,/·、]|\s또는\s/).map(x => x.trim()).filter(Boolean);
-    const row = (lab, list, cls) => `<div class="gc-line ${cls}"><div class="gc-line-lab">${lab}</div><div class="gc-line-slots">${list.map(h => gcTile(h)).join('') || '<div class="gc-empty"></div>'}</div></div>`;
-    const board = `<div class="gc-board"><div class="gc-lines">${none.length === heroes.length ? row('배치', heroes, 'none')
-        : row('후열', back, 'back') + row('전열', front, 'front') + (none.length ? row('미정', none, 'none') : '')}</div>
+    const spd = c.speeds || {};
+    const emptyTile = '<div class="gc-tile"><div class="gc-empty"></div><span>&nbsp;</span></div>';
+    const row = (lab, list, cls, slots) => `<div class="gc-line ${cls}"><div class="gc-line-lab">${lab}</div><div class="gc-line-slots">${list.map(h => gcTile(h, 'lg', spd[h])).join('')
+      + emptyTile.repeat(Math.max(0, (slots || (list.length ? 0 : 1)) - list.length))}</div></div>`;
+    const placed = none.length === heroes.length ? row('미정', heroes, 'none')
+      : row('후열', back, 'back', cap && cap[1]) + row('전열', front, 'front', cap && cap[0]) + (none.length ? row('미정', none, 'none') : '');
+    const board = `<div class="gc-board"><div class="gc-lines">${placed}${pos._rec ? `<div class="gc-dim gc-rec-note">배치: 실전 기록 ${pos._rec}판 기준</div>` : ''}</div>
       ${pets.length ? `<div class="gc-pets"><div class="gc-line-lab">펫</div>${pets.map(p => `<div class="gc-tile">${heroArt(p) ? `<img class="gw-ava lg" src="${esc(heroArt(p))}" alt="${esc(p)}">` : `<span class="gw-ava lg gc-noimg">${esc(p.charAt(0))}</span>`}<span>${esc(p)}</span></div>`).join('')}</div>` : ''}</div>`;
     const info = [];
-    const fname = gcFormationName(c.formation);
-    if (c.speed) info.push(['속공', esc(c.speed)]);
-    if (c.formation) info.push(['진형·배치', (fname ? `<b class="gc-hl">${esc(fname)}</b> ` : '') + `<span class="gc-dim">${esc(c.formation)}</span>`]);
+    const fname = ftype || c.formation_type;
+    const order = (c.speed_order || []).filter(Boolean);
+    if (order.length) info.push(['속공순서', order.map(h => esc(h) + (spd[h] ? ` <span class="gc-dim">${esc(spd[h])}</span>` : '')).join(' → ') + (c.speed ? `<div class="gc-dim">${esc(c.speed)}</div>` : '')]);
+    else if (c.speed) info.push(['속공', esc(c.speed)]);
+    if (c.formation || fname) info.push(['진형·배치', (fname ? `<b class="gc-hl">${esc(fname)}</b>${cap ? ` <span class="gc-dim">(전열 ${cap[0]}칸 · 후열 ${cap[1]}칸)</span>` : ''} ` : '') + `<span class="gc-dim">${esc(c.formation || '')}</span>`]);
     const tips = (c.tips || []).filter(Boolean);
     if (tips.length) info.push(['특이사항', `<ul class="gw-tips">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`]);
     const comp = `<div class="gc-sec"><div class="gc-title">구성</div><div class="gc-comp">${board}
       ${info.length ? `<div class="gc-info">${info.map(([l, v]) => `<div class="gc-item"><div class="gc-item-lab">${l}</div><div class="gc-item-val">${v}</div></div>`).join('')}</div>` : ''}</div></div>`;
     let skills = '';
-    if (c.skill_order) {
-      const so = gcSkillOrder(c.skill_order, heroes);
+    if (c.skill_order || (c.skill_seq || []).length) {
+      const seqs = (c.skill_seq || []).map(q => q.filter(x => x && x.hero && x.slot)).filter(q => q.length);
+      const so = seqs.length ? { alts: seqs, notes: c.skill_order ? [c.skill_order] : [] } : gcSkillOrder(c.skill_order, heroes);
       if (so) {
         skills = `<div class="gc-sec"><div class="gc-title">스킬순서</div>${so.alts.map((seq, ai) => `${ai ? '<div class="gc-or">또는</div>' : ''}<div class="gc-skills">${seq.map((x, k) => {
           const sk = gcSkill(x.hero, x.slot);
@@ -1681,8 +1730,8 @@ function initApp() {
     if (equip.length) {
       eqHtml = `<div class="gc-sec"><div class="gc-title">장비세팅</div>${equip.map(e => {
         const h = gcHero(e.hero, heroes);
-        let set = String(e.setting || ''), ring = '';
-        const rm = set.match(/(?:^|[·,]\s*)반지\s*[:：]?\s*([^·]+)/);
+        let set = String(e.setting || ''), ring = e.ring || '';
+        const rm = !ring && set.match(/(?:^|[·,]\s*)반지\s*[:：]?\s*([^·]+)/);
         if (rm) { ring = rm[1].trim(); set = set.replace(rm[0], '').replace(/^[\s·,]+|[\s·,]+$/g, ''); }
         if (!h && !e.hero) return `<div class="gc-eq-note">${esc(set)}</div>`;
         return `<div class="gc-eq"><div class="gc-eq-main"><div class="gc-eq-who">${h ? heroAvatar(h) : ''}<b>${esc(h || e.hero.replace(/^[-·\s]+/, ''))}</b></div><div class="gc-eq-set">${esc(set)}</div></div>
@@ -1816,9 +1865,72 @@ function initApp() {
   const linesToList = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
   const commaToList = v => String(v || '').split(/[,，]/).map(s => s.trim()).filter(Boolean);
 
+  /* 카드 입력칸: 영웅별(배치·속공 순번·추천 속공·반지·장비) + 진형 + 스킬순서 단계 선택.
+     예전 글만 있는 카드는 글에서 읽은 값으로 미리 채워 두고, 저장하면 입력칸 값으로 남는다. */
+  const CE_FORMATIONS = ['', ...Object.keys(GC_FORMATION_SLOTS)];
+  function ceStructFrom(c) {
+    const heroes = (c.heroes || []).filter(Boolean);
+    const pos = Object.assign({}, gcPositions({ heroes, formation: c.formation, tips: c.tips, positions: c.positions }, true));
+    const st = { positions: pos, speeds: Object.assign({}, c.speeds || {}), order: {}, rings: {}, settings: {}, common: [], formation_type: gcFormationName(c.formation_type) || gcFormationName(c.formation), skill_seq: [] };
+    (c.speed_order || []).forEach((h, k) => { st.order[h] = k + 1; });
+    (c.equipment || []).filter(e => e && (e.hero || e.setting)).forEach(e => {
+      const h = e.hero ? gcHero(e.hero, heroes) : null;
+      if (h && heroes.includes(h) && st.settings[h] === undefined) {
+        let set = String(e.setting || ''), ring = e.ring || '';
+        const rm = !ring && set.match(/(?:^|[·,]\s*)반지\s*[:：]?\s*([^·]+)/);
+        if (rm) { ring = rm[1].trim(); set = set.replace(rm[0], '').replace(/^[\s·,]+|[\s·,]+$/g, ''); }
+        st.settings[h] = set; st.rings[h] = ring;
+      } else st.common.push((e.hero ? `${e.hero}: ` : '') + (e.setting || ''));
+    });
+    const seqs = (c.skill_seq || []).filter(q => q && q.length);
+    st.skill_seq = seqs.length ? seqs : ((c.skill_order && gcSkillOrder(c.skill_order, heroes)) || { alts: [] }).alts;
+    return st;
+  }
+  function ceStructHtml(heroes, st) {
+    const extra = (v) => { if (!v || v === '|') return ''; const [h, sl] = v.split('|');
+      return heroes.includes(h) && ['1', '2', '3'].includes(sl) ? '' : `<option value="${esc(v)}" selected>${esc(h)} ${esc(sl)}스</option>`; };
+    const stepSel = (v) => `<select class="ce-step"><option value="">-</option>${extra(v)}${heroes.flatMap(h => ['1', '2', ...((skillIconCache[h] || []).some(x => x.slot === '3') ? ['3'] : [])].map(sl => {
+      const val = h + '|' + sl, sk = gcSkill(h, sl);
+      return `<option value="${esc(val)}"${val === v ? ' selected' : ''}>${esc(h)} ${sl}스${sk ? ' · ' + esc(sk.name) : ''}</option>`; })).join('')}</select>`;
+    const seqHtml = (seq) => `<div class="ce-seq">${seq.map(x => stepSel(x.hero + '|' + x.slot)).join('')}
+      <button type="button" class="ce-mini-btn" data-act="step+">+ 스킬</button><button type="button" class="ce-mini-btn" data-act="step-">−</button><button type="button" class="ce-mini-btn danger" data-act="seq-">줄 삭제</button></div>`;
+    const seqs = st.skill_seq.length ? st.skill_seq : [[{ hero: '', slot: '' }, { hero: '', slot: '' }, { hero: '', slot: '' }]];
+    return `<div class="ce-struct">
+      <div class="ce-sub">영웅별 (영웅 칸을 바꾸면 줄이 다시 만들어집니다)</div>
+      ${heroes.length ? heroes.map(h => `<div class="ce-hrow" data-hero="${esc(h)}">
+        <div class="ce-hname">${heroAvatar(h)}<b>${esc(h)}</b></div>
+        <select class="ce-pos"><option value="">배치 -</option><option value="B"${st.positions[h] === 'B' ? ' selected' : ''}>후열</option><option value="F"${st.positions[h] === 'F' ? ' selected' : ''}>전열</option></select>
+        <input type="number" min="1" max="5" class="ce-ord" value="${esc(st.order[h] || '')}" placeholder="속공 순번">
+        <input type="text" class="ce-spd" value="${esc(st.speeds[h] || '')}" placeholder="추천 속공 (예: 81)">
+        <input type="text" class="ce-ring" value="${esc(st.rings[h] || '')}" placeholder="반지 (예: 권불)">
+        <input type="text" class="ce-set" value="${esc(st.settings[h] || '')}" placeholder="장비 세팅 (예: 성기사 효저100 막기 최대한)">
+      </div>`).join('') : '<div class="field-hint">위 영웅 칸에 3명을 넣으면 영웅별 입력칸이 생깁니다.</div>'}
+      <div class="ce-grid" style="margin-top:8px;">
+        <div><label>진형</label><select class="ce-ftype">${CE_FORMATIONS.map(f => `<option value="${f}"${f === st.formation_type ? ' selected' : ''}>${f ? `${f} (전${GC_FORMATION_SLOTS[f][0]}·후${GC_FORMATION_SLOTS[f][1]})` : '-'}</option>`).join('')}</select></div>
+        <div class="full"><label>스킬순서 (줄이 여러 개면 '또는')</label><div class="ce-seqs">${seqs.map(seqHtml).join('')}</div>
+          <button type="button" class="ce-mini-btn" data-act="seq+">+ 다른 순서(또는)</button></div>
+        <div class="full"><label>공통 장비 메모 (영웅 지정 없는 줄)</label><textarea class="ce-equip-common" rows="2">${esc(st.common.join('\n'))}</textarea></div>
+      </div>
+      <template class="ce-step-tpl">${stepSel('')}</template>
+    </div>`;
+  }
+  function ceStructRead(card) {   // 지금 입력칸 값 (영웅 이름 기준)
+    const st = { positions: {}, speeds: {}, order: {}, rings: {}, settings: {}, common: [], formation_type: '', skill_seq: [] };
+    card.querySelectorAll('.ce-hrow').forEach(r => {
+      const h = r.dataset.hero, v = cls => r.querySelector(cls).value.trim();
+      if (v('.ce-pos')) st.positions[h] = v('.ce-pos');
+      if (v('.ce-spd')) st.speeds[h] = v('.ce-spd');
+      if (v('.ce-ord')) st.order[h] = parseInt(v('.ce-ord'), 10) || '';
+      st.rings[h] = v('.ce-ring'); st.settings[h] = v('.ce-set');
+    });
+    const ft = card.querySelector('.ce-ftype'); st.formation_type = ft ? ft.value : '';
+    const cm = card.querySelector('.ce-equip-common'); st.common = cm ? linesToList(cm.value) : [];
+    st.skill_seq = [...card.querySelectorAll('.ce-seq')].map(q => [...q.querySelectorAll('.ce-step')].map(x => x.value).filter(Boolean).map(v => { const [hero, slot] = v.split('|'); return { hero, slot }; })).filter(q => q.length);
+    return st;
+  }
   function counterEditorHtml(c) {
     c = c || {};
-    const equipText = (c.equipment || []).map(e => (e.hero ? `${e.hero}: ` : '') + (e.setting || '')).join('\n');
+    const heroes = (c.heroes || []).filter(Boolean);
     return `<div class="ce-card">
       <div class="ce-card-head"><span class="ce-title">카운터</span>
         <button type="button" class="ce-mini-btn" data-act="up">▲</button>
@@ -1829,13 +1941,15 @@ function initApp() {
         <div><label>순위 표시 (선택)</label><input type="text" class="ce-ranklabel" value="${esc(c.rank_label)}" placeholder="예: 1순위, 비상시"></div>
         <div><label>줄임말</label><input type="text" class="ce-short" value="${esc(c.short)}" placeholder="예: 윤초시"></div>
         <div class="full"><label>조합 이름</label><input type="text" class="ce-name" value="${esc(c.name)}" placeholder="예: 윤건 초선 시노부"></div>
-        <div class="full"><label>영웅 (쉼표로 구분)</label><input type="text" class="ce-heroes" value="${esc((c.heroes || []).join(', '))}" placeholder="예: 윤건, 초선, 시노부"></div>
-        <div class="full"><label>스킬순서</label><input type="text" class="ce-skill" value="${esc(c.skill_order)}" placeholder="예: 초2 윤2 윤1"></div>
-        <div class="full"><label>속공</label><input type="text" class="ce-speed" value="${esc(c.speed)}" placeholder="예: 속순 시노부 > 초선 > 윤건, 속공 높게"></div>
-        <div class="full"><label>진형·배치</label><input type="text" class="ce-formation" value="${esc(c.formation)}" placeholder="예: 보호진형, 윤건 후열"></div>
+        <div class="full"><label>영웅 (쉼표로 구분)</label><input type="text" class="ce-heroes" value="${esc(heroes.join(', '))}" placeholder="예: 윤건, 초선, 시노부"></div>
         <div class="full"><label>펫</label><input type="text" class="ce-pet" value="${esc(c.pet)}" placeholder="예: 연지, 제오"></div>
-        <div class="full"><label>장비 (한 줄에 한 명, "영웅: 세팅")</label><textarea class="ce-equip" rows="4" placeholder="윤건: 효적65 이상 속내실, 대권">${esc(equipText)}</textarea></div>
-        <div class="full"><label>TIP (한 줄에 하나)</label><textarea class="ce-tips" rows="3">${esc((c.tips || []).join('\n'))}</textarea></div>
+      </div>
+      <div class="ce-struct-box">${ceStructHtml(heroes, ceStructFrom(c))}</div>
+      <div class="ce-grid">
+        <div class="full"><label>진형·배치 메모</label><input type="text" class="ce-formation" value="${esc(c.formation)}" placeholder="예: 파이 스킬 보고 위치 조정"></div>
+        <div class="full"><label>속공 메모</label><input type="text" class="ce-speed" value="${esc(c.speed)}" placeholder="예: 속공 내줘도 됨"></div>
+        <div class="full"><label>스킬순서 메모</label><input type="text" class="ce-skill" value="${esc(c.skill_order)}" placeholder="예: 파이 스킬에 따라 조정 (위 단계 선택이 비어 있으면 이 글을 읽어 표시)"></div>
+        <div class="full"><label>특이사항·TIP (한 줄에 하나)</label><textarea class="ce-tips" rows="3">${esc((c.tips || []).join('\n'))}</textarea></div>
       </div>
     </div>`;
   }
@@ -1845,24 +1959,43 @@ function initApp() {
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const card = btn.closest('.ce-card');
-      if (btn.dataset.act === 'del') { if (confirm('이 카운터를 삭제할까요?')) card.remove(); }
-      if (btn.dataset.act === 'up' && card.previousElementSibling) card.parentNode.insertBefore(card, card.previousElementSibling);
-      if (btn.dataset.act === 'down' && card.nextElementSibling) card.parentNode.insertBefore(card.nextElementSibling, card);
+      const act = btn.dataset.act;
+      if (act === 'del') { if (confirm('이 카운터를 삭제할까요?')) card.remove(); }
+      if (act === 'up' && card.previousElementSibling) card.parentNode.insertBefore(card, card.previousElementSibling);
+      if (act === 'down' && card.nextElementSibling) card.parentNode.insertBefore(card.nextElementSibling, card);
+      const tpl = card.querySelector('.ce-step-tpl');
+      if (act === 'step+') btn.insertAdjacentHTML('beforebegin', tpl.innerHTML);
+      if (act === 'step-') { const st = btn.parentElement.querySelectorAll('.ce-step'); if (st.length) st[st.length - 1].remove(); }
+      if (act === 'seq-') btn.parentElement.remove();
+      if (act === 'seq+') { const box = card.querySelector('.ce-seqs'); const first = box.querySelector('.ce-seq');
+        box.insertAdjacentHTML('beforeend', `<div class="ce-seq">${tpl.innerHTML.repeat(3)}<button type="button" class="ce-mini-btn" data-act="step+">+ 스킬</button><button type="button" class="ce-mini-btn" data-act="step-">−</button><button type="button" class="ce-mini-btn danger" data-act="seq-">줄 삭제</button></div>`); }
+    };
+    listEl.onchange = e => {   // 영웅을 바꾸면 영웅별 줄을 다시 (같은 영웅 값은 유지)
+      if (!e.target.classList.contains('ce-heroes')) return;
+      const card = e.target.closest('.ce-card');
+      const old = ceStructRead(card);
+      const heroes = commaToList(e.target.value).map(h => recHeroOne(h) || h);
+      old.skill_seq = old.skill_seq.map(q => q.filter(x => heroes.includes(x.hero))).filter(q => q.length);
+      card.querySelector('.ce-struct-box').innerHTML = ceStructHtml(heroes, old);
     };
   }
 
   function collectCounters() {
     return [...document.querySelectorAll('#f-counter-list .ce-card')].map(card => {
       const q = cls => card.querySelector(cls).value.trim();
-      const equipment = linesToList(q('.ce-equip')).map(line => {
-        const i = line.indexOf(':');
-        return (i > 0 && i <= 12) ? { hero: line.slice(0, i).trim(), setting: line.slice(i + 1).trim() } : { hero: '', setting: line };
-      });
+      const heroes = commaToList(q('.ce-heroes'));
+      const st = ceStructRead(card);
+      const equipment = [
+        ...st.common.map(line => { const i = line.indexOf(':'); return (i > 0 && i <= 12) ? { hero: line.slice(0, i).trim(), setting: line.slice(i + 1).trim() } : { hero: '', setting: line }; }),
+        ...Object.keys(st.settings).filter(h => st.settings[h] || st.rings[h]).map(h => ({ hero: h, setting: st.settings[h], ring: st.rings[h] })),
+      ];
+      const speed_order = Object.keys(st.order).filter(h => st.order[h]).sort((a, b) => st.order[a] - st.order[b]);
       return {
-        name: q('.ce-name'), short: q('.ce-short'), heroes: commaToList(q('.ce-heroes')),
+        name: q('.ce-name'), short: q('.ce-short'), heroes,
         rank: parseInt(q('.ce-rank'), 10) || 1, rank_label: q('.ce-ranklabel'),
         pet: q('.ce-pet'), formation: q('.ce-formation'), skill_order: q('.ce-skill'), speed: q('.ce-speed'),
         equipment, tips: linesToList(q('.ce-tips')),
+        formation_type: st.formation_type, positions: st.positions, speeds: st.speeds, speed_order, skill_seq: st.skill_seq,
       };
     }).filter(c => c.name || c.heroes.length);
   }
@@ -1953,6 +2086,13 @@ function initApp() {
       return;
     }
     const name = isNew ? document.getElementById('f-new-name').value.trim() : deckName;
+    const overCap = collectCounters().find(c => !gcPosFits(c.positions, c.formation_type));
+    if (overCap) {
+      const [f, b] = GC_FORMATION_SLOTS[overCap.formation_type];
+      status.textContent = `${overCap.short || overCap.name}: ${overCap.formation_type}은 전열 ${f}칸·후열 ${b}칸입니다. 배치를 확인해주세요.`;
+      status.className = 'save-status err';
+      return;
+    }
     if (!name) {
       status.textContent = '방어덱 이름을 입력해주세요.';
       status.className = 'save-status err';

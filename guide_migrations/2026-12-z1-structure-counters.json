@@ -1,0 +1,9 @@
+{
+ "id": "2026-12-03-structure-counters",
+ "description": "공략 카드 글(진형·속공·스킬순서·장비)에서 배치·진형·속공·스킬순서·반지를 입력칸으로 옮김",
+ "renames": {},
+ "patches": {},
+ "fix_counter_decks": {},
+ "add_counters": [],
+ "structure_counters": true
+}

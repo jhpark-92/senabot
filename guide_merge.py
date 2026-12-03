@@ -17,6 +17,7 @@ import re
 
 TEXT_FIELDS = ("priority_note", "equipment", "notes")
 CARD_TEXT_FIELDS = ("pet", "formation", "skill_order", "speed")
+STRUCT_CARD_FIELDS = ("formation_type", "positions", "speeds", "speed_order", "skill_seq")
 
 
 # ---------------------------------------------------------------- 문자열 중복 판정
@@ -136,9 +137,11 @@ def _merge_equipment(a: list, b: list, card_heroes=()) -> list:
         for kept in out:
             if _equip_key(kept, card_heroes) == _equip_key(e, card_heroes):
                 kept["setting"] = _merge_field(kept.get("setting", ""), e.get("setting", ""))
+                if e.get("ring") and not kept.get("ring"):
+                    kept["ring"] = e["ring"]
                 break
         else:
-            out.append({"hero": e.get("hero", ""), "setting": e.get("setting", "")})
+            out.append({k: e[k] for k in ("hero", "setting", "ring") if k in e} | {"hero": e.get("hero", ""), "setting": e.get("setting", "")})
     return out
 
 
@@ -157,6 +160,9 @@ def _merge_cards(a: dict, b: dict) -> dict:
         m[f] = _merge_field(a.get(f, ""), b.get(f, ""))
     m["equipment"] = _merge_equipment(a.get("equipment"), b.get("equipment"), a.get("heroes") or [])
     m["tips"] = dedupe_texts([*(a.get("tips") or []), *(b.get("tips") or [])])
+    for f in STRUCT_CARD_FIELDS:      # 구조화 항목은 먼저 온 카드에 없을 때만 다른 카드 값
+        if not m.get(f) and b.get(f):
+            m[f] = copy.deepcopy(b[f])
     return m
 
 
@@ -217,7 +223,8 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
       "renames": {"옛 이름": "새 이름", ...},       # 같은 새 이름으로 가는 덱이 여럿이면 합침
       "patches": {"새 이름": {필드: 값}, ...},       # 덱 영웅 정정 등
       "fix_counter_decks": {"새 이름": [...]},       # 쉼표로 깨진 예전 카운터 목록 복구
-      "add_counters": [{"deck": 이름, "heroes": [3명], "counters": [카드...], "general_tips": [...], "avoid": [...]}]  # 공략 추가
+      "add_counters": [{"deck": 이름, "heroes": [3명], "counters": [카드...], "general_tips": [...], "avoid": [...]}],  # 공략 추가
+      "structure_counters": true    # 카드 글에서 배치·진형·속공·스킬순서·반지를 입력칸으로 옮김
     }
     반환: (새 가이드 데이터, 적용 내역 로그)
     """
@@ -322,4 +329,261 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
         added = [c["name"] for c in cards if _hero_key(c) not in before]
         merged = [c["name"] for c in cards if _hero_key(c) in before]
         log.append(f"공략 추가: {n} — 새 카드 {added}, 기존 카드에 합침 {merged}")
+
+    # 4) 카드 글 → 입력칸(배치·진형·속공·스킬순서·반지) 옮기기
+    if migration.get("structure_counters"):
+        alias = build_alias_map(heroes_dex)
+        total: dict = {}
+        for name, d in out.items():
+            for c in d.get("counters") or []:
+                for x in set(structure_card(c, alias)):
+                    total[x] = total.get(x, 0) + 1
+        log.append(f"입력칸으로 옮김(카드 수): {total}")
     return out, log
+
+
+# ---------------------------------------------------------------- 카드 글 → 입력칸(구조화) 옮기기
+# 화면(static/index.html gcSkillOrder 등)과 같은 규칙. 위·윗스 = 2스킬, 아래·밑·밑스 = 1스킬
+SKILL_WORD = {"1": "1", "2": "2", "3": "3", "위": "2", "윗": "2", "윗스": "2", "윗스킬": "2",
+              "아래": "1", "밑": "1", "밑스": "1", "밑스킬": "1"}
+
+
+def build_alias_map(heroes_dex: dict) -> dict:
+    """정식 이름 -> [이름, 별칭...]"""
+    return {n: [n, *(h.get("aliases") or [])] for n, h in heroes_dex.items() if h.get("kind", "hero") == "hero"}
+
+
+def resolve_card_hero(token: str, heroes: list, alias: dict) -> str | None:
+    """'클', '- 클레', '선' 같은 줄임말 → 이 카드 영웅. 카드 밖 영웅은 도감 이름 그대로일 때만."""
+    t = re.sub(r"^[-·•\s]+|[\s:：]+$", "", str(token or ""))
+    if not t:
+        return None
+    if t in heroes:
+        return t
+    by = [h for h in heroes if t in alias.get(h, [h])]
+    if len(by) == 1:
+        return by[0]
+    pre = [h for h in heroes if h.startswith(t) or any(a.startswith(t) for a in alias.get(h, []))]
+    if len(pre) == 1:
+        return pre[0]
+    return t if t in alias else None
+
+
+def _skill_seq(part: str, heroes: list, alias: dict):
+    words = [w for w in re.split(r"\s*(?:->|→|>|,|·)\s*|\s+", part) if w]
+    seq, cur = [], None
+    for w0 in words:
+        w = re.sub(r"^[-:：]+|[:：]+$", "", w0)
+        if not w:
+            continue
+        m = re.match(r"^([가-힣A-Za-z]*?)\s*(윗스킬|밑스킬|윗스|밑스|위|윗|아래|밑|[123])(?:스킬|스)?$", w)
+        if m:
+            if m.group(1):
+                h = resolve_card_hero(m.group(1), heroes, alias)
+                if not h:
+                    return None
+                cur = h
+            if not cur:
+                return None
+            seq.append({"hero": cur, "slot": SKILL_WORD[m.group(2)]})
+        else:
+            h = resolve_card_hero(w, heroes, alias)
+            if h:
+                cur = h
+            elif seq:
+                return None
+    return seq or None
+
+
+def parse_skill_order(text: str, heroes: list, alias: dict):
+    """스킬순서 글 → ([[{hero, slot}]], 괄호 메모 목록). 못 읽으면 None."""
+    notes = []
+
+    def keep(m):
+        notes.append(m.group(1).strip())
+        return " "
+    body = re.sub(r"\(([^)]*)\)", keep, str(text or ""))
+    body = re.sub(r"^[^:：\d]*[:：]", "", body)
+    alts = []
+    for alt in re.split(r"\s(?:또는|or)\s", body, flags=re.I):
+        parts = [x.strip() for x in alt.split("/") if x.strip()]
+        seqs = [_skill_seq(re.sub(r"^[^:：\d]*[:：]", "", x), heroes, alias) for x in parts]
+        if any(x is None for x in seqs):
+            return None
+        if len(parts) > 1 and all(len(x) == 1 for x in seqs):
+            alts.append([x[0] for x in seqs])
+        else:
+            alts.extend(seqs)
+    return (alts, [n for n in notes if n]) if alts else None
+
+
+# 진형 4종(전열 칸, 후열 칸). 출처: GameWith 진형 표(基本/バランス/攻撃/防御型), 인벤 '4가지 진형' 글(기본·밸런스·공격·보호)
+FORMATION_SLOTS = {"기본 진형": (2, 3), "밸런스 진형": (3, 2), "공격 진형": (1, 4), "보호 진형": (4, 1)}
+_LINE_WORDS = {"후열": "B", "뒷열": "B", "뒷줄": "B", "뒤": "B", "전열": "F", "앞열": "F", "앞줄": "F", "앞": "F"}
+
+
+def fill_positions(pos: dict, heroes: list, formation_type: str = "") -> dict:
+    """적힌 위치 + 진형 칸 수로 나머지 영웅 자리를 채운다. 칸 수를 넘는 조합이면 그대로 둔다."""
+    pos = {h: v for h, v in pos.items() if h in heroes}
+    rest = [h for h in heroes if h not in pos]
+    if not rest or not pos:
+        return pos
+    cap_f, cap_b = FORMATION_SLOTS.get(formation_type, (len(heroes), len(heroes)))
+    nf = sum(v == "F" for v in pos.values())
+    nb = len(pos) - nf
+    room_f, room_b = cap_f - nf, cap_b - nb
+    if room_f < 0 or room_b < 0:
+        return pos
+    if room_b <= 0 < room_f or (nb and not nf and room_f >= len(rest)):
+        side = "F"      # 후열이 다 찼거나, 후열만 적혀 있으면 나머지는 전열
+    elif room_f <= 0 < room_b or (nf and not nb and room_b >= len(rest)):
+        side = "B"
+    else:
+        return pos
+    if (side == "F" and room_f < len(rest)) or (side == "B" and room_b < len(rest)):
+        return pos
+    pos.update({h: side for h in rest})
+    return pos
+
+
+def parse_positions(text: str, heroes: list, alias: dict, formation_type: str = "") -> dict:
+    """'라드그리드 전열, 오공 아리스 후열' / '후열 윤건 프레이야, 전열 오목' / '셋 다 후열' / '기유혼자전열' / '젠이츠만 후열'
+       → {영웅: 'F'|'B'}. 먼저 적힌 위치가 우선(뒤의 'or ...' 대안은 무시)."""
+    # 진형 이름은 지워 두고('공격진형'의 '공'=오공, '기본'의 '기'=기유 같은 오인 방지), 한 글자 줄임말은 따로 떨어져 있을 때만
+    t = re.sub(r"(?:기본|공격|방어|보호|밸런스|벨런스|발란스|균형)\s*진형|보진|밸진|벨진|공진|방진|기진", lambda m: " " * len(m.group(0)), str(text or ""))
+    keys = sorted(((k, h) for h in heroes for k in alias.get(h, [h]) if k), key=lambda x: -len(x[0]))
+    toks = []      # (위치, 종류, 값)
+    for k, h in keys:
+        pat = re.escape(k) if len(k) > 1 else r"(?<![가-힣])" + re.escape(k) + r"(?![가-힣])"
+        for m in re.finditer(pat, t):
+            if not any(a <= m.start() < b for a, b, *_ in toks):
+                toks.append((m.start(), m.end(), "hero", h))
+    for m in re.finditer(r"후열|뒷열|뒷줄|전열|앞열|앞줄", t):
+        if not any(a <= m.start() < b for a, b, *_ in toks):
+            toks.append((m.start(), m.end(), "line", _LINE_WORDS[m.group(0)]))
+    for m in re.finditer(r"셋\s*다|세\s*명|3\s*명|모두|전부|셋", t):
+        if not any(a <= m.start() < b for a, b, *_ in toks):
+            toks.append((m.start(), m.end(), "all", None))
+    for m in re.finditer(r"혼자|만(?=\s*(?:후열|뒷|전열|앞))", t):
+        toks.append((m.start(), m.end(), "alone", None))
+    toks.sort()
+    pos, buf, prefix, alone, every = {}, [], None, None, False
+    for n, (a, b, kind, v) in enumerate(toks):
+        gap = t[toks[n - 1][1]:a] if n else ""
+        if re.search(r"[/;]|\bor\b|또는|경우", gap):
+            buf, prefix, alone, every = [], None, None, False
+        if kind == "hero":
+            if prefix and not buf:
+                pos.setdefault(v, prefix)
+            else:
+                buf.append(v)
+        elif kind == "all":
+            if prefix and not buf:          # '전열 셋', '앞열 3명'
+                for h in heroes:
+                    pos.setdefault(h, prefix)
+            else:
+                every = True
+        elif kind == "alone":
+            alone = True
+        elif kind == "line":
+            if buf or every:
+                targets = buf or ([] if pos else list(heroes))
+                if every and not buf:
+                    targets = list(heroes)
+                for h in targets:
+                    pos.setdefault(h, v)
+                if alone and len(buf) == 1:
+                    for h in heroes:
+                        pos.setdefault(h, "B" if v == "F" else "F")
+                buf, prefix, alone, every = [], None, None, False
+            else:
+                prefix = v
+    return fill_positions(pos, heroes, formation_type)
+
+
+def parse_formation_type(text: str) -> str:
+    """진형 4종으로 맞춤. '방어 진형'(GameWith 防御型)·방진은 보호 진형, 벨런스·균형은 밸런스 진형."""
+    m = re.search(r"(기본|공격|방어|보호|밸런스|벨런스|발란스|균형)\s*진형|보진|밸진|벨진|공진|방진|기진", text or "")
+    if not m:
+        return ""
+    w = m.group(1) or m.group(0)
+    return {"기본": "기본 진형", "기진": "기본 진형", "공격": "공격 진형", "공진": "공격 진형",
+            "방어": "보호 진형", "방진": "보호 진형", "보호": "보호 진형", "보진": "보호 진형",
+            "밸런스": "밸런스 진형", "벨런스": "밸런스 진형", "발란스": "밸런스 진형", "균형": "밸런스 진형",
+            "밸진": "밸런스 진형", "벨진": "밸런스 진형"}[w]
+
+
+def parse_speed(text: str, heroes: list, alias: dict):
+    """'탄지로 81 > 아일린 49 > 젠이츠 45' / '속순 시노부 > 초선 > 윤건' → (speeds, order, 글 전체가 이것뿐인지)"""
+    t = str(text or "").strip()
+    m = re.search(r"((?:[가-힣A-Za-z]+\s*\d*\s*(?:>|→|->)\s*)+[가-힣A-Za-z]+\s*\d*)", t)
+    if not m:
+        return {}, [], False
+    parts = [p.strip() for p in re.split(r"\s*(?:->|→|>)\s*", m.group(1))]
+    order, speeds = [], {}
+    for i, p in enumerate(parts):
+        mm = re.match(r"^(?:(?:속순|속공순서|속공|속도)\s*)?([가-힣A-Za-z]+)\s*(\d*)$", p)
+        if not mm:
+            return {}, [], False
+        h = resolve_card_hero(mm.group(1), heroes, alias)
+        if not h or h not in heroes or h in order:
+            return {}, [], False
+        order.append(h)
+        if mm.group(2):
+            speeds[h] = mm.group(2)
+    if len(order) < 2:
+        return {}, [], False
+    rest = (t[:m.start()] + t[m.end():]).strip(" ,·:")
+    rest = re.sub(r"^(속순|속공순서|속공)\s*[:：]?$", "", rest).strip()
+    return speeds, order, not rest
+
+
+def split_ring(setting: str):
+    """세팅 글 속 '반지 고급 권능의 반지+15 (...)' → (나머지 세팅, 반지)"""
+    s = str(setting or "")
+    m = re.search(r"(?:^|[·,]\s*)반지\s*[:：]?\s*([^·]+)", s)
+    if not m:
+        return s, ""
+    return re.sub(r"^[\s·,]+|[\s·,]+$", "", s.replace(m.group(0), "")), m.group(1).strip()
+
+
+def structure_card(c: dict, alias: dict) -> list[str]:
+    """카드 한 장의 글(진형·속공·스킬순서·장비)에서 읽을 수 있는 것을 입력칸으로 옮긴다. 이미 입력칸 값이 있으면 그대로."""
+    heroes = [h for h in (c.get("heroes") or []) if h]
+    done = []
+    text = " ".join([c.get("formation") or "", *(c.get("tips") or [])])
+    if c.get("formation_type") not in FORMATION_SLOTS:
+        ft = parse_formation_type(c.get("formation_type") or c.get("formation")) or parse_formation_type(text)
+        if ft:
+            c["formation_type"] = ft
+            done.append("진형")
+    if not c.get("positions"):
+        pos = parse_positions(c.get("formation") or "", heroes, alias, c.get("formation_type") or "")   # TIP은 상대 덱 이야기가 많아 제외
+        if pos:
+            c["positions"] = pos
+            done.append("배치")
+    if not c.get("speed_order"):
+        speeds, order, whole = parse_speed(c.get("speed"), heroes, alias)
+        if order:
+            c["speed_order"] = order
+            if speeds:
+                c["speeds"] = speeds
+            if whole:
+                c["speed"] = ""
+            done.append("속공")
+    if not c.get("skill_seq") and c.get("skill_order"):
+        so = parse_skill_order(c["skill_order"], heroes, alias)
+        if so:
+            c["skill_seq"], c["skill_order"] = so[0], " · ".join(so[1])
+            done.append("스킬순서")
+    for e in c.get("equipment") or []:
+        h = resolve_card_hero(e.get("hero"), heroes, alias) if e.get("hero") else None
+        if h and h in heroes and e.get("hero") != h:
+            e["hero"] = h
+            done.append("장비 영웅")
+        if not e.get("ring"):
+            rest, ring = split_ring(e.get("setting"))
+            if ring:
+                e["setting"], e["ring"] = rest, ring
+                done.append("반지")
+    return done
