@@ -890,19 +890,23 @@
       <div class="rec-toolbar" id="recSubbar"></div>
       <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
         <button class="save-btn" id="recAddBtn" style="margin-top:0;">+ 전적 입력</button>
-        <button class="save-btn" id="recVideoBtn" style="margin-top:0;">영상으로 입력</button>
+        <button class="save-btn" id="recVideoBtn" style="margin-top:0;">이미지·영상으로 입력</button>
       </div>
       <div class="rec-form" id="recVideo">
         <div style="font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;">
-          길드전 <b>전투 기록</b> 화면을 녹화한 영상을 고르세요. 목록에서 판마다 <b>리플레이(▶)</b>를 눌러 양쪽 덱이 보이게 찍어야 그 판이 들어갑니다.
-          영상은 서버에 올라가지 않고 이 브라우저에서만 분석합니다. 처음 보는 영웅 아이콘은 한 번만 이름을 골라주면 다음부터 자동으로 알아봅니다.
+          길드전 <b>전투 기록</b> 이미지(한 판 = 한 장)나 녹화 영상을 여러 개 한꺼번에 고르세요(폴더째도 됨). 덱·승패를 읽어 <b>공격 기록 / 방어 기록</b>으로 나눠 저장합니다.
+          파일·폴더 이름에 <b>공격/방어</b>와 <b>N라운드</b>가 있으면 그대로 나누고(예: 9라운드 방어/001_방어승리.png), 이미지 승패는 파일 이름의 승리/패배를 씁니다. 이미 저장된 판은 건너뜁니다.
+          덱 분석은 이 브라우저에서 하고, 닉네임은 판마다 이름 부분만 잘라 서버에서 글자로 읽습니다(관리자만). 처음 보는 영웅 아이콘만 이름을 골라주면 되고, 모두 알아보면 바로 저장합니다.
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:12.5px;color:var(--text-dim);">이름으로 알 수 없을 때:</span>
           <select id="recVidOurs" class="rec-sel"><option value="attack">우리 공격 기록 (왼쪽이 우리 길드원)</option><option value="defense">우리 방어 기록 (오른쪽이 우리 길드원)</option></select>
           <input type="text" id="recVidRound" class="rec-sel" placeholder="라운드 (예: 8라운드)" style="width:150px;">
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <input type="file" id="recVideoFile" accept="video/*">
+          <input type="file" id="recVideoFile" accept="video/*,image/*" multiple>
+          <label class="ce-mini-btn" style="cursor:pointer;">폴더 고르기<input type="file" id="recVideoDir" webkitdirectory multiple hidden></label>
+          <span id="recVideoPick" style="font-size:12.5px;color:var(--text-dim);"></span>
           <button class="save-btn" id="recVideoRun" style="margin-top:0;">분석</button>
           <span id="recVideoStatus" style="font-size:12.5px;color:var(--text-dim);"></span>
         </div>
@@ -3507,42 +3511,148 @@ function initApp() {
       }
     } finally { URL.revokeObjectURL(url); }
   }
+  const IMG_RE = /\.(png|jpe?g|webp)$/i, VID_RE = /\.(mp4|mov|mkv|webm|m4v)$/i;
+  const IMG_T = { sx: 1.275, sy: 1.275, ox: -125.5, oy: -72.575 };   // 1414px 폭 '한 판 = 한 장' 이미지(위 목록 행 + 아래 리플레이)의 배율·위치
+  function recGuess(text) {          // 이름에서 공격/방어·라운드
+    const n = (text || '').normalize('NFC'), m = n.match(/(\d+)\s*(?:라운드|R(?![a-z]))/i);
+    return { ours: /방어/.test(n) ? 'defense' : /공격/.test(n) ? 'attack' : null, round: m ? `${m[1]}라운드` : null };
+  }
+  function recGroupFiles(files) {    // 영상은 한 개씩, 이미지는 폴더·공격/방어별로 묶음
+    const out = [], imgs = new Map();
+    const fbOurs = document.getElementById('recVidOurs').value, fbRound = document.getElementById('recVidRound').value.trim();
+    for (const f of files) {
+      const rel = (f.webkitRelativePath || '').normalize('NFC'), dir = rel.includes('/') ? rel.split('/').slice(-2, -1)[0] : '', name = f.name.normalize('NFC');
+      if (VID_RE.test(name) || (f.type || '').startsWith('video/')) {
+        const g = recGuess(name);
+        out.push({ kind: 'video', file: f, label: f.name, ours: g.ours || fbOurs, round: g.round || fbRound });
+      } else if (IMG_RE.test(name) || (f.type || '').startsWith('image/')) {
+        const g = recGuess(name), gd = recGuess(dir), ours = g.ours || gd.ours || fbOurs, round = gd.round || g.round || fbRound;
+        const key = dir + '|' + ours;
+        if (!imgs.has(key)) imgs.set(key, { kind: 'images', files: [], label: dir || `${round} ${ours === 'defense' ? '방어' : '공격'}`.trim(), ours, round });
+        imgs.get(key).files.push(f);
+      }
+    }
+    imgs.forEach(g => { g.files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)); out.push(g); });
+    return out;
+  }
+  async function recImageFrame(file) {
+    const bm = await createImageBitmap(file);
+    const cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(bm, 0, 0); if (bm.close) bm.close();
+    const frame = { width: cv.width, height: cv.height, data: ctx.getImageData(0, 0, cv.width, cv.height).data };
+    const cc = document.createElement('canvas'); cc.width = 64; cc.height = 64;
+    frame.crop = box => { const [x, y, w, h] = GwVideo.toPx(frame, box); cc.getContext('2d').drawImage(cv, x, y, w, h, 0, 0, 64, 64); return cc.toDataURL('image/jpeg', 0.8); };
+    frame.encode = (box, outW) => { const [x, y, w, h] = GwVideo.toPx(frame, box);
+      const o = document.createElement('canvas'); o.width = outW; o.height = Math.round(outW * box[3] / box[2]);
+      o.getContext('2d').drawImage(cv, x, y, w, h, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.85); };
+    return frame;
+  }
+  // 이미지의 배율·위치: 기본값이 아이콘 사전에 잘 맞으면 그대로, 아니면 가까운 범위에서 가장 잘 맞는 값
+  function recImageCalib(frame, lib) {
+    const k = frame.width / 1414, T0 = { sx: IMG_T.sx * k, sy: IMG_T.sy * k, ox: IMG_T.ox * k, oy: IMG_T.oy * k };
+    if (!lib.length) return T0;
+    const score = T => { frame.T = T; const p = GwVideo.readPopup(frame); if (!p) return Infinity;
+      return [...p.att, ...p.def].reduce((s, ic) => { let b = Infinity; for (const e of lib) { const d = GwVideo.dist(ic.vec, e.vec); if (d < b) b = d; } return s + b; }, 0); };
+    if (score(T0) < 6 * GwVideo.ICON_TH) return T0;
+    const mk = (s, X1, Y1) => ({ sx: s, sy: s, ox: X1 - 519 * s, oy: Y1 - 293 * s });
+    let best = { v: score(T0), T: T0 };
+    for (let s = 1.17 * k; s <= 1.33 * k; s += 0.02 * k) for (let X1 = 520 * k; X1 <= 565 * k; X1 += 4 * k) for (let Y1 = 285 * k; Y1 <= 320 * k; Y1 += 4 * k) {
+      const T = mk(s, X1, Y1), v = score(T); if (v < best.v) best = { v, T }; }
+    return isFinite(best.v) ? best.T : null;
+  }
+  async function recAnalyzeImages(g, lib, onProg) {
+    const battles = []; let T = null;
+    for (const [i, f] of g.files.entries()) {
+      onProg(i, g.files.length);
+      const frame = await recImageFrame(f);
+      if (!T) T = recImageCalib(frame, lib);
+      if (!T) continue;
+      frame.T = T;
+      const p = GwVideo.readPopup(frame);
+      if (!p) continue;
+      [...p.att, ...p.def].forEach(ic => { ic.thumb = frame.crop(ic.box); });
+      const n = f.name.normalize('NFC'), result = /승리|win/i.test(n) ? 'win' : /패배|lose/i.test(n) ? 'lose' : null;
+      battles.push({ t: i + 1, att: p.att, def: p.def, result, unsure: !result, img: true, nameImg: frame.encode(GwVideo.NAME_BOX, 240) });
+      if (i % 5 === 4) await new Promise(r => setTimeout(r));     // 화면 멈춤 방지
+    }
+    return battles;
+  }
+  const recPickFiles = () => [...document.getElementById('recVideoFile').files, ...document.getElementById('recVideoDir').files];
+  ['recVideoFile', 'recVideoDir'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+    const gs = recGroupFiles(recPickFiles());
+    document.getElementById('recVideoPick').textContent = gs.map(g => `${g.label} (${g.kind === 'video' ? '영상' : `이미지 ${g.files.length}장`} · ${g.round || '라운드?'} ${g.ours === 'defense' ? '방어' : '공격'})`).join(' / ');
+  }));
   document.getElementById('recVideoRun').addEventListener('click', async () => {
-    const file = document.getElementById('recVideoFile').files[0];
+    const groups = recGroupFiles(recPickFiles());
     const st = document.getElementById('recVideoStatus'), prog = document.getElementById('recVideoProg');
-    if (!file) { st.textContent = '영상을 먼저 고르세요.'; return; }
+    if (!groups.length) { st.textContent = '이미지나 영상을 먼저 고르세요.'; return; }
     document.getElementById('recVideoRun').disabled = true;
     prog.style.display = ''; st.textContent = '아이콘 사전 불러오는 중...';
     try {
       await ensureHeroes();
       const lib = ((await (await fetch('/gw-icons')).json()).icons || []).map(e => ({ hero: e.hero, vec: GwVideo.dequantize(e.vec) }));
-      let dur = 1;
-      const battles = await GwVideo.analyze(recFrames(file, 0.4, d => { dur = d; }), t => {
-        prog.firstElementChild.style.width = Math.min(100, 100 * t / dur) + '%';
-        st.textContent = `분석 중 ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')} / ${Math.floor(dur / 60)}:${String(Math.floor(dur % 60)).padStart(2, '0')}`;
-      });
-      const todo = battles.filter(b => b.unsure && b.popupImg && b.listImg);
+      try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = recCache || []; }
+      // 이미 저장된 판: 이미지는 같은 키, 영상은 같은 파일 크기에서 1초 안쪽 시각(파일 이름이 바뀌어도 알아봄)
+      const savedKeys = new Set(recCache.map(r => r.vkey).filter(Boolean)), savedT = {};
+      recCache.forEach(r => { const p = String(r.vkey || '').split('|'); if (p.length >= 3) (savedT[p[p.length - 2]] = savedT[p[p.length - 2]] || []).push(+p[p.length - 1]); });
+      const all = []; let skipped = 0;
       const { username, password } = getAuth();
-      for (const [k, b] of todo.entries()) {
-        st.textContent = `승패를 닉네임 글자로 확인 중 ${k + 1}/${todo.length}`;
-        try {
-          const r = await fetch('/gw-read-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, popup: b.popupImg, list: b.listImg }) });
-          const d = await r.json();
-          if (r.ok && d.result) { b.result = d.result; b.unsure = false; b.readByText = true; }
-        } catch (e) {}
-        delete b.popupImg; delete b.listImg;
+      const bar = v => { prog.firstElementChild.style.width = Math.min(100, v * 100) + '%'; };
+      for (const [gi, g] of groups.entries()) {
+        const tag = groups.length > 1 ? `(${gi + 1}/${groups.length}) ${g.label}: ` : '';
+        let battles, fileKey, video = g.kind === 'video';
+        if (video) {
+          let dur = 1;
+          const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+          battles = await GwVideo.analyze(recFrames(g.file, 0.4, d => { dur = d; }), t => { bar(t / dur); st.textContent = `${tag}분석 중 ${mm(t)} / ${mm(dur)}`; });
+          const todo = battles.filter(b => b.unsure && b.popupImg && b.listImg);
+          for (const [k, b] of todo.entries()) {
+            st.textContent = `${tag}승패를 닉네임 글자로 확인 중 ${k + 1}/${todo.length}`;
+            try {
+              const r = await fetch('/gw-read-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, popup: b.popupImg, list: b.listImg }) });
+              const d = await r.json();
+              if (r.ok && d.result) { b.result = d.result; b.unsure = false; b.readByText = true; }
+            } catch (e) {}
+          }
+          battles.forEach(b => { delete b.popupImg; delete b.listImg; });
+          fileKey = `${g.file.name}|${g.file.size}`;
+        } else {
+          battles = await recAnalyzeImages(g, lib, (i, n) => { bar(i / n); st.textContent = `${tag}이미지 분석 중 ${i + 1}/${n}`; });
+          fileKey = `${g.label}|${g.files.length}`;
+        }
+        const size = video ? String(g.file.size) : null;
+        battles.forEach(b => { b.ours = g.ours; b.round = g.round; b.vkey = `${fileKey}|${Math.round(b.t * 10)}`; });
+        const fresh = battles.filter(b => !(savedKeys.has(b.vkey) || (size && (savedT[size] || []).some(x => Math.abs(x - Math.round(b.t * 10)) <= 10))));
+        skipped += battles.length - fresh.length;
+        all.push(...fresh);
       }
+      // 닉네임: 판마다 잘라 둔 이름 칸을 20장씩 서버에서 글자로 읽음 (관리자만)
+      const need = all.filter(b => b.nameImg);
+      if (username === 'admin') {
+        for (let k = 0; k < need.length; k += 20) {
+          bar(k / need.length); st.textContent = `닉네임 읽는 중 ${Math.min(k + 20, need.length)}/${need.length}`;
+          try {
+            const r = await fetch('/gw-names/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, images: need.slice(k, k + 20).map(b => b.nameImg) }) });
+            const d = await r.json();
+            if (r.ok && d.names && d.names.length) d.names.forEach((nm, j) => { if (nm.att || nm.def) need[k + j].names = nm; });
+          } catch (e) {}
+        }
+      }
+      all.forEach(b => { delete b.nameImg; });
       const unknown = [];
-      battles.forEach((b, i) => {
+      all.forEach((b, i) => {
         b.use = true; b.idx = i;
         [...b.att, ...b.def].forEach(ic => { const m = GwVideo.identify(ic.vec, lib); ic.hero = m && !m.weak ? m.hero : null; if (!ic.hero) unknown.push(ic); });
       });
-      const groups = GwVideo.clusterUnknown(unknown);
-      groups.forEach(g => g.members.forEach(ic => { ic.group = g; }));
-      recVid = { battles, groups, fileKey: `${file.name}|${file.size}` };
-      const unsure = battles.filter(b => b.unsure).length;
-      st.textContent = `리플레이 ${battles.length}판을 찾았습니다.` + (groups.length ? ` 처음 보는 아이콘 ${groups.length}종의 이름을 골라주세요.` : '') + (unsure ? ` 승패 확인이 필요한 판 ${unsure}개는 노란 표시가 있습니다.` : '');
+      const ugroups = GwVideo.clusterUnknown(unknown);
+      ugroups.forEach(g => g.members.forEach(ic => { ic.group = g; }));
+      recVid = { battles: all, groups: ugroups, fileKey: '' };
+      const unsure = all.filter(b => b.unsure).length, named = all.filter(b => b.names).length;
+      const nA = all.filter(b => b.ours !== 'defense').length, nD = all.length - nA;
+      st.textContent = `새 판 ${all.length}개 (공격 ${nA} · 방어 ${nD})` + (skipped ? ` · 이미 저장된 ${skipped}판 건너뜀` : '') + (need.length ? ` · 닉네임 ${named}/${all.length}판` : '')
+        + (ugroups.length ? ` · 처음 보는 아이콘 ${ugroups.length}종의 이름을 골라주세요.` : '') + (unsure ? ` · 승패 확인이 필요한 판 ${unsure}개는 노란 표시가 있습니다.` : '');
       renderRecVideo();
+      if (all.length && !ugroups.length && !unsure) await recVideoSave();      // 모두 알아봤으면 바로 저장
     } catch (e) {
       st.textContent = '분석 실패: ' + (e.message || e);
     } finally { document.getElementById('recVideoRun').disabled = false; prog.style.display = 'none'; }
@@ -3554,7 +3664,7 @@ function initApp() {
     const { battles, groups } = recVid;
     const left = groups.filter(g => !g.hero).length;
     const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
-    const mmss = t => recVid.images ? `#${t}` : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;   // 이미지 폴더는 이미지 번호
+    const mmss = (t, b) => (b && b.ours ? (b.ours === 'defense' ? '방 ' : '공 ') : '') + (recVid.images || (b && b.img) ? `#${t}` : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`);   // 이미지는 이미지 번호, 여러 파일이면 공/방 표시
     const deck = (ic3, cls) => `<div class="deck ${cls}"><div class="ics">${ic3.map(ic => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')}">`).join('')}</div>
       <div class="nm ${ic3.every(iconHero) ? '' : 'q'}" title="${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
     out.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button type="button" class="rec-x" id="recVideoClose" style="padding:6px 14px;">목록 닫기 ✕</button></div>${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
@@ -3565,7 +3675,7 @@ function initApp() {
       <div class="gw-section-title">찾은 판 <span>저장할 판 ${ready.length}/${battles.length} · 체크를 풀면 빼고 저장 · 승패는 눌러서 고칠 수 있음</span></div>
       <div>${battles.length ? `<div class="rec-vb head"><span></span><span>${recVid.images ? '번호' : '시각'}</span>`+'<span>공격덱</span><span></span><span>방어덱</span><span style="text-align:right">결과 (우리 길드원 기준)</span></div>' : ''}${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
         <input type="checkbox" data-use="${i}" ${b.use ? 'checked' : ''}>
-        <span class="tm" style="color:var(--text-dim)">${mmss(b.t)}</span>
+        <span class="tm" style="color:var(--text-dim)" title="${esc((b.round || '') + (b.names ? ` · ${b.names.att || '?'} → ${b.names.def || '?'}` : ''))}">${mmss(b.t, b)}</span>
         ${deck(b.att, 'att')}<span class="vs">VS</span>${deck(b.def, 'def')}
         <div class="res">${b.unsure && !b.fixed ? `<span title="목록에서 같은 판을 확실히 찾지 못했습니다. 승패를 확인해 주세요." style="color:#f0b95c;font-size:11px;font-weight:700;white-space:nowrap;">${b.result ? '확인' : '승패 선택'}</span>` : ''}
         <div class="rec-wlbtn"><button type="button" class="win ${b.result === 'win' ? 'on' : ''}" data-wl="${i}" data-r="win">승</button><button type="button" class="lose ${b.result === 'lose' ? 'on' : ''}" data-wl="${i}" data-r="lose">패</button></div></div>
@@ -3610,13 +3720,20 @@ function initApp() {
       }
       // 화면의 WIN/LOSE는 우리 길드원 기준 → 저장은 공격 기준 (우리 방어 기록이면 뒤집음)
       const ours = document.getElementById('recVidOurs').value, round = document.getElementById('recVidRound').value.trim();
-      const flip = r => ours === 'defense' ? (r === 'win' ? 'lose' : 'win') : r;
-      const records = ready.map(b => ({ attack: b.att.map(iconHero), defense: b.def.map(iconHero), result: flip(b.result), ours, round, vkey: `${fileKey}|${Math.round(b.t * 10)}`,
-        attack_pos: b.att.every(ic => ic.line) ? b.att.map(ic => ic.line) : [], defense_pos: b.def.every(ic => ic.line) ? b.def.map(ic => ic.line) : [] }));
+      const flip = (r, o) => o === 'defense' ? (r === 'win' ? 'lose' : 'win') : r;
+      const records = ready.map(b => { const o = b.ours || ours;     // 여러 파일 입력은 판마다 공격/방어·라운드·키를 갖고 있음
+        return { attack: b.att.map(iconHero), defense: b.def.map(iconHero), result: flip(b.result, o), ours: o, round: b.round != null ? b.round : round, vkey: b.vkey || `${fileKey}|${Math.round(b.t * 10)}`,
+          attack_pos: b.att.every(ic => ic.line) ? b.att.map(ic => ic.line) : [], defense_pos: b.def.every(ic => ic.line) ? b.def.map(ic => ic.line) : [] }; });
       const res = await fetch('/gw-records', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, records, source: 'video' }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || '저장 실패');
       recCache = (recCache || []).concat(data.records || []);
+      const names = {};
+      ready.forEach(b => { if (b.names && b.vkey) names[b.vkey] = b.names; });
+      if (Object.keys(names).length && username === 'admin') {
+        const rn = await fetch('/gw-names', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, names }) });
+        if (rn.ok) data.message += ` 닉네임 ${Object.keys(names).length}판도 저장했습니다.`;
+      }
       st.textContent = data.message; st.style.color = '#7fd88f';
       const allDone = ready.length === battles.filter(b => b.use).length;
       if (recVid.pendingId) { if (allDone) await pendingDone(recVid.pendingId); renderPending(); }

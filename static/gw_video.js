@@ -57,6 +57,7 @@
   const SLOT_X = [519, 607, 695, 783, 871], ICON = 82;
   const TEAM_Y = { att: 293, def: 457 };      // 뒷줄(B) 위치, 앞줄(F)은 +49
   const AVATAR = { att: [195, 317], def: [193, 480] };   // 팝업 프로필 얼굴 상자 왼쪽 위 (80×80)
+  const NAME_BOX = [280, 300, 235, 300];                  // 팝업에서 두 닉네임(위=공격, 아래=방어)이 들어가는 칸
 
   function isPopup(f) {
     // 아래 취소·확인 단추 줄은 어둡고, 두 팀 칸(흰 판)은 밝다
@@ -215,6 +216,7 @@
       }
       if (pick) { seq[pick.i].used = true; lastIdx = pick.i; }
       const b = { t: cur.t, att: p.att, def: p.def, result: pick ? seq[pick.i].result : null, unsure: !pick || unsure, matchScore: pick ? pick.d : null, how, aa: p.attAvatar, da: p.defAvatar };
+      if (cur.frame && cur.frame.encode) b.nameImg = cur.frame.encode(NAME_BOX, 240);   // 두 닉네임 부분 (글자 인식용)
       if (b.unsure && cur.frame && cur.frame.encode && lastList && lastList.frame && lastList.frame.encode) {
         b.popupImg = cur.frame.encode([150, 270, 560, 340], 560);
         b.listImg = lastList.frame.encode([235, 140, 1105, 800], 900);
@@ -313,7 +315,7 @@
     return groups.sort((a, b) => b.members.length - a.members.length);
   }
 
-  const API = { BW, BH, calibrate, toPx, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
+  const API = { BW, BH, NAME_BOX, calibrate, toPx, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.GwVideo = API;
 })(typeof window !== 'undefined' ? window : this);

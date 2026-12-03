@@ -1633,6 +1633,40 @@ def gw_read_result(body: GwReadResult):
     ok = r in ("WIN", "LOSE") and int(parsed.get("rows_matched") or 1) == 1
     return {"result": r.lower() if ok else None, "rows_matched": parsed.get("rows_matched")}
 
+class GwNamesRead(BaseModel):
+    images: list[str]   # 판마다 리플레이 팝업의 두 닉네임 칸 (data:image/jpeg;base64,...), 최대 20장
+    username: str
+    password: str
+
+GW_NAMES_PROMPT = """세븐나이츠 리버스 길드전 리플레이 화면에서 닉네임 부분만 잘라낸 이미지 {n}장입니다(순서대로 1~{n}번).
+각 이미지의 위쪽 글자가 공격한 사람 닉네임, 아래쪽 글자가 방어한 사람 닉네임입니다.
+'본성', '외성 3', '내성 1' 같은 성 표시와 숫자, 잘린 아이콘 조각은 닉네임이 아니니 빼세요.
+닉네임은 한글·영어·한자·숫자가 섞일 수 있습니다. 보이는 글자 그대로 적고, 알아볼 수 없으면 빈 문자열로 두세요.
+{known}JSON 배열 하나만 출력: [{{"att": "1번 공격자", "def": "1번 방어자"}}, ...] (이미지 수와 같은 {n}개)"""
+
+@app.post("/gw-names/read")
+def gw_names_read(body: GwNamesRead):
+    """이미지·영상 입력에서 판마다 잘라낸 닉네임 칸을 글자로 읽음. 관리자만."""
+    check_admin_login(body.username, body.password)
+    if not body.images or len(body.images) > 20:
+        raise HTTPException(status_code=400, detail="이미지는 1~20장이어야 합니다.")
+    known = sorted({v for x in load_gw_names().values() for v in (x.get("att"), x.get("def")) if v})[:300]
+    hint = f"참고로 지금까지 나온 닉네임입니다. 같은 사람으로 보이면 이 표기를 쓰세요: {', '.join(known)}\n" if known else ""
+    parts = [{"text": GW_NAMES_PROMPT.format(n=len(body.images), known=hint)}] + [_data_url_part(u) for u in body.images]
+    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    response = gemini_client.models.generate_content(model="gemini-3.6-flash", contents=[{"role": "user", "parts": parts}])
+    text = (response.text or "").strip()
+    if text.startswith("```"):
+        text = text.split("```")[1].replace("json", "", 1).strip()
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        return {"names": [], "raw": text[:300]}
+    if not isinstance(parsed, list) or len(parsed) != len(body.images):
+        return {"names": [], "raw": text[:300]}
+    clean = lambda v: str(v or "").strip()[:30]
+    return {"names": [{"att": clean(x.get("att")), "def": clean(x.get("def"))} if isinstance(x, dict) else {"att": "", "def": ""} for x in parsed]}
+
 # =========================================================
 # 영웅 도감 (영웅·펫 기본 정보와 스킬) - 다른 기능들이 함께 쓰는 원천 데이터
 # =========================================================
