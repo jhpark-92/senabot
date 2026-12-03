@@ -3,7 +3,8 @@
      git fetch -q origin && git show origin/main:tools/gw_names.py | python3 - "data/길드전/9라운드 공격" "data/길드전/9라운드 방어"
    → data/길드전/길드전_닉네임.json (data 폴더는 git 제외). 사이트 '분석' 탭 > 8. 길드원별 > '닉네임 파일 올리기'로 올리면 서버에만 저장.
    - 글자 인식: macOS Vision (한국어). 판 구분 키는 이미지 분석(tools/gw_images.py)과 같은 '폴더이름|이미지 수|번호×10'.
-   - 위 칸(공격한 사람)·아래 칸(방어한 사람) 이름. 우리 길드원이 누군지는 사이트가 전적의 '우리 공격/우리 방어'로 판단."""
+   - 위 칸(공격한 사람)·아래 칸(방어한 사람) 이름. 우리 길드원이 누군지는 사이트가 전적의 '우리 공격/우리 방어'로 판단.
+   - 한자 등 못 읽는 이름은 data/길드전/닉네임_고침.json 에 {"잘못 읽힌 이름": "바른 이름"} 으로 적어 두면 매번 고쳐 저장."""
 import json, os, re, subprocess, sys, unicodedata
 
 SWIFT = r'''
@@ -55,14 +56,23 @@ for folder in sys.argv[1:]:
         for side in p:
             for c in set(p[side]):
                 freq[c] = freq.get(c, 0) + 1
+    # 앞에 글자 하나가 더 붙어 읽힌 표기(테두리 무늬가 글자로 읽힘)는 더 자주 나온 원래 표기로 합친다
+    same = {c: c[1:] for c in freq if len(c) >= 4 and freq.get(c[1:], 0) > freq[c]}
     got = 0
     for i, p in enumerate(per):
+        p = {s: [same.get(c, c) for c in p[s]] for s in p}
         # 두 자리에서 읽은 후보 중, 폴더 전체에서 가장 자주 나온 표기(=제대로 읽힌 표기)를 고른다
-        att, de = (max(p[s], key=lambda c: (freq[c], len(c))) if p[s] else '' for s in ('att', 'def'))
+        att, de = (max(p[s], key=lambda c: (freq.get(c, 0), len(c))) if p[s] else '' for s in ('att', 'def'))
         if att or de:
             names[f'{label}|{len(files)}|{(i + 1) * 10}'] = {'att': att, 'def': de}
             got += 1
     print(f'{label}: 이미지 {len(files)}장 · 이름 읽음 {got}판')
+# 잘못 읽힌 이름 고침표(직접 작성, Mac에만): data/길드전/닉네임_고침.json = {"잘못 읽힌 이름": "바른 이름"}
+FIX = os.path.abspath('data/길드전/닉네임_고침.json')
+fix = json.load(open(FIX)) if os.path.exists(FIX) else {}
+for v in names.values():
+    for k in ('att', 'def'):
+        v[k] = fix.get(v.get(k, ''), v.get(k, ''))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(names, open(OUT, 'w'), ensure_ascii=False, indent=1)
 people = {v[k] for v in names.values() for k in ('att', 'def') if v.get(k)}
