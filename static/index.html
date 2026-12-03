@@ -1491,7 +1491,7 @@ function initApp() {
       guideDataCache = data.guide_data;
     }
     try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
-    if (mode === 'guide' && !recCache) { try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = []; } }
+    if (!recCache) { try { recCache = (await (await fetch('/gw-records')).json()).records || []; } catch (e) { recCache = []; } }
     if (mode === 'guide') renderGuideView();
     else renderEditList();
   };
@@ -1531,24 +1531,32 @@ function initApp() {
     }));
   }
 
+  /* 방어덱 목록 순서 (공격 가이드 · 공격 가이드 수정 공통) */
+  let gwDefenseSort = 'played';
+  function sortedDefenseDecks(keyword, sort) {
+    const diffRank = d => ({ '어려움': 0, '보통': 1, '쉬움': 2 }[d] ?? 3);
+    let names = Object.keys(guideDataCache).filter(n => deckMatches(keyword, n, deckHeroes(n)));
+    names.sort((a, b) => a.localeCompare(b, 'ko'));
+    names = exactFirst(names, keyword, deckHeroes);
+    // 실전 전적: 방어덱 3명 조합(순서 무관)별 판 수·공격 성공
+    const played = {};
+    (recCache || []).forEach(r => { const k = r.defense.slice().sort().join('|'); const x = played[k] = played[k] || { n: 0, w: 0 }; x.n++; if (r.result === 'win') x.w++; });
+    const pOf = n => { const h = deckHeroes(n); return h.length === 3 ? played[h.slice().sort().join('|')] : null; };
+    if (sort === 'played') names.sort((a, b) => ((pOf(b) || {}).n || 0) - ((pOf(a) || {}).n || 0));
+    if (sort === 'counters') names.sort((a, b) => deckCounters(b).length - deckCounters(a).length);
+    if (sort === 'hard') names.sort((a, b) => diffRank(guideDataCache[a].difficulty) - diffRank(guideDataCache[b].difficulty));
+    if (sort === 'easy') names.sort((a, b) => (diffRank(guideDataCache[b].difficulty) % 3) - (diffRank(guideDataCache[a].difficulty) % 3));
+    return { names, pOf };
+  }
+
   function renderGuideList() {
     const listEl = document.getElementById('guideListItems');
     const keyword = document.getElementById('guideSearch').value || '';
     const sort = document.getElementById('guideSort').value;
     if (gwMode === 'defense') {
+      gwDefenseSort = sort;
       const all = Object.keys(guideDataCache);
-      const diffRank = d => ({ '어려움': 0, '보통': 1, '쉬움': 2 }[d] ?? 3);
-      let names = all.filter(n => deckMatches(keyword, n, deckHeroes(n)));
-      names.sort((a, b) => a.localeCompare(b, 'ko'));
-      names = exactFirst(names, keyword, deckHeroes);
-      // 실전 전적: 방어덱 3명 조합(순서 무관)별 판 수·공격 성공
-      const played = {};
-      (recCache || []).forEach(r => { const k = r.defense.slice().sort().join('|'); const x = played[k] = played[k] || { n: 0, w: 0 }; x.n++; if (r.result === 'win') x.w++; });
-      const pOf = n => { const h = deckHeroes(n); return h.length === 3 ? played[h.slice().sort().join('|')] : null; };
-      if (sort === 'played') names.sort((a, b) => ((pOf(b) || {}).n || 0) - ((pOf(a) || {}).n || 0));
-      if (sort === 'counters') names.sort((a, b) => deckCounters(b).length - deckCounters(a).length);
-      if (sort === 'hard') names.sort((a, b) => diffRank(guideDataCache[a].difficulty) - diffRank(guideDataCache[b].difficulty));
-      if (sort === 'easy') names.sort((a, b) => (diffRank(guideDataCache[b].difficulty) % 3) - (diffRank(guideDataCache[a].difficulty) % 3));
+      const { names, pOf } = sortedDefenseDecks(keyword, sort);
       document.getElementById('gwListTitle').textContent = '방어덱';
       document.getElementById('gwListCount').textContent = `${names.length} / ${all.length}`;
       listEl.innerHTML = names.map(n => {
@@ -1849,7 +1857,7 @@ function initApp() {
   function renderEditList() {
     const listEl = document.getElementById('editListItems');
     const keyword = document.getElementById('editSearch').value || '';
-    const names = exactFirst(Object.keys(guideDataCache).filter(n => deckMatches(keyword, n, deckHeroes(n))).sort((a, b) => a.localeCompare(b, 'ko')), keyword, deckHeroes);
+    const { names } = sortedDefenseDecks(keyword, gwDefenseSort);   // 공격 가이드 방어덱 목록과 같은 순서(같은 정렬)
     listEl.innerHTML = names.map(n => `<div class="gw-item" data-key="${esc(n)}">${avatarRow(deckHeroes(n))}
         <div class="gw-item-main"><div class="gw-item-name">${esc(n)}</div>
         <div class="gw-item-sub">${deckCounters(n).length ? `카운터 ${deckCounters(n).length}개` : '글 공략'}</div></div></div>`).join('')
