@@ -279,6 +279,15 @@
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .an-mini { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
   .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
+  .an-mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .an-mem { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .an-mem-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; color: var(--text-dim); margin-bottom: 6px; }
+  .an-mem-h b { color: var(--text); font-size: 14px; }
+  .an-fight { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px solid var(--border); }
+  .an-fight .gw-ava { width: 26px; height: 26px; font-size: 10px; }
+  .an-fight .an-rd { font-size: 11px; color: var(--text-dim); width: 22px; flex: none; }
+  .an-fight .an-vs { color: var(--text-dim); font-size: 12px; }
+  .an-fight b { margin-left: auto; font-size: 12.5px; } .an-fight b.w { color: #74c48c; } .an-fight b.l { color: #e07a70; }
   .an-lab { font-size: 12px; color: var(--text-dim); font-weight: 600; margin: 4px 0 6px; width: 100%; }
   .an-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .an-h { display: inline-flex; align-items: center; gap: 6px; } .an-h .gw-ava { width: 24px; height: 24px; font-size: 10px; }
@@ -3036,31 +3045,30 @@ function initApp() {
   function anMembers(base) {
     const { username } = getAuth();
     const upload = username ? `<div class="an-upload"><label class="ce-mini-btn" style="cursor:pointer;">닉네임 파일 올리기<input type="file" id="anNamesFile" accept=".json" hidden></label>
-      <span class="gw-desc" style="margin:0;">Mac에서 만든 data/길드전/길드전_닉네임.json · 닉네임은 서버에만 저장되고 로그인한 회원만 봅니다</span><span class="save-status ok" id="anNamesSt">${esc(anNamesMsg)}</span></div>` : '';
+      <span class="gw-desc" style="margin:0;">Mac에서 만든 data/길드전/길드전_닉네임.json · 닉네임은 서버에만 저장되고 관리자만 봅니다</span><span class="save-status ok" id="anNamesSt">${esc(anNamesMsg)}</span></div>` : '';
     const named = base.filter(r => anNames[r.vkey]);
     if (!named.length) return anSec('member', '8. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
       `<div class="gw-desc">${username ? '이 라운드 전적에는 닉네임이 아직 없습니다.' : '로그인한 회원만 볼 수 있습니다.'}</div>${upload}`);
-    const tally = (who) => {     // who: ours / enemy
-      const m = {};
-      named.forEach(r => {
-        const nm = anNames[r.vkey], ourAtt = r.ours === 'attack';
-        if (!r.ours) return;
-        const attacker = nm.att, defender = nm.def;
-        const usAtt = who === 'ours' ? ourAtt : !ourAtt;       // 이 사람(쪽)이 공격한 판인지
-        const person = usAtt ? attacker : defender;
-        if (!person) return;
-        const o = m[person] = m[person] || { att: [], def: [] };
-        (usAtt ? o.att : o.def).push(r);
-      });
-      return Object.entries(m).map(([n, o]) => ({ n, a: recWL(o.att, 'attack'), d: recWL(o.def, 'defense'), o }))
-        .sort((x, y) => y.a.n - x.a.n || y.d.n - x.d.n || x.n.localeCompare(y.n, 'ko'));
-    };
-    const topDeck = (L, side) => { const g = anGroup(L, r => deckKey(r[side])).sort((a, b) => b.items.length - a.items.length)[0]; return g ? `${avatarRow(g.items[0][side])}<span class="an-sub">${g.items.length}판</span>` : ''; };
-    const table = rows => `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>닉네임</th><th>공격</th><th>공격 성공률</th><th>주력 공격덱</th><th>공격받음</th><th>방어 성공률</th><th>방어덱</th></tr></thead><tbody>
-      ${rows.map(x => `<tr><td>${esc(x.n)}</td><td>${x.a.n}</td><td>${anRate(x.a)}</td><td><div class="an-deck">${topDeck(x.o.att, 'attack')}</div></td><td>${x.d.n}</td><td>${anRate(x.d, 'def')}</td><td><div class="an-deck">${topDeck(x.o.def, 'defense')}</div></td></tr>`).join('')}
-      </tbody></table></div>`;
-    return anSec('member', '8. 길드원별', `닉네임이 있는 ${named.length}판 기준 · 공격 = 직접 공격한 판, 공격받음 = 그 사람 방어덱을 상대가 친 판`,
-      `<div class="an-lab">우리 길드원</div>${table(tally('ours'))}<div class="an-lab" style="margin-top:14px;">상대 길드원</div>${table(tally('enemy'))}${upload}`);
+    // 우리 길드원별: 어떤 공격덱으로 어떤 방어덱을 잡으러 갔는지(덱은 한 번씩만 쓰므로 한 판씩) + 승패. 방어는 막음/뚫림 수만
+    const m = {};
+    named.forEach(r => {
+      const nm = anNames[r.vkey], ourAtt = r.ours === 'attack';
+      if (!r.ours) return;
+      const person = ourAtt ? nm.att : nm.def;
+      if (!person) return;
+      const o = m[person] = m[person] || { att: [], def: [] };
+      (ourAtt ? o.att : o.def).push(r);
+    });
+    const order = r => [parseInt(r.round, 10) || 0, +String(r.vkey).split('|').pop() || 0];
+    const byTime = (x, y) => { const a = order(x), b = order(y); return a[0] - b[0] || a[1] - b[1]; };
+    const rows = Object.entries(m).map(([n, o]) => ({ n, o, a: recWL(o.att, 'attack'), d: recWL(o.def, 'defense') }))
+      .sort((x, y) => y.a.w - x.a.w || x.a.l - y.a.l || x.n.localeCompare(y.n, 'ko'));
+    const fight = r => { const win = recOk(r, 'attack');
+      return `<div class="an-fight"><span class="an-rd">${esc(String(r.round || '').replace('라운드', 'R'))}</span>${avatarRow(r.attack)}<span class="an-vs">→</span>${avatarRow(r.defense)}<b class="${win ? 'w' : 'l'}">${win ? '승' : '패'}</b></div>`; };
+    const card = x => `<div class="an-mem"><div class="an-mem-h"><b>${esc(x.n)}</b><span>공격 ${recWLHtml(x.a, 'attack')}</span>${x.d.n ? `<span>방어 ${recWLHtml(x.d, 'defense')}</span>` : ''}</div>
+      ${x.o.att.slice().sort(byTime).map(fight).join('') || '<div class="gw-desc">공격 기록 없음</div>'}</div>`;
+    return anSec('member', '8. 길드원별', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
+      `<div class="an-mems">${rows.map(card).join('')}</div>${upload}`);
   }
   document.getElementById('anRound').addEventListener('change', e => { anRound = e.target.value; renderAnalysis(); });
   document.getElementById('anNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) document.getElementById('an-' + b.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
