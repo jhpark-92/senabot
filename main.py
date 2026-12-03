@@ -162,6 +162,13 @@ def apply_gw_fixes():
                 if r and rf["side"] in ("attack", "defense") and rf["idx"] < len(r[rf["side"]]) and r[rf["side"]][rf["idx"]] == rf["from"]:
                     r[rf["side"]][rf["idx"]] = rf["to"]
                     n_rec += 1
+            for st in fx.get("set", []):     # 판에 항목 채우기 (예: 우리 쪽·라운드). 이미 값이 있으면 그대로
+                for r in recs:
+                    if st["vkey_has"] in (r.get("vkey") or "") and any(not r.get(k) for k in st["fields"]):
+                        for k, v in st["fields"].items():
+                            if not r.get(k):
+                                r[k] = v
+                        n_rec += 1
             for icf in fx.get("icons", []):
                 refs = [[v / 25 for v in vec] for vec in icf["vecs"]]
                 for ic in icons:
@@ -884,6 +891,8 @@ class GwRecordIn(BaseModel):
     vkey: str = ""                # 영상 입력: 같은 영상의 같은 판을 두 번 넣지 않게 하는 표시
     attack_pos: list[str] = []    # 영웅별 위치 "F"(전열) / "B"(후열), attack 순서와 같음 (영상 입력)
     defense_pos: list[str] = []
+    ours: str = ""                # 우리 길드 쪽: "attack"(우리 공격 기록) / "defense"(우리 방어 기록) / ""(모름)
+    round: str = ""               # 라운드 이름 (예: 8라운드)
 
 class GwRecordsCreate(BaseModel):
     records: list[GwRecordIn]
@@ -942,6 +951,10 @@ def add_gw_records(body: GwRecordsCreate):
         for key, heroes, pos in (("attack_pos", rec["attack"], r.attack_pos), ("defense_pos", rec["defense"], r.defense_pos)):
             if len(pos) == len(heroes) and all(x in ("F", "B") for x in pos):
                 rec[key] = pos
+        if r.ours in ("attack", "defense"):
+            rec["ours"] = r.ours
+        if r.round.strip():
+            rec["round"] = r.round.strip()[:30]
         if r.vkey:
             rec["vkey"] = r.vkey
             have.add(r.vkey)
@@ -1538,7 +1551,7 @@ GW_READ_PROMPT = """세븐나이츠 리버스 길드전 '전투 기록' 화면 �
 1번 이미지: 리플레이 팝업. 위 줄이 공격자 닉네임, 아래 줄이 방어자 닉네임(본성/외성/내성 표시가 붙음)입니다.
 2번 이미지: 전투 기록 목록. 각 행은 왼쪽 공격자 닉네임, 가운데 WIN 또는 LOSE, 오른쪽 성 표시와 방어자 닉네임입니다.
 가운데 역삼각형 배경이 노란(금)색이면 WIN, 어두운 회보라색이면 LOSE입니다. 글자보다 배경색을 기준으로 판단하세요.
-WIN은 왼쪽 공격자가 이겼다는 뜻입니다.
+WIN/LOSE는 화면에 보이는 그대로 알려주세요(누가 이겼는지 해석하지 말 것).
 목록에서 공격자·방어자 닉네임이 팝업과 같은 행을 찾아 그 행의 결과를 알려주세요.
 같은 두 사람의 행이 여러 개라 하나로 정할 수 없거나, 그런 행이 보이지 않으면 result를 null로 하세요.
 JSON 하나만 출력: {"attacker": "...", "defender": "...", "result": "WIN" | "LOSE" | null, "rows_matched": 숫자}"""
