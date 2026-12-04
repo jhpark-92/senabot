@@ -374,6 +374,25 @@ def ensure_data_files():
 ensure_data_files()
 
 
+def drop_deploy_check_logs():
+    """1회성: 2026-12-04 11:40 배포 확인용으로 로그인 없이 보낸 챗봇 질문 'x' 2줄(아이디 없음)을 활동 로그에서 지움.
+    조건이 정확히 맞는 줄만 지우므로 여러 번 실행돼도 다른 기록은 건드리지 않음."""
+    try:
+        with open(path("activity_log.json"), "r", encoding="utf-8") as f:
+            logs = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return
+    bad = lambda l: (l.get("type") == "chat" and not l.get("username") and l.get("detail") == "x"
+                     and l.get("timestamp") == "2026-12-04 11:40")
+    kept = [l for l in logs if not bad(l)]
+    if len(kept) != len(logs):
+        write_json(path("activity_log.json"), kept, indent=2)
+        print(f"[정리] 배포 확인용 챗봇 기록 {len(logs) - len(kept)}줄 삭제")
+
+
+drop_deploy_check_logs()
+
+
 # =========================================================
 # 비밀번호 / 로그인 관련 유틸리티
 # =========================================================
