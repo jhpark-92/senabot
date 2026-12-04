@@ -318,6 +318,7 @@
   .gc-empty { width: 44px; max-width: 100%; aspect-ratio: 1; border: 1px dashed var(--border); border-radius: 9px; box-sizing: border-box; }
   .gc-rec-note { font-size: 11px; text-align: center; }
   .gc-pets { border-left: 1px solid var(--border); padding-left: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .gc-pet-note { font-size: 10px !important; color: var(--text-dim) !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .gc-noimg { display: inline-flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text-dim); font-weight: 700; }
   .gc-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .gc-item { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
@@ -1884,12 +1885,43 @@ function initApp() {
   function gcTile(h, size, spd) {
     return `<div class="gc-tile">${heroAvatar(h, size || 'lg')}<span>${esc(h)}</span>${spd ? `<em>속공 ${esc(spd)}</em>` : ''}</div>`;
   }
+  // 펫 칸 글 → [{name, note}]: "카람(막기 부족할 때)", "1순위 루 2순위 파이크", "이린 or 유", "멜페로(선순위), 연지(후순위)" 등
+  function isPetName(n) { return !!((heroArtCache[n] && heroArtCache[n].pet) || (heroDataCache && heroDataCache[n] && heroDataCache[n].kind === 'pet')); }
+  function parsePets(text) {
+    const segs = [];
+    let cur = '', depth = 0;
+    for (const ch of String(text || '')) {     // 괄호 밖의 , / · 、 에서만 나눔
+      if (ch === '(') depth++;
+      if (ch === ')') depth = Math.max(0, depth - 1);
+      if (!depth && /[,/·、]/.test(ch)) { segs.push(cur); cur = ''; } else cur += ch;
+    }
+    segs.push(cur);
+    const out = [];
+    segs.map(x => x.trim()).filter(Boolean).forEach(seg => {
+      const i = seg.indexOf('(');
+      const head = (i >= 0 ? seg.slice(0, i) : seg).trim(), paren = i >= 0 ? seg.slice(i + 1).replace(/\)\s*$/, '').trim() : '';
+      if (!head && out.length) { out[out.length - 1].note = [out[out.length - 1].note, seg.replace(/^\(|\)$/g, '')].filter(Boolean).join(' '); return; }
+      const toks = head.split(/\s+|\s*\bor\b\s*|\s*또는\s*/i).filter(Boolean);
+      const found = [];
+      let pend = [];
+      toks.forEach(t => {
+        const n = isPetName(t) ? t : (isPetName(t.replace(/(순위|추천|순)$/, '')) ? t.replace(/(순위|추천|순)$/, '') : '');
+        if (n) { found.push({ name: n, note: pend.join(' ') }); pend = []; }
+        else if (!/^(or|또는|순)$/i.test(t)) pend.push(t);
+      });
+      if (!found.length) { out.push({ name: head || seg, note: paren }); return; }
+      const last = found[found.length - 1];
+      last.note = [last.note, pend.join(' '), paren].filter(Boolean).join(' ');
+      out.push(...found);
+    });
+    return out;
+  }
   function counterBodyHtml(c) {
     const heroes = (c.heroes || []).filter(Boolean);
     const pos = gcPositions(c);
     const ftype = gcFormationName(c.formation_type) || gcFormationName(c.formation), cap = GC_FORMATION_SLOTS[ftype];
     const back = heroes.filter(h => pos[h] === 'B'), front = heroes.filter(h => pos[h] === 'F'), none = heroes.filter(h => !pos[h]);
-    const pets = String(c.pet || '').split(/[,/·、]|\s또는\s/).map(x => x.trim()).filter(Boolean);
+    const pets = parsePets(c.pet);
     const spd = c.speeds || {};
     const emptyTile = '<div class="gc-tile"><div class="gc-empty"></div><span>&nbsp;</span></div>';
     const row = (lab, list, cls, slots) => `<div class="gc-line ${cls}"><div class="gc-line-lab">${lab}</div><div class="gc-line-slots">${list.map(h => gcTile(h, 'lg', spd[h])).join('')
@@ -1897,7 +1929,7 @@ function initApp() {
     const placed = none.length === heroes.length ? row('미정', heroes, 'none')
       : row('후열', back, 'back', cap && cap[1]) + row('전열', front, 'front', cap && cap[0]) + (none.length ? row('미정', none, 'none') : '');
     const board = `<div class="gc-board"><div class="gc-lines">${placed}${pos._rec ? `<div class="gc-dim gc-rec-note">배치: 실전 기록 ${pos._rec}판 기준</div>` : ''}</div>
-      ${pets.length ? `<div class="gc-pets"><div class="gc-line-lab">펫</div>${pets.map(p => `<div class="gc-tile">${heroArt(p) ? `<img class="gw-ava lg" src="${esc(heroArt(p))}" alt="${esc(p)}">` : `<span class="gw-ava lg gc-noimg">${esc(p.charAt(0))}</span>`}<span>${esc(p)}</span></div>`).join('')}</div>` : ''}</div>`;
+      ${pets.length ? `<div class="gc-pets"><div class="gc-line-lab">펫</div>${pets.map(p => `<div class="gc-tile"${p.note ? ` title="${esc(p.note)}"` : ''}>${heroArt(p.name) ? `<img class="gw-ava lg" src="${esc(heroArt(p.name))}" alt="${esc(p.name)}">` : `<span class="gw-ava lg gc-noimg">${esc(p.name.charAt(0))}</span>`}<span>${esc(p.name)}</span>${p.note ? `<span class="gc-pet-note">${esc(p.note)}</span>` : ''}</div>`).join('')}</div>` : ''}</div>`;
     const info = [];
     const fname = ftype || c.formation_type;
     const order = (c.speed_order || []).filter(Boolean);

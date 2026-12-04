@@ -900,7 +900,7 @@ app.mount("/uploads", StaticFiles(directory=path("uploads")), name="uploads")
 HERO_ART_DIR = "assets/naver_lounge"
 if os.path.isdir(HERO_ART_DIR):
     app.mount("/hero-art-files", StaticFiles(directory=HERO_ART_DIR), name="hero_art")
-HERO_ART_ALIASES = {"오공": "손오공"}   # 도감·덱 이름과 폴더 이름이 다른 경우
+HERO_ART_ALIASES = {"오공": "손오공", "멜페로": "멜패로", "맬페로": "멜패로", "맬패로": "멜패로"}   # 도감·덱 이름과 폴더 이름이 다른 경우
 
 
 def build_hero_art_index() -> dict:
@@ -909,8 +909,11 @@ def build_hero_art_index() -> dict:
     index: dict = {}
 
     def url(cat: str, name: str, file: str) -> str | None:
-        f = os.path.join(HERO_ART_DIR, cat, name, file)
-        return f"/hero-art-files/{quote(cat)}/{quote(name)}/{file}" if os.path.exists(f) else None
+        for ext in (".jpg", ".png"):          # 영웅·각성은 jpg, 펫은 png
+            fn = file.rsplit(".", 1)[0] + ext
+            if os.path.exists(os.path.join(HERO_ART_DIR, cat, name, fn)):
+                return f"/hero-art-files/{quote(cat)}/{quote(name)}/{fn}"
+        return None
 
     for cat, prefix in (("영웅", ""), ("펫", ""), ("각성", "awakened_")):
         base = os.path.join(HERO_ART_DIR, cat)
@@ -920,6 +923,8 @@ def build_hero_art_index() -> dict:
             if not os.path.isdir(os.path.join(base, name)):
                 continue
             entry = {f"{prefix}thumb": url(cat, name, "thumbnail.jpg"), f"{prefix}illust": url(cat, name, "illust.jpg")}
+            if cat == "펫":
+                entry["pet"] = True
             keys = {name, name.replace(" ", ""), name.split(" ")[-1]}
             keys |= {k for k, v in HERO_ART_ALIASES.items() if v == name}
             for k in keys:
