@@ -581,6 +581,15 @@
     border-radius: 6px; padding: 16px; color: var(--text); font-size: 14px; font-family: inherit; resize: vertical;
   }
 
+  /* ===== 관리자 전용: 사이트 관리 ===== */
+  .site-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; scroll-margin-top: 120px; }
+  .site-card .admin-section-title { margin-bottom: 6px; }
+  .site-tbl input, .site-tbl select { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; color: var(--text); font-size: 12.5px; width: 100%; min-width: 70px; box-sizing: border-box; }
+  .site-tbl td { vertical-align: middle; }
+  .site-tbl tr.left td { opacity: .55; }
+  .gu-bar { display: grid; grid-template-columns: 84px 1fr 90px; gap: 8px; align-items: center; font-size: 12px; margin: 3px 0; }
+  .gu-bar i { display: block; height: 10px; background: var(--gold); border-radius: 3px; min-width: 2px; }
+  .gu-bar span:last-child { color: var(--text-dim); text-align: right; }
   /* ===== 관리자 전용: 사용자 관리 뷰 ===== */
   .um-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
   .um-summary span { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; color: var(--text-dim); }
@@ -588,6 +597,7 @@
   .um-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .um-bar input, .um-bar select { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; color: var(--text); font-size: 13px; }
   .um-bar input { width: 180px; }
+  .um-bar input[type="checkbox"] { width: auto; padding: 0; }
   .um-acts { display: flex; gap: 4px; flex-wrap: wrap; }
   .um-acts button { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 3px 8px; font-size: 11.5px; cursor: pointer; }
   .um-acts button.danger { border-color: var(--danger); color: var(--danger); }
@@ -765,6 +775,7 @@
       <div class="tab" data-group="admin" data-view="admin">사용자 관리</div>
       <div class="tab" data-group="admin" data-view="activitylog">활동 로그</div>
       <div class="tab" data-group="admin" data-view="calcdata">계정별 스탯</div>
+      <div class="tab" data-group="admin" data-view="site">사이트 관리</div>
     </div>
   </nav>
 
@@ -1062,6 +1073,45 @@
       <div class="gw-desc" style="margin-top:8px;">활동 횟수는 최근 60일(로그 보관 기간) 기준 · 임시 비밀번호는 발급할 때 한 번만 보여주니 바로 전달하세요.</div>
     </section>
 
+    <!-- ---------- 사이트 관리 탭 (admin 전용): 백업·복원 / 길드원 명단 / 전적 일괄 관리 / Gemini 사용량 ---------- -->
+    <section id="view-site" class="view">
+      <div class="um-bar" id="siteNav">
+        <button type="button" class="ce-mini-btn" data-go="siteBackup">백업·복원</button>
+        <button type="button" class="ce-mini-btn" data-go="siteRoster">길드원 명단</button>
+        <button type="button" class="ce-mini-btn" data-go="siteBulk">전적 일괄 관리</button>
+        <button type="button" class="ce-mini-btn" data-go="siteUsage">Gemini 사용량</button>
+      </div>
+      <div class="site-card" id="siteBackup">
+        <h3 class="admin-section-title">1. 백업 · 복원</h3>
+        <div class="gw-desc">서버가 매일 자동으로 데이터(JSON)를 백업해 14일치를 보관합니다. 복원·전적 일괄 삭제 직전에도 그때 데이터를 자동 백업합니다. 로그인 정보(토큰)는 백업하지 않습니다.</div>
+        <div class="um-bar">
+          <button type="button" class="ce-mini-btn" id="bkNow">지금 서버에 백업</button>
+          <button type="button" class="ce-mini-btn" id="bkDown">지금 데이터 내려받기</button>
+          <label class="gw-desc" style="margin:0;"><input type="checkbox" id="bkUploads"> 업로드 사진 포함</label>
+          <label class="ce-mini-btn" style="cursor:pointer;">내 PC의 zip으로 복원<input type="file" id="bkFile" accept=".zip" hidden></label>
+          <span class="save-status" id="bkSt"></span>
+        </div>
+        <div id="bkRestore"></div>
+        <div id="bkList"></div>
+      </div>
+      <div class="site-card" id="siteRoster">
+        <h3 class="admin-section-title">2. 길드원 명단</h3>
+        <div class="gw-desc">닉네임을 바꾼 길드원은 '예전 닉네임'에 넣으면 기록이 합쳐집니다. 탈퇴한 사람은 상태를 '탈퇴'로. 명단이 있으면 분석의 '9. 길드원 순위'는 활동 중인 길드원만, 닉네임 읽기(Gemini)는 명단 닉네임을 우선으로 씁니다. 명단은 서버에만 저장됩니다.</div>
+        <div id="rosterBox"></div>
+      </div>
+      <div class="site-card" id="siteBulk">
+        <h3 class="admin-section-title">3. 전적 일괄 관리</h3>
+        <div class="gw-desc">라운드별로 이름을 바꾸거나 통째로 지울 수 있습니다. 지우기 전에 자동 백업합니다.</div>
+        <div id="bulkBox"></div>
+      </div>
+      <div class="site-card" id="siteUsage">
+        <h3 class="admin-section-title">4. Gemini 사용량 · 자주 묻는 질문</h3>
+        <div class="um-bar"><select id="guDays"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option></select>
+          <span class="gw-desc" style="margin:0;">사용량은 이 기능을 넣은 뒤부터 기록 · 자주 묻는 질문은 활동 로그(60일) 기준</span></div>
+        <div id="guBox"></div>
+      </div>
+    </section>
+
     <!-- ---------- 계정별 스탯 탭 (admin 전용) ---------- -->
     <section id="view-calcdata" class="view">
       <h3 class="admin-section-title">계정별 스탯 정보</h3>
@@ -1193,7 +1243,7 @@ async function doLogin(username, password, silent) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail);
     localStorage.setItem('sena_bot_username', username);
-    localStorage.setItem('sena_bot_userpw', password);
+    localStorage.setItem('sena_bot_userpw', data.token || password);   // 비밀번호 대신 로그인 토큰 저장
     showApp();
     return true;
   } catch (e) {
@@ -1225,6 +1275,7 @@ async function checkAccess() {
   if (savedUser && savedPw) {
     const ok = await doLogin(savedUser, savedPw, true);
     if (ok) return;
+    localStorage.removeItem('sena_bot_userpw');      // 만료·끊긴 로그인 정보는 지움
   }
   document.getElementById('lockScreen').style.display = 'flex';
 }
@@ -1249,6 +1300,10 @@ let heroArtCache = {};        // 영웅 일러스트 경로 (/hero-art)
 let raidDataCache = null;
 let appInitialized = false;
 
+function escTop(v) {      // initApp 밖에서 쓰는 HTML 이스케이프 (안쪽은 esc)
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function getAuth() {
   return {
     username: localStorage.getItem('sena_bot_username'),
@@ -1272,7 +1327,7 @@ function createImageEditor(inputEl, listEl, statusEl, initial) {
   };
   const render = () => {
     listEl.innerHTML = images.map((u, i) =>
-      `<div class="img-thumb"><a href="${u}" target="_blank"><img src="${u}" /></a><button type="button" data-idx="${i}">삭제</button></div>`
+      `<div class="img-thumb"><a href="${escTop(u)}" target="_blank" rel="noopener"><img src="${escTop(u)}" /></a><button type="button" data-idx="${i}">삭제</button></div>`
     ).join('');
     listEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       if (!confirm('이 사진을 삭제할까요?')) return;
@@ -1338,13 +1393,14 @@ function initApp() {
         const r = await fetch('/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: cur, new_password: nw }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) return bad(r.status === 403 ? '현재 비밀번호가 맞지 않습니다.' : (d.detail || '실패했습니다.'));
-        localStorage.setItem('sena_bot_userpw', nw);
+        if (d.token) localStorage.setItem('sena_bot_userpw', d.token);
         msg.textContent = d.message; msg.style.color = 'var(--ok)';
         setTimeout(close, 1200);
       } catch (e) { bad('실패했습니다.'); }
     });
   }
-  document.getElementById('logoutBtn').addEventListener('click', () => {
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try { await fetch('/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getAuth()) }); } catch (e) {}
     localStorage.removeItem('sena_bot_username');
     localStorage.removeItem('sena_bot_userpw');
     location.reload();
@@ -1423,6 +1479,7 @@ function initApp() {
       if (view === 'memo') loadMemo();
       if (view === 'activitylog') loadActivityLogData();
       if (view === 'calcdata') loadCalculatorDataTab();
+      if (view === 'site') loadSiteAdmin();
     });
   });
 
@@ -1482,16 +1539,16 @@ function initApp() {
       sendBtn.disabled = false;
     }, 30000);
 
-    const { username } = getAuth();
+    const { username, password } = getAuth();
 
     try {
       const res = await fetch('/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, username: username })
+        body: JSON.stringify({ message: text, username, password })
       });
       clearTimeout(timeoutId);
-      if (!res.ok) throw new Error('서버 오류: ' + res.status);
+      if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.detail || ('서버 오류: ' + res.status)); }
       const data = await res.json();
       pendingBubble.textContent = data.answer;
       pendingBubble.classList.remove('pending');
@@ -2754,7 +2811,7 @@ function initApp() {
     ).sort();
 
     listEl.innerHTML = names.map(name =>
-      `<div class="deck-list-item" data-deck="${name}">${name}</div>`
+      `<div class="deck-list-item" data-deck="${esc(name)}">${esc(name)}</div>`
     ).join('') || '<div class="empty-state">일치하는 방어 덱이 없습니다.</div>';
 
     listEl.querySelectorAll('.deck-list-item').forEach(item => {
@@ -2774,14 +2831,14 @@ function initApp() {
     
     // 카운터 조합 없이 우선순위, 장비, 메모만 표시
     detail.innerHTML = `
-      <div class="detail-name">${deckName} <span style="font-size:13px; color:var(--text-dim); font-weight:normal;">(방어)</span></div>
+      <div class="detail-name">${esc(deckName)} <span style="font-size:13px; color:var(--text-dim); font-weight:normal;">(방어)</span></div>
       <div class="edit-form">
         <label>우선순위</label>
-        <textarea id="df-priority" rows="2">${d.priority_note || ''}</textarea>
+        <textarea id="df-priority" rows="2">${esc(d.priority_note || '')}</textarea>
         <label>장비 세팅</label>
-        <textarea id="df-equipment" rows="2">${d.equipment || ''}</textarea>
+        <textarea id="df-equipment" rows="2">${esc(d.equipment || '')}</textarea>
         <label>메모</label>
-        <textarea id="df-notes" rows="4">${d.notes || ''}</textarea>
+        <textarea id="df-notes" rows="4">${esc(d.notes || '')}</textarea>
         <div class="btn-row">
           <button class="save-btn" id="saveDefenseBtn">저장</button>
           <button class="save-btn danger-save-btn" id="deleteDefenseBtn">삭제</button>
@@ -2948,13 +3005,13 @@ function initApp() {
     try { const r = await fetch('/gw-ranking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, round: anRound }) });
       if (r.ok) anRank = await r.json(); } catch (e) {}
   }
-  let anNames = {}, anNamesMsg = '';          // vkey → {att, def} 닉네임 (서버에만 저장, 로그인한 회원만)
+  let anNames = {}, anNamesMsg = '', anRoster = [];   // vkey → {att, def} 닉네임 (서버에만 저장, 관리자만) · 길드원 명단
   async function anLoadNames() {
     const { username, password } = getAuth();
     anNames = {};
     if (!username || !password) return;
     try { const r = await fetch('/gw-names/list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
-      if (r.ok) anNames = (await r.json()).names || {}; } catch (e) {}
+      if (r.ok) { const d = await r.json(); anNames = d.names || {}; anRoster = d.roster || []; } } catch (e) {}
   }
   async function anUploadNames(file, st) {
     const { username, password } = getAuth();
@@ -3176,10 +3233,12 @@ function initApp() {
       `<div class="gw-desc">${username ? '이 라운드 전적에는 닉네임이 아직 없습니다.' : '로그인한 회원만 볼 수 있습니다.'}</div>${upload}`);
     // 우리 길드원별: 어떤 공격덱으로 어떤 방어덱을 잡으러 갔는지(덱은 한 번씩만 쓰므로 한 판씩) + 승패. 방어는 막음/뚫림 수만
     const m = {};
+    const canon = {}, leftSet = new Set();      // 길드원 명단: 예전 닉네임 → 지금 닉네임, 탈퇴한 사람은 '탈퇴' 표시
+    anRoster.forEach(x => { canon[x.name] = x.name; (x.aliases || []).forEach(a => { canon[a] = x.name; }); if (x.status === 'left') leftSet.add(x.name); });
     named.forEach(r => {
       const nm = anNames[r.vkey], ourAtt = r.ours === 'attack';
       if (!r.ours) return;
-      const person = ourAtt ? nm.att : nm.def;
+      const raw = ourAtt ? nm.att : nm.def, person = raw && (canon[raw] || raw);
       if (!person) return;
       const o = m[person] = m[person] || { att: [], def: [] };
       (ourAtt ? o.att : o.def).push(r);
@@ -3187,10 +3246,10 @@ function initApp() {
     const order = r => [parseInt(r.round, 10) || 0, +String(r.vkey).split('|').pop() || 0];
     const byTime = (x, y) => { const a = order(x), b = order(y); return a[0] - b[0] || a[1] - b[1]; };
     const rows = Object.entries(m).map(([n, o]) => ({ n, o, a: recWL(o.att, 'attack'), d: recWL(o.def, 'defense') }))
-      .sort((x, y) => y.a.w - x.a.w || x.a.l - y.a.l || x.n.localeCompare(y.n, 'ko'));
+      .sort((x, y) => leftSet.has(x.n) - leftSet.has(y.n) || y.a.w - x.a.w || x.a.l - y.a.l || x.n.localeCompare(y.n, 'ko'));
     const fight = r => { const win = recOk(r, 'attack');
       return `<div class="an-fight"><span class="an-rd">${esc(String(r.round || '').replace('라운드', 'R'))}</span>${avatarRow(r.attack)}<span class="an-vs">→</span>${avatarRow(r.defense)}<b class="${win ? 'w' : 'l'}">${win ? '승' : '패'}</b></div>`; };
-    const card = x => `<div class="an-mem"><div class="an-mem-h"><b>${esc(x.n)}</b><span>공격 ${recWLHtml(x.a, 'attack')}</span>${x.d.n ? `<span>방어 ${recWLHtml(x.d, 'defense')}</span>` : ''}</div>
+    const card = x => `<div class="an-mem"><div class="an-mem-h"><b>${esc(x.n)}${leftSet.has(x.n) ? ' <span class="gw-badge">탈퇴</span>' : (anRoster.length && !canon[x.n] ? ' <span class="gw-badge" title="사이트 관리 > 길드원 명단에 없는 이름(잘못 읽힌 이름일 수 있음)">명단 없음</span>' : '')}</b><span>공격 ${recWLHtml(x.a, 'attack')}</span>${x.d.n ? `<span>방어 ${recWLHtml(x.d, 'defense')}</span>` : ''}</div>
       ${x.o.att.slice().sort(byTime).map(fight).join('') || '<div class="gw-desc">공격 기록 없음</div>'}</div>`;
     return anSec('member', '10. 길드원별 (관리자)', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
       `<div class="an-mems">${rows.map(card).join('')}</div>${upload}`);
@@ -3946,9 +4005,10 @@ function initApp() {
         raid: '레이드',
       };
       const fieldLabels = { counter_decks: '카운터 조합', priority_note: '우선순위', equipment: '장비 세팅', notes: '메모', images: '사진' };
+      const isAdmin = getAuth().username === 'admin';
 
       list.innerHTML = data.map(h => {
-        const badge = `<span class="type-badge ${h.type}">${typeLabels[h.type] || h.type}</span>`;
+        const badge = `<span class="type-badge ${esc(h.type)}">${esc(typeLabels[h.type] || h.type)}</span>` + (h.revert_of != null ? '<span class="type-badge admin">되돌림</span>' : '');
         let detailLine = '';
 
         if (h.type === 'deck' || h.type === 'defense') {
@@ -3970,9 +4030,9 @@ function initApp() {
 
         return `
           <div class="correction-item">
-            <div class="deck-title">${h.target}${badge}</div>
-            <div class="timestamp">${h.timestamp} · ${h.username || '알 수 없음'}</div>
-            <div>${detailLine}</div>
+            <div class="deck-title">${esc(h.target)}${badge}</div>
+            <div class="timestamp">${esc(h.timestamp)} · ${esc(h.username || '알 수 없음')}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div>${detailLine}</div>${isAdmin && typeLabels[h.type] ? `<button type="button" class="ce-mini-btn" data-revert="${h.idx}" data-ts="${esc(h.timestamp)}" data-target="${esc(h.target)}" title="이 저장 직전 상태로 되돌립니다(되돌린 것도 기록에 남음)">되돌리기</button>` : ''}</div>
           </div>
         `;
       }).join('');
@@ -3980,6 +4040,267 @@ function initApp() {
       list.innerHTML = '<div class="empty-state">수정 이력을 불러오지 못했습니다.</div>';
     }
   };
+  document.getElementById('correctionsList').addEventListener('click', async e => {   // 관리자: 정정 내역 되돌리기
+    const b = e.target.closest('[data-revert]');
+    if (!b) return;
+    if (!confirm(`'${b.dataset.target}'을(를) ${b.dataset.ts} 저장 직전 상태로 되돌릴까요?`)) return;
+    const send = force => fetch('/corrections/revert', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...getAuth(), idx: +b.dataset.revert, timestamp: b.dataset.ts, force }) });
+    try {
+      let r = await send(false), d = await r.json().catch(() => ({}));
+      if (r.status === 409) {
+        if (!confirm(d.detail + '\n\n그래도 되돌릴까요?')) return;
+        r = await send(true); d = await r.json().catch(() => ({}));
+      }
+      alert(r.ok ? d.message : (d.detail || '되돌리지 못했습니다.'));
+      if (r.ok) { guideDataCache = null; defenseDataCache = null; heroDataCache = null; raidDataCache = null; loadCorrections(); }
+    } catch (err) { alert('되돌리지 못했습니다.'); }
+  });
+  /* -------------------- 관리자: 사이트 관리 (백업·복원 / 길드원 명단 / 전적 일괄 관리 / Gemini 사용량) -------------------- */
+  const sitePost = async (url, extra) => {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...getAuth(), ...(extra || {}) }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || '실패했습니다.');
+    return d;
+  };
+  const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : b >= 1024 ? Math.round(b / 1024) + 'KB' : b + 'B';
+  const siteSt = (id, t, ok) => { const el = document.getElementById(id); if (el) { el.textContent = t; el.className = 'save-status' + (ok === true ? ' ok' : ok === false ? ' err' : ''); } };
+  function loadSiteAdmin() { loadBackups(); loadRoster(); loadBulk(); loadUsage(); }
+  document.getElementById('siteNav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+  // ---- 1. 백업·복원 ----
+  let bkSource = null;      // 복원할 zip: { file } 또는 { name }
+  async function loadBackups() {
+    const box = document.getElementById('bkList');
+    try {
+      const d = await sitePost('/admin/backup/list');
+      const kind = n => ({ auto: '매일 자동', manual: '직접', pre: '작업 직전' })[n.split('_')[0]] || '';
+      box.innerHTML = `<div class="gw-desc" style="margin-top:6px;">지금 데이터 파일 ${d.files.length}개 · ${fmtSize(d.files.reduce((a, f) => a + f.size, 0))}</div>` +
+        (d.backups.length ? `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>서버 백업</th><th>종류</th><th>시각</th><th>크기</th><th></th></tr></thead><tbody>${d.backups.map(b =>
+          `<tr><td>${esc(b.name)}</td><td>${kind(b.name)}</td><td>${esc(b.time)}</td><td>${fmtSize(b.size)}</td><td><div class="um-acts"><button data-bkdown="${esc(b.name)}">내려받기</button><button data-bkrestore="${esc(b.name)}">복원…</button></div></td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="gw-desc">서버 백업이 아직 없습니다.</div>');
+    } catch (e) { box.innerHTML = `<div class="gw-desc">${esc(e.message)}</div>`; }
+  }
+  async function bkDownload(name) {
+    siteSt('bkSt', '내려받는 중...');
+    try {
+      const r = await fetch('/admin/backup/download', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...getAuth(), name: name || '', include_uploads: document.getElementById('bkUploads').checked }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || '실패했습니다.');
+      const blob = await r.blob();
+      const fn = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'senabot_backup.zip';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      siteSt('bkSt', `${fn} (${fmtSize(blob.size)})`, true);
+    } catch (e) { siteSt('bkSt', e.message, false); }
+  }
+  async function bkPreview(src) {
+    bkSource = src;
+    const box = document.getElementById('bkRestore');
+    box.innerHTML = '<div class="gw-desc">zip 확인 중...</div>';
+    const fd = new FormData();
+    const { username, password } = getAuth();
+    fd.append('username', username); fd.append('password', password);
+    if (src.file) fd.append('file', src.file); else fd.append('name', src.name);
+    try {
+      const r = await fetch('/admin/restore', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || '확인하지 못했습니다.');
+      const risky = { 'users.json': '회원 정보', 'activity_log.json': '활동 로그' };
+      box.innerHTML = `<div class="gw-box tips" style="margin:10px 0;"><div class="gw-box-title">복원할 파일 고르기 — ${esc(src.file ? src.file.name : src.name)}</div>
+        <div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th></th><th>파일</th><th>내용</th><th>크기</th><th>지금 서버</th></tr></thead><tbody>${d.entries.map(e =>
+          `<tr><td><input type="checkbox" data-bkfile="${esc(e.name)}" ${e.ok ? (risky[e.name] ? '' : 'checked') : 'disabled'}></td><td>${esc(e.name)}${risky[e.name] ? ` <span class="gw-badge">${risky[e.name]} · 필요할 때만</span>` : ''}</td><td>${esc(e.summary)}</td><td>${fmtSize(e.size)}</td><td>${e.exists ? '있음(덮어씀)' : '없음'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="um-bar" style="margin-top:8px;"><button type="button" class="ce-mini-btn" id="bkDo">고른 파일 복원</button><button type="button" class="ce-mini-btn" id="bkCancel">취소</button>
+        <span class="gw-desc" style="margin:0;">복원 직전 지금 데이터를 자동 백업합니다.</span></div></div>`;
+    } catch (e) { box.innerHTML = `<div class="gw-desc" style="color:var(--danger);">${esc(e.message)}</div>`; }
+  }
+  async function bkRestore() {
+    const files = [...document.querySelectorAll('[data-bkfile]:checked')].map(x => x.dataset.bkfile);
+    if (!files.length) return alert('복원할 파일을 고르세요.');
+    if (!confirm(`${files.length}개 파일을 백업 내용으로 덮어씁니다.\n${files.join(', ')}\n\n계속할까요?`)) return;
+    const fd = new FormData();
+    const { username, password } = getAuth();
+    fd.append('username', username); fd.append('password', password); fd.append('files', JSON.stringify(files));
+    if (bkSource.file) fd.append('file', bkSource.file); else fd.append('name', bkSource.name);
+    try {
+      const r = await fetch('/admin/restore', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || '복원하지 못했습니다.');
+      alert(d.message);
+      document.getElementById('bkRestore').innerHTML = '';
+      guideDataCache = null; defenseDataCache = null; heroDataCache = null; raidDataCache = null;
+      loadSiteAdmin();
+    } catch (e) { alert(e.message); }
+  }
+  document.getElementById('bkNow').addEventListener('click', async () => {
+    siteSt('bkSt', '백업 중...');
+    try { const d = await sitePost('/admin/backup/create'); siteSt('bkSt', d.message, true); loadBackups(); } catch (e) { siteSt('bkSt', e.message, false); }
+  });
+  document.getElementById('bkDown').addEventListener('click', () => bkDownload(''));
+  document.getElementById('bkFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) bkPreview({ file: f }); });
+  document.getElementById('siteBackup').addEventListener('click', e => {
+    const t = e.target;
+    if (t.dataset.bkdown) bkDownload(t.dataset.bkdown);
+    if (t.dataset.bkrestore) bkPreview({ name: t.dataset.bkrestore });
+    if (t.id === 'bkDo') bkRestore();
+    if (t.id === 'bkCancel') document.getElementById('bkRestore').innerHTML = '';
+  });
+
+  // ---- 2. 길드원 명단 ----
+  let roster = { members: [], seen: {} };
+  async function loadRoster() {
+    try {
+      const d = await sitePost('/admin/gw-roster');
+      roster = { members: (d.roster.members || []).map(m => ({ ...m, aliases: m.aliases || [] })), seen: d.seen || {}, updated: d.roster.updated_at || '' };
+      renderRoster();
+    } catch (e) { document.getElementById('rosterBox').innerHTML = `<div class="gw-desc">${esc(e.message)}</div>`; }
+  }
+  function renderRoster(msg, ok) {
+    const M = roster.members;
+    const known = new Set(M.flatMap(m => [m.name, ...m.aliases]));
+    const games = m => [m.name, ...m.aliases].reduce((a, n) => a + (roster.seen[n] || 0), 0);
+    const unknown = Object.entries(roster.seen).filter(([n]) => !known.has(n)).sort((a, b) => b[1] - a[1]);
+    const order = M.map((m, i) => i).sort((a, b) => (M[a].status === 'left') - (M[b].status === 'left') || M[a].name.localeCompare(M[b].name, 'ko'));
+    const nAct = M.filter(m => m.status !== 'left').length;
+    const opts = M.map((m, i) => ({ m, i })).filter(x => x.m.status !== 'left').sort((a, b) => a.m.name.localeCompare(b.m.name, 'ko'))
+      .map(x => `<option value="${x.i}">${esc(x.m.name)}의 다른 표기</option>`).join('');
+    document.getElementById('rosterBox').innerHTML = `
+      <div class="um-summary"><span>활동<b>${nAct}</b></span><span>탈퇴<b>${M.length - nAct}</b></span><span>명단에 없는 이름<b>${unknown.length}</b></span>${roster.updated ? `<span>마지막 저장<b>${esc(roster.updated)}</b></span>` : ''}</div>
+      <div class="an-tbl-wrap"><table class="an-tbl site-tbl"><thead><tr><th>닉네임</th><th>예전 닉네임 (쉼표로)</th><th>상태</th><th>가입일</th><th>탈퇴일</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>
+      ${order.map(i => { const m = M[i]; return `<tr class="${m.status === 'left' ? 'left' : ''}">
+        <td><input data-ri="${i}" data-rf="name" value="${esc(m.name)}"></td>
+        <td><input data-ri="${i}" data-rf="aliases" value="${esc(m.aliases.join(', '))}"></td>
+        <td><select data-ri="${i}" data-rf="status"><option value="active"${m.status !== 'left' ? ' selected' : ''}>활동</option><option value="left"${m.status === 'left' ? ' selected' : ''}>탈퇴</option></select></td>
+        <td><input type="date" data-ri="${i}" data-rf="joined" value="${esc(m.joined || '')}"></td>
+        <td><input type="date" data-ri="${i}" data-rf="left" value="${esc(m.left || '')}" ${m.status === 'left' ? '' : 'disabled'}></td>
+        <td><input data-ri="${i}" data-rf="note" value="${esc(m.note || '')}"></td>
+        <td>${games(m)}판</td>
+        <td><div class="um-acts"><button class="danger" data-rdel="${i}">빼기</button></div></td></tr>`; }).join('') || '<tr><td colspan="8" class="gw-desc">명단이 비어 있습니다. 아래 버튼으로 추가하세요.</td></tr>'}
+      </tbody></table></div>
+      <div class="um-bar" style="margin-top:8px;">
+        <button type="button" class="ce-mini-btn" id="rAdd">+ 한 명 추가</button>
+        <button type="button" class="ce-mini-btn" id="rPaste">여러 명 붙여넣기</button>
+        <button type="button" class="save-btn" id="rSave" style="margin:0;padding:7px 18px;">명단 저장</button>
+        <span class="save-status${ok ? ' ok' : ok === false ? ' err' : ''}" id="rSt">${esc(msg || '')}</span>
+      </div>
+      ${unknown.length ? `<div class="gw-section-title" style="margin-top:14px;">명단에 없는 이름 <span>전적 닉네임에서 우리 쪽으로 나온 이름 · 잘못 읽힌 이름이면 그 길드원의 다른 표기로 묶으세요</span></div>
+      <div class="an-tbl-wrap"><table class="an-tbl site-tbl"><thead><tr><th>이름</th><th>판</th><th>처리</th></tr></thead><tbody>
+      ${unknown.map(([n, c]) => `<tr><td>${esc(n)}</td><td>${c}</td><td><select data-runk="${esc(n)}"><option value="">고르세요</option><option value="new">새 길드원으로 추가</option>${opts}</select></td></tr>`).join('')}
+      </tbody></table></div>` : ''}`;
+  }
+  const rosterBox = document.getElementById('rosterBox');
+  rosterBox.addEventListener('input', e => {
+    const t = e.target, i = t.dataset.ri;
+    if (i == null || t.tagName === 'SELECT') return;
+    const m = roster.members[+i];
+    if (t.dataset.rf === 'aliases') m.aliases = t.value.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+    else m[t.dataset.rf] = t.value;
+  });
+  rosterBox.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.rf === 'status') {
+      const m = roster.members[+t.dataset.ri];
+      m.status = t.value;
+      if (m.status === 'left' && !m.left) m.left = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+      if (m.status !== 'left') m.left = '';
+      renderRoster('저장 버튼을 눌러야 반영됩니다.');
+    }
+    if (t.dataset.runk != null && t.value) {
+      const n = t.dataset.runk;
+      if (t.value === 'new') roster.members.push({ name: n, aliases: [], status: 'active', joined: '', left: '', note: '' });
+      else roster.members[+t.value].aliases.push(n);
+      renderRoster('저장 버튼을 눌러야 반영됩니다.');
+    }
+  });
+  rosterBox.addEventListener('click', async e => {
+    const t = e.target;
+    if (t.dataset.rdel != null) {
+      const m = roster.members[+t.dataset.rdel];
+      if (!confirm(`'${m.name}'을(를) 명단에서 뺄까요? (탈퇴라면 '상태'를 탈퇴로 바꾸는 쪽을 권합니다)`)) return;
+      roster.members.splice(+t.dataset.rdel, 1); renderRoster('저장 버튼을 눌러야 반영됩니다.');
+    }
+    if (t.id === 'rAdd') { const n = (prompt('추가할 길드원 닉네임') || '').trim(); if (n) { roster.members.push({ name: n, aliases: [], status: 'active', joined: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), left: '', note: '' }); renderRoster('저장 버튼을 눌러야 반영됩니다.'); } }
+    if (t.id === 'rPaste') {
+      const txt = prompt('닉네임을 쉼표나 띄어쓰기로 구분해 붙여넣으세요. 이미 있는 이름은 건너뜁니다.');
+      if (!txt) return;
+      const have = new Set(roster.members.flatMap(m => [m.name, ...m.aliases]));
+      let n = 0;
+      txt.split(/[\s,，]+/).map(x => x.trim()).filter(Boolean).forEach(x => { if (!have.has(x)) { roster.members.push({ name: x, aliases: [], status: 'active', joined: '', left: '', note: '' }); have.add(x); n++; } });
+      renderRoster(`${n}명 추가 · 저장 버튼을 눌러야 반영됩니다.`);
+    }
+    if (t.id === 'rSave') {
+      try { const d = await sitePost('/admin/gw-roster/save', { members: roster.members }); await loadRoster(); renderRoster(d.message, true); anRank = null; }
+      catch (err) { siteSt('rSt', err.message, false); }
+    }
+  });
+
+  // ---- 3. 전적 일괄 관리 ----
+  let bulkRecs = [], bulkRound = null;
+  async function loadBulk() {
+    try { const r = await fetch('/gw-records'); bulkRecs = (await r.json()).records || []; } catch (e) { bulkRecs = []; }
+    renderBulk();
+  }
+  function renderBulk(msg, ok) {
+    const by = {};
+    bulkRecs.forEach(r => { const k = r.round || ''; (by[k] = by[k] || []).push(r); });
+    const rn = k => parseInt(k, 10) || 0;
+    const keys = Object.keys(by).sort((a, b) => rn(b) - rn(a) || a.localeCompare(b, 'ko'));
+    const rows = keys.map(k => { const L = by[k], ds = L.map(r => r.date).filter(Boolean).sort();
+      const src = {}; L.forEach(r => { src[r.source || 'manual'] = (src[r.source || 'manual'] || 0) + 1; });
+      return `<tr><td><b>${esc(k || '(라운드 없음)')}</b></td><td>${L.length}</td><td>${L.filter(r => r.ours === 'attack').length}</td><td>${L.filter(r => r.ours === 'defense').length}</td>
+        <td>${esc(ds.length ? (ds[0] === ds[ds.length - 1] ? ds[0] : ds[0] + ' ~ ' + ds[ds.length - 1]) : '-')}</td><td>${esc(Object.entries(src).map(([s, n]) => `${({ video: '영상', manual: '직접', image: '이미지' })[s] || s} ${n}`).join(' · '))}</td>
+        <td><div class="um-acts"><button data-bview="${esc(k)}">판 보기</button><button data-brename="${esc(k)}">이름 바꾸기</button><button class="danger" data-bdelround="${esc(k)}">라운드 삭제</button></div></td></tr>`; });
+    let list = '';
+    if (bulkRound != null && by[bulkRound]) {
+      const L = by[bulkRound].slice().sort((a, b) => String(a.vkey || a.created_at).localeCompare(String(b.vkey || b.created_at), 'ko', { numeric: true }));
+      list = `<div class="gw-section-title" style="margin-top:14px;">${esc(bulkRound || '(라운드 없음)')} · ${L.length}판 <span><label><input type="checkbox" id="bAll"> 모두 고르기</label></span></div>
+        <div class="an-tbl-wrap" style="max-height:420px;overflow-y:auto;"><table class="an-tbl"><thead><tr><th></th><th>날짜</th><th>구분</th><th>공격덱 → 방어덱</th><th>결과(공격 기준)</th><th>올린 사람</th></tr></thead><tbody>
+        ${L.map(r => `<tr><td><input type="checkbox" data-bid="${esc(r.id)}"></td><td>${esc(r.date || '')}</td><td>${r.ours === 'attack' ? '우리 공격' : r.ours === 'defense' ? '우리 방어' : '-'}</td>
+          <td>${esc((r.attack || []).join(' · '))} → ${esc((r.defense || []).join(' · '))}</td><td>${r.result === 'win' ? '승' : '패'}</td><td>${esc(r.created_by || '')}</td></tr>`).join('')}</tbody></table></div>
+        <div class="um-bar" style="margin-top:8px;"><button type="button" class="ce-mini-btn" id="bSetRound">고른 판 라운드 지정</button><button type="button" class="ce-mini-btn" id="bDelIds" style="border-color:var(--danger);color:var(--danger);">고른 판 삭제</button></div>`;
+    }
+    document.getElementById('bulkBox').innerHTML = `<div class="um-summary"><span>전체<b>${bulkRecs.length}판</b></span><span>라운드<b>${keys.length}</b></span>${msg ? `<span class="save-status${ok ? ' ok' : ' err'}" style="border:0;background:none;">${esc(msg)}</span>` : ''}</div>
+      <div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>라운드</th><th>판</th><th>우리 공격</th><th>우리 방어</th><th>날짜</th><th>입력</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="7" class="gw-desc">전적이 없습니다.</td></tr>'}</tbody></table></div>${list}`;
+  }
+  async function bulkDo(extra, confirmMsg) {
+    if (confirmMsg && !confirm(confirmMsg)) return;
+    try { const d = await sitePost('/admin/gw-records/bulk', extra); await loadBulk(); renderBulk(d.message, true); anRank = null; }
+    catch (e) { renderBulk(e.message, false); }
+  }
+  document.getElementById('bulkBox').addEventListener('click', e => {
+    const t = e.target, ds = t.dataset;
+    if (ds.bview != null) { bulkRound = bulkRound === ds.bview ? null : ds.bview; renderBulk(); }
+    if (ds.brename != null) { const v = prompt(`'${ds.brename || '(라운드 없음)'}'의 새 라운드 이름 (예: 9라운드, 비우면 라운드 없음)`, ds.brename); if (v !== null && v.trim() !== ds.brename) bulkDo({ action: 'rename_round', round: ds.brename, new_round: v.trim() }); }
+    if (ds.bdelround != null) { const n = bulkRecs.filter(r => (r.round || '') === ds.bdelround).length; bulkDo({ action: 'delete_round', round: ds.bdelround }, `'${ds.bdelround || '(라운드 없음)'}' ${n}판을 모두 삭제할까요? (삭제 전 자동 백업)`); }
+    if (t.id === 'bAll') document.querySelectorAll('[data-bid]').forEach(x => { x.checked = t.checked; });
+    const ids = () => [...document.querySelectorAll('[data-bid]:checked')].map(x => x.dataset.bid);
+    if (t.id === 'bDelIds') { const L = ids(); if (!L.length) return alert('판을 고르세요.'); bulkDo({ action: 'delete_ids', ids: L }, `고른 ${L.length}판을 삭제할까요? (삭제 전 자동 백업)`); }
+    if (t.id === 'bSetRound') { const L = ids(); if (!L.length) return alert('판을 고르세요.'); const v = prompt(`고른 ${L.length}판의 라운드 이름`, bulkRound || ''); if (v !== null) bulkDo({ action: 'set_round_ids', ids: L, new_round: v.trim() }); }
+  });
+
+  // ---- 4. Gemini 사용량 · 자주 묻는 질문 ----
+  async function loadUsage() {
+    const box = document.getElementById('guBox');
+    try {
+      const d = await sitePost('/admin/gemini-usage', { days: +document.getElementById('guDays').value });
+      const fmt = n => n.toLocaleString();
+      const maxN = Math.max(1, ...d.by_day.map(x => x.n));
+      const tbl = (head, rows) => `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}" class="gw-desc">기록 없음</td></tr>`}</tbody></table></div>`;
+      box.innerHTML = `<div class="um-summary"><span>Gemini 호출<b>${fmt(d.total)}</b></span><span>실패<b>${fmt(d.fail)}</b></span><span>토큰<b>${fmt(d.tokens)}</b></span>
+        <span>챗봇 응답 시간(중앙값)<b>${d.chat_ms_median ? (d.chat_ms_median / 1000).toFixed(1) + '초' : '-'}</b></span><span>챗봇 질문(활동 로그)<b>${fmt(d.chat_questions)}</b></span></div>
+        <div class="gw-section-title">날짜별 호출 <span>막대 = 호출 수 · 오른쪽 = 토큰</span></div>
+        ${d.by_day.map(x => `<div class="gu-bar"><span>${esc(x.day.slice(5))}</span><span><i style="width:${(x.n / maxN * 100).toFixed(1)}%"></i></span><span>${x.n}회 · ${fmt(x.tokens)}</span></div>`).join('') || '<div class="gw-desc">아직 기록이 없습니다.</div>'}
+        <div class="gw-section-title">기능별</div>
+        ${tbl(['기능', '호출', '실패', '입력 토큰', '출력 토큰', '합계'], d.by_kind.map(x => `<tr><td>${esc(x.label)}</td><td>${x.n}</td><td>${x.fail}</td><td>${fmt(x.in)}</td><td>${fmt(x.out)}</td><td>${fmt(x.tokens)}</td></tr>`))}
+        <div class="gw-section-title">회원별</div>
+        ${tbl(['아이디', '호출', '실패', '토큰'], d.by_user.map(x => `<tr><td>${esc(x.user || '-')}</td><td>${x.n}</td><td>${x.fail}</td><td>${fmt(x.tokens)}</td></tr>`))}
+        <div class="gw-section-title">자주 묻는 질문 <span>띄어쓰기·문장부호를 무시하고 같은 질문끼리 묶음 · 가이드 보강할 곳 찾기용</span></div>
+        ${tbl(['질문 (가장 최근 표현)', '횟수', '물어본 사람', '마지막'], d.questions.map(x => `<tr><td>${esc(x.q)}</td><td>${x.n}</td><td>${x.users}명</td><td>${esc(x.last)}</td></tr>`))}`;
+    } catch (e) { box.innerHTML = `<div class="gw-desc">${esc(e.message)}</div>`; }
+  }
+  document.getElementById('guDays').addEventListener('change', loadUsage);
+
 
   /* -------------------- 6. 메모장 (admin 전용) -------------------- */
   async function loadMemo() {
@@ -4035,7 +4356,7 @@ function initApp() {
     const bosses = raidDataCache[category].bosses;
 
     listEl.innerHTML = Object.keys(bosses).map(name =>
-      `<div class="deck-list-item" data-boss="${name}">${name}</div>`
+      `<div class="deck-list-item" data-boss="${esc(name)}">${esc(name)}</div>`
     ).join('');
 
     listEl.querySelectorAll('.deck-list-item').forEach(item => {
@@ -4052,8 +4373,8 @@ function initApp() {
     const content = raidDataCache[category].bosses[bossName] || '';
 
     detail.innerHTML = `
-      <div class="detail-name">${bossName}</div>
-      <textarea id="raidBossTextarea" class="plain-textarea" style="min-height:50vh;">${content}</textarea>
+      <div class="detail-name">${esc(bossName)}</div>
+      <textarea id="raidBossTextarea" class="plain-textarea" style="min-height:50vh;">${esc(content)}</textarea>
       <div class="edit-form">
         <input type="file" id="raidBossImages" accept="image/*" multiple />
         <div class="field-hint">jpg, png, gif, webp · 장당 10MB 이하</div>
@@ -4317,14 +4638,14 @@ function initApp() {
 
     const rows = usersWithData.map(u => {
       const data = allCalcData[u.username];
-      let cells = `<td style="color:var(--gold); font-weight:600; vertical-align:top;">${u.username}</td>`;
-      cells += `<td style="vertical-align:top;">${data.pet_potential ?? '-'}</td>`;
+      let cells = `<td style="color:var(--gold); font-weight:600; vertical-align:top;">${escTop(u.username)}</td>`;
+      cells += `<td style="vertical-align:top;">${escTop(data.pet_potential ?? '-')}</td>`;
       cells += `<td style="vertical-align:top;">${data.theoretical_max ? Math.round(data.theoretical_max).toLocaleString() : '-'}</td>`;
 
       charOrder.forEach(c => {
         const stat = (data.stats && data.stats[c]) || null;
         const rings = (data.rings && data.rings[c]) || [];
-        cells += `<td style="white-space:pre-line; vertical-align:top;">${formatCharCell(stat, rings)}</td>`;
+        cells += `<td style="white-space:pre-line; vertical-align:top;">${escTop(formatCharCell(stat, rings))}</td>`;
       });
 
       return `<tr>${cells}</tr>`;
@@ -4442,22 +4763,22 @@ function initApp() {
       if (n.file_url) {
         const ext = n.file_url.split('.').pop().toLowerCase();
         if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
-          fileHTML = `<div style="margin-top:14px;"><img src="${n.file_url}" style="max-width:100%; max-height:400px; border-radius:4px;" /></div>`;
+          fileHTML = `<div style="margin-top:14px;"><img src="${escTop(n.file_url)}" style="max-width:100%; max-height:400px; border-radius:4px;" /></div>`;
         } else {
-          fileHTML = `<div style="margin-top:14px;"><a href="${n.file_url}" target="_blank" style="color:var(--gold); text-decoration:underline;">📎 첨부파일 보기/다운로드</a></div>`;
+          fileHTML = `<div style="margin-top:14px;"><a href="${escTop(n.file_url)}" target="_blank" rel="noopener" style="color:var(--gold); text-decoration:underline;">📎 첨부파일 보기/다운로드</a></div>`;
         }
       }
       if (n.images && n.images.length) {
-        fileHTML += `<div class="guide-images" style="margin-top:14px;">${n.images.map(u => `<a href="${u}" target="_blank"><img src="${u}" /></a>`).join('')}</div>`;
+        fileHTML += `<div class="guide-images" style="margin-top:14px;">${n.images.map(u => `<a href="${escTop(u)}" target="_blank" rel="noopener"><img src="${escTop(u)}" /></a>`).join('')}</div>`;
       }
       return `
       <div class="notice-list-item">
         <div class="notice-list-header" onclick="this.nextElementSibling.classList.toggle('open')">
-          <div class="notice-title">${n.title}</div>
-          <div class="notice-meta">${n.timestamp} · ${n.username}</div>
+          <div class="notice-title">${escTop(n.title)}</div>
+          <div class="notice-meta">${escTop(n.timestamp)} · ${escTop(n.username)}</div>
         </div>
         <div class="notice-body">
-          <div style="white-space: pre-wrap;">${n.content}</div>
+          <div style="white-space: pre-wrap;">${escTop(n.content)}</div>
           ${fileHTML}
           ${username === 'admin' ? `
             <div class="btn-row" style="margin-top:14px;">

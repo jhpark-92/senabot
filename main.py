@@ -25,9 +25,12 @@ import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException, File, UploadFile, Form, Response
+import io
+import asyncio
+import zipfile
+from fastapi import FastAPI, HTTPException, File, UploadFile, Form, Response, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from chat_logic import ask
@@ -62,6 +65,18 @@ DATA_DIR = os.environ.get("DATA_DIR", ".")
 def path(filename: str) -> str:
     """데이터 파일명을 실제 저장 경로(DATA_DIR 기준)로 변환"""
     return os.path.join(DATA_DIR, filename)
+
+
+def write_json(fp: str, data, indent: int | None = None) -> None:
+    """JSON 저장: 임시 파일에 다 쓴 뒤 바꿔치기(os.replace). 저장 도중 오류·동시 저장으로 파일이 반쯤 쓰여 깨지는 일을 막는다."""
+    tmp = f"{fp}.{secrets.token_hex(4)}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=indent)
+        os.replace(tmp, fp)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def merge_hero_seed():
@@ -389,18 +404,99 @@ def verify_password_hash(password: str, salt: str, hashed: str) -> bool:
     return check == hashed
 
 
-def check_login(username: str, password: str):
+# ---- 로그인 토큰: 로그인하면 토큰을 주고, 브라우저는 비밀번호 대신 토큰을 저장·전송 ----
+# 서버에는 토큰의 해시만 저장(sessions.json, 백업에서 제외). 비밀번호 변경·임시 비밀번호·정지·삭제 때 그 회원 토큰을 모두 끊는다.
+TOKEN_PREFIX = "t_"
+SESSION_DAYS = 30
+SESSIONS_PER_USER = 10
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def load_sessions() -> dict:
+    try:
+        with open(path("sessions.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def issue_token(username: str) -> str:
+    """새 로그인 토큰 발급. 만료된 토큰과 회원당 오래된 토큰(10개 초과)은 정리."""
+    now = time.time()
+    sessions = {k: v for k, v in load_sessions().items() if v.get("exp", 0) > now}
+    mine = sorted((k for k, v in sessions.items() if v.get("u") == username), key=lambda k: sessions[k].get("at", 0))
+    for k in mine[:max(0, len(mine) - SESSIONS_PER_USER + 1)]:
+        sessions.pop(k, None)
+    token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+    sessions[_token_hash(token)] = {"u": username, "at": now, "exp": now + SESSION_DAYS * 86400}
+    write_json(path("sessions.json"), sessions)
+    return token
+
+
+def token_valid(username: str, token: str) -> bool:
+    """토큰이 그 회원 것이고 만료 전인지. 만료가 25일 안쪽으로 남으면 30일로 다시 늘림(매 요청마다 쓰지 않게)."""
+    if not token.startswith(TOKEN_PREFIX):
+        return False
+    sessions = load_sessions()
+    s = sessions.get(_token_hash(token))
+    now = time.time()
+    if not s or s.get("u") != username or s.get("exp", 0) <= now:
+        return False
+    if s["exp"] - now < (SESSION_DAYS - 5) * 86400:
+        s["exp"] = now + SESSION_DAYS * 86400
+        write_json(path("sessions.json"), sessions)
+    return True
+
+
+def revoke_tokens(username: str, only: str = "") -> None:
+    """그 회원의 토큰을 모두(only를 주면 그 토큰 하나만) 끊음."""
+    sessions = load_sessions()
+    h = _token_hash(only) if only else ""
+    kept = {k: v for k, v in sessions.items() if not (v.get("u") == username and (not h or k == h))}
+    if len(kept) != len(sessions):
+        write_json(path("sessions.json"), kept)
+
+
+# ---- 요청 횟수 제한 (서버 메모리, 재시작하면 비움) ----
+RATE_HITS: dict[str, list[float]] = {}
+
+
+def rate_limit(key: str, limit: int, window: int, msg: str) -> None:
+    """window초 안에 limit번을 넘으면 429."""
+    now = time.time()
+    hits = [t for t in RATE_HITS.get(key, []) if now - t < window]
+    if len(hits) >= limit:
+        RATE_HITS[key] = hits
+        raise HTTPException(status_code=429, detail=msg)
+    hits.append(now)
+    RATE_HITS[key] = hits
+
+
+def client_ip(request) -> str:
+    """접속 IP. Railway 프록시 뒤라 X-Forwarded-For 첫 값을 씀(위조 가능하므로 보조 제한에만 사용)."""
+    xff = request.headers.get("x-forwarded-for", "")
+    return (xff.split(",")[0].strip() if xff else "") or (request.client.host if request.client else "")
+
+
+def check_login(username: str, password: str, allow_token: bool = True):
     """
-    아이디+비밀번호가 실제 승인된 회원 계정인지 확인.
+    아이디+비밀번호(또는 로그인 토큰)가 실제 승인된 회원 계정인지 확인.
     덱 수정/추가/삭제, 메모 저장, 레이드 저장 등
     "로그인한 회원이면 누구나 가능한" 작업에 공통으로 사용.
+    allow_token=False: 비밀번호 변경처럼 진짜 비밀번호가 필요한 곳.
     """
+    username, password = username or "", password or ""
     fails = [t for t in LOGIN_FAILS.get(username, []) if time.time() - t < LOGIN_LOCK_SEC]
     if len(fails) >= LOGIN_MAX_FAILS:
         raise HTTPException(status_code=429, detail="비밀번호를 여러 번 틀려서 잠시 잠겼습니다. 10분 뒤에 다시 시도해주세요.")
     users = load_users()
     user = users.get(username)
-    if not user or not verify_password_hash(password, user["salt"], user["hashed"]):
+    if user and allow_token and token_valid(username, password):
+        pass
+    elif not user or not verify_password_hash(password, user["salt"], user["hashed"]):
         LOGIN_FAILS[username] = fails + [time.time()]      # 다른 기능으로 비밀번호를 맞춰 보는 것도 같은 횟수로 막음
         raise HTTPException(status_code=403, detail="로그인 정보가 올바르지 않습니다.")
     if not user.get("approved"):
@@ -421,16 +517,14 @@ def load_guide_data():
         return json.load(f)
 
 def save_guide_data(data):
-    with open(path("guide_data.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(path("guide_data.json"), data, indent=2)
 
 def load_defense_data():
     with open(path("defense_data.json"), "r", encoding="utf-8") as f:
         return json.load(f)
 
 def save_defense_data(data):
-    with open(path("defense_data.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(path("defense_data.json"), data, indent=2)
 
 
 # =========================================================
@@ -448,19 +542,20 @@ def load_history():
         return []
 
 def save_history(history):
-    with open(path("history.json"), "w", encoding="utf-8") as f:
-        json.dump(history, f, ensure_ascii=False, indent=2)
+    write_json(path("history.json"), history, indent=2)
 
-def add_history_entry(entry_type: str, target: str, username: str, before, after):
+def add_history_entry(entry_type: str, target: str, username: str, before, after, **extra):
     """모든 저장 동작(덱 수정/추가/삭제, 메모, 레이드)에서 공통으로 호출하는 이력 기록 함수"""
     history = load_history()
     history.append({
+        "id": secrets.token_hex(6),
         "type": entry_type,
         "target": target,
         "username": username,
         "timestamp": now_kst(),
         "before": before,
         "after": after,
+        **extra,
     })
     save_history(history)
 
@@ -482,8 +577,7 @@ def load_activity_log():
         return []
 
 def save_activity_log(logs):
-    with open(path("activity_log.json"), "w", encoding="utf-8") as f:
-        json.dump(logs, f, ensure_ascii=False, indent=2)
+    write_json(path("activity_log.json"), logs, indent=2)
 
 def cleanup_old_logs(logs, days: int = LOG_RETENTION_DAYS):
     """timestamp가 days일보다 오래된 로그를 제거. 형식이 깨진 로그는 안전하게 유지."""
@@ -511,6 +605,49 @@ def add_activity_log(log_type: str, username: str, detail: str = ""):
     save_activity_log(logs)
 
 # =========================================================
+# Gemini 사용량 (gemini_usage.json) — "사이트 관리" 탭에서 admin이 조회
+# 호출마다 시각·종류·회원·토큰 수·성공 여부·걸린 시간. 90일 지난 기록은 정리.
+# =========================================================
+
+GEMINI_KINDS = {"chat": "챗봇", "stats": "스탯 캡처", "gw_result": "전적 승패 읽기", "gw_names": "닉네임 읽기", "hero": "영웅 캡처"}
+
+
+def load_gemini_usage() -> list:
+    try:
+        with open(path("gemini_usage.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
+def log_gemini(kind: str, username: str, meta, t0: float, ok: bool = True) -> None:
+    """Gemini 호출 1번 기록. meta는 응답의 usage_metadata(없으면 None). 기록 실패가 본 기능을 막지 않게 함."""
+    try:
+        g = lambda k: int(getattr(meta, k, 0) or 0) if meta is not None else 0
+        logs = load_gemini_usage()
+        logs.append({"ts": now_kst(), "kind": kind, "user": username, "in": g("prompt_token_count"),
+                     "out": g("candidates_token_count"), "total": g("total_token_count"), "ok": ok, "ms": int((time.time() - t0) * 1000)})
+        cutoff = (datetime.now(KST) - timedelta(days=90)).strftime("%Y-%m-%d")
+        write_json(path("gemini_usage.json"), [l for l in logs if l.get("ts", "") >= cutoff][-50000:])
+    except Exception as e:
+        print(f"[Gemini 사용량 기록 실패] {e}")
+
+
+def gemini_call(kind: str, username: str, contents):
+    """Gemini 이미지·글 읽기 공통 호출: 회원당 10분 60번 제한 + 사용량 기록."""
+    rate_limit(f"gemini:{username}", 60, 600, "이미지 읽기 요청이 너무 잦습니다. 잠시 뒤에 다시 시도해주세요.")
+    client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    t0 = time.time()
+    try:
+        response = client.models.generate_content(model="gemini-3.6-flash", contents=contents)
+    except Exception:
+        log_gemini(kind, username, None, t0, ok=False)
+        raise
+    log_gemini(kind, username, getattr(response, "usage_metadata", None), t0)
+    return response
+
+
+# =========================================================
 # 회원 정보, 공유 메모장, 레이드 공략 로드/저장
 # =========================================================
 
@@ -519,8 +656,7 @@ def load_users():
         return json.load(f)
 
 def save_users(users):
-    with open(path("users.json"), "w", encoding="utf-8") as f:
-        json.dump(users, f, ensure_ascii=False, indent=2)
+    write_json(path("users.json"), users, indent=2)
 
 def load_memo():
     try:
@@ -530,8 +666,7 @@ def load_memo():
         return {"content": ""}
 
 def save_memo(data):
-    with open(path("memo.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(path("memo.json"), data, indent=2)
 
 
 # =========================================================
@@ -552,8 +687,7 @@ def load_raid_data():
         return json.load(f)
 
 def save_raid_data(data):
-    with open(path("raid_data.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(path("raid_data.json"), data, indent=2)
 
 
 # =========================================================
@@ -562,7 +696,8 @@ def save_raid_data(data):
 
 class ChatRequest(BaseModel):
     message: str
-    username: str = ""  # 활동 로그에 "누가 물어봤는지" 기록하기 위해 사용 (없어도 동작은 함)
+    username: str = ""
+    password: str = ""  # 로그인 토큰 — 로그인한 회원만 챗봇(Gemini) 사용
 
 # ---- 공격 덱 ----
 class CounterEquipment(BaseModel):
@@ -707,6 +842,32 @@ class RaidUpdate(BaseModel):
 # =========================================================
 # 정적 파일 / 메인 페이지
 # =========================================================
+
+MAX_BODY_BYTES = 80 * 1024 * 1024          # 요청 본문 최대 크기 (백업 zip 복원·이미지 묶음 읽기 포함)
+INLINE_UPLOAD_EXTS = {"jpg", "jpeg", "png", "gif", "webp"}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """모든 응답에 보안 헤더. 너무 큰 요청은 거절. 업로드 폴더의 이미지가 아닌 파일은 브라우저에서 열지 않고 내려받게."""
+    cl = request.headers.get("content-length", "")
+    if cl.isdigit() and int(cl) > MAX_BODY_BYTES:
+        return JSONResponse(status_code=413, content={"detail": "요청이 너무 큽니다."})
+    response = await call_next(request)
+    h = response.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")                 # 파일 형식 추측 금지(업로드 파일을 스크립트로 실행 못 하게)
+    h.setdefault("X-Frame-Options", "SAMEORIGIN")                     # 다른 사이트가 우리 화면을 몰래 띄워 클릭 유도 못 하게
+    h.setdefault("Referrer-Policy", "same-origin")                    # 주소의 로그인 정보가 외부로 새지 않게
+    h.setdefault("Strict-Transport-Security", "max-age=31536000")     # https로만 접속
+    h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    h.setdefault("Content-Security-Policy", "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'")
+    p = request.url.path
+    if p.startswith("/uploads/") and p.rsplit(".", 1)[-1].lower() not in INLINE_UPLOAD_EXTS:
+        h["Content-Disposition"] = "attachment"
+    if request.method in ("POST", "PUT", "DELETE") or p.startswith("/admin"):
+        h.setdefault("Cache-Control", "no-store")
+    return response
+
 
 @app.get("/")
 def read_index():
@@ -947,8 +1108,7 @@ def load_gw_records():
         return []
 
 def save_gw_records(data):
-    with open(path("gw_records.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+    write_json(path("gw_records.json"), data, indent=1)
 
 def clean_deck(heroes: list[str]) -> list[str]:
     names = [h.strip() for h in heroes if h and h.strip()]
@@ -1023,8 +1183,7 @@ def load_gw_icons():
         return []
 
 def save_gw_icons(data):
-    with open(path("gw_icons.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False)
+    write_json(path("gw_icons.json"), data)
 
 # ---- 길드전 닉네임: 저장소(git)에는 올리지 않고 서버(Volume)에만. 로그인한 회원만 보고 올림 ----
 def load_gw_names() -> dict:
@@ -1043,7 +1202,7 @@ class GwNamesIn(BaseModel):
 def list_gw_names(body: GwNamesIn):
     """전적 판(vkey)별 닉네임. 관리자만."""
     check_admin_login(body.username, body.password)
-    return {"names": load_gw_names()}
+    return {"names": load_gw_names(), "roster": load_gw_roster().get("members", [])}
 
 class GwRankIn(BaseModel):
     username: str
@@ -1055,6 +1214,7 @@ def gw_ranking(body: GwRankIn):
     """길드원 공격·방어 성공률 상위 5명(3판 이상). 닉네임 전체는 관리자만 보므로 순위만 따로. 로그인한 회원."""
     check_login(body.username, body.password)
     names = load_gw_names()
+    canon, active, _, has_roster = roster_resolver()     # 명단이 있으면 예전 닉네임은 지금 닉네임으로 합치고, 지금 길드원만 순위에
     att: dict[str, list[dict]] = {}
     de: dict[str, list[dict]] = {}
     for r in load_gw_records():
@@ -1069,7 +1229,8 @@ def gw_ranking(body: GwRankIn):
             who, d, ok = nm.get("def"), de, r.get("result") != "win"     # 공격 기준 결과: 상대 공격이 지면 우리 방어 성공
         else:
             continue
-        if who:
+        who = canon(who) if who else who
+        if who and (not has_roster or who in active):
             vk = str(r.get("vkey") or "").rsplit("|", 1)
             d.setdefault(who, []).append({"round": r.get("round", ""), "attack": r.get("attack", []), "defense": r.get("defense", []), "ok": ok,
                                           "t": int(vk[1]) if len(vk) == 2 and vk[1].isdigit() else 0})
@@ -1095,8 +1256,7 @@ def add_gw_names(body: GwNamesIn):
         if k and (att or de):
             data[k] = {"att": att, "def": de}
             n += 1
-    with open(path("gw_names.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False)
+    write_json(path("gw_names.json"), data)
     add_activity_log("save", body.username, f"길드전 닉네임 올림: {n}판")
     return {"ok": True, "count": n, "total": len(data)}
 
@@ -1192,8 +1352,7 @@ def done_gw_pending(pending_id: str, body: DeckDelete):
         done = []
     if pending_id not in done:
         done.append(pending_id)
-    with open(path("gw_pending_done.json"), "w", encoding="utf-8") as f:
-        json.dump(done, f)
+    write_json(path("gw_pending_done.json"), done)
     return {"message": "완료로 표시했습니다."}
 
 @app.delete("/gw-records/{record_id}")
@@ -1217,8 +1376,73 @@ def delete_gw_record(record_id: str, body: DeckDelete):
 
 @app.get("/corrections")
 def get_corrections_list():
-    """모든 저장 동작의 이력을 최신순으로 반환"""
-    return list(reversed(load_history()))
+    """모든 저장 동작의 이력을 최신순으로 반환. idx = 파일 안 순번(되돌리기에서 씀)."""
+    return [{**h, "idx": i} for i, h in reversed(list(enumerate(load_history())))]
+
+
+class RevertRequest(BaseModel):
+    username: str
+    password: str
+    idx: int
+    timestamp: str                # 화면에 보이던 그 이력이 맞는지 확인용
+    force: bool = False           # 그 뒤에 또 바뀐 경우에도 되돌림
+
+
+def _blank(v):
+    return None if v in (None, {}, "") else v
+
+
+@app.post("/corrections/revert")
+def revert_correction(body: RevertRequest):
+    """정정 내역 한 건을 되돌림(그 저장 전 상태로). 관리자만. 되돌린 것도 정정 내역에 새로 남음.
+    그 뒤에 같은 대상이 또 바뀌었으면 409 — 화면에서 확인받고 force로 다시 보냄. 레이드·메모는 글만(사진 목록은 이력에 없음)."""
+    check_admin_login(body.username, body.password)
+    history = load_history()
+    if not 0 <= body.idx < len(history) or history[body.idx].get("timestamp") != body.timestamp:
+        raise HTTPException(status_code=404, detail="이력을 찾지 못했습니다. 새로고침 후 다시 시도해주세요.")
+    h = history[body.idx]
+    kind, target = h.get("type", ""), h.get("target", "")
+    base = kind.split("_")[0]
+    stores = {"deck": (load_guide_data, save_guide_data), "defense": (load_defense_data, save_defense_data), "hero": (load_heroes, save_heroes)}
+    changed_msg = "이 이력 뒤에 같은 대상이 또 바뀌었습니다. 되돌리면 그 뒤 변경도 사라집니다."
+    if base in stores:
+        load, save = stores[base]
+        data = load()
+        cur, want = _blank(data.get(target)), _blank(h.get("before"))
+        if not body.force and cur != _blank(h.get("after")):
+            raise HTTPException(status_code=409, detail=changed_msg)
+        if want is None:
+            data.pop(target, None)
+        else:
+            data[target] = want
+        save(data)
+        new_kind = f"{base}_delete" if want is None else (f"{base}_create" if cur is None else base)
+        add_history_entry(new_kind, target, body.username, cur, want, revert_of=h.get("id") or body.idx)
+    elif kind == "memo":
+        cur = load_memo().get("content", "")
+        if not body.force and cur != (h.get("after") or ""):
+            raise HTTPException(status_code=409, detail=changed_msg)
+        save_memo({"content": h.get("before") or ""})
+        add_history_entry("memo", target, body.username, cur, h.get("before") or "", revert_of=h.get("id") or body.idx)
+    elif kind == "raid":
+        raid = load_raid_data()
+        cat, _, boss = target.partition(" - ")
+        entry = raid.get(cat)
+        if not entry or (entry.get("type") != "single" and boss not in entry.get("bosses", {})):
+            raise HTTPException(status_code=404, detail="레이드 항목이 지금은 없습니다.")
+        cur = entry.get("content", "") if entry.get("type") == "single" else entry["bosses"].get(boss, "")
+        if not body.force and cur != (h.get("after") or ""):
+            raise HTTPException(status_code=409, detail=changed_msg)
+        if entry.get("type") == "single":
+            entry["content"] = h.get("before") or ""
+        else:
+            entry["bosses"][boss] = h.get("before") or ""
+        save_raid_data(raid)
+        add_history_entry("raid", target, body.username, cur, h.get("before") or "", revert_of=h.get("id") or body.idx)
+    else:
+        raise HTTPException(status_code=400, detail="되돌릴 수 없는 종류입니다.")
+    add_activity_log("admin", body.username, f"정정 내역 되돌림: {target} ({h.get('timestamp')} {h.get('username')})")
+    return {"message": f"'{target}'을(를) {h.get('timestamp')} 저장 이전으로 되돌렸습니다."}
 
 @app.get("/memo")
 def get_memo():
@@ -1292,8 +1516,20 @@ async def chat_endpoint(req: ChatRequest):
     내부적으로 Gemini + MCP 도구(get_guide)를 통해 가이드 데이터를 참고해 답변 생성.
     질문 내용도 활동 로그에 남긴다.
     """
-    answer = await ask(req.message)
-    add_activity_log("chat", req.username, req.message)
+    check_login(req.username, req.password)
+    msg = (req.message or "").strip()
+    if not msg or len(msg) > 1000:
+        raise HTTPException(status_code=400, detail="질문은 1~1000자로 입력해주세요.")
+    rate_limit(f"chat:{req.username}", 20, 600, "질문이 너무 잦습니다. 10분에 20번까지 물어볼 수 있어요.")
+    usage: dict = {}
+    t0 = time.time()
+    try:
+        answer = await ask(msg, usage)
+    except Exception:
+        log_gemini("chat", req.username, None, t0, ok=False)
+        raise
+    log_gemini("chat", req.username, usage.get("meta"), t0)
+    add_activity_log("chat", req.username, msg)
     return {"answer": answer}
 
 
@@ -1302,8 +1538,9 @@ async def chat_endpoint(req: ChatRequest):
 # =========================================================
 
 @app.post("/signup")
-def signup(body: SignupRequest):
+def signup(body: SignupRequest, request: Request):
     """새 계정 가입 신청. 비밀번호는 해시로 저장하고, approved=False(승인 대기) 상태로 등록."""
+    rate_limit(f"signup:{client_ip(request)}", 5, 3600, "가입 신청이 너무 잦습니다. 잠시 뒤에 다시 시도해주세요.")
     users = load_users()
     if not USERNAME_RE.fullmatch(body.username or ""):
         raise HTTPException(status_code=400, detail="아이디는 2~20자의 한글·영문·숫자·_·- 만 쓸 수 있습니다.")
@@ -1318,18 +1555,25 @@ def signup(body: SignupRequest):
     return {"message": "가입 신청이 완료되었습니다. 관리자 승인 후 로그인 가능합니다."}
 
 @app.post("/login")
-def login(body: LoginRequest):
-    """아이디+비밀번호 확인 후, 승인된 계정만 로그인 허용. 로그인 성공 시 활동 로그에 기록."""
+def login(body: LoginRequest, request: Request):
+    """아이디+비밀번호(또는 저장된 로그인 토큰) 확인 후, 승인된 계정만 로그인 허용. 성공하면 로그인 토큰을 돌려줌."""
+    ip = client_ip(request)
     fails = [t for t in LOGIN_FAILS.get(body.username, []) if time.time() - t < LOGIN_LOCK_SEC]
     LOGIN_FAILS[body.username] = fails
-    if len(fails) >= LOGIN_MAX_FAILS:
-        raise HTTPException(status_code=429, detail=f"비밀번호를 {LOGIN_MAX_FAILS}번 틀려서 잠시 잠겼습니다. {LOGIN_LOCK_SEC // 60}분 뒤에 다시 시도해주세요.")
+    ip_fails = [t for t in LOGIN_FAILS.get("ip:" + ip, []) if time.time() - t < LOGIN_LOCK_SEC]
+    LOGIN_FAILS["ip:" + ip] = ip_fails
+    if len(fails) >= LOGIN_MAX_FAILS or len(ip_fails) >= LOGIN_MAX_FAILS * 4:
+        raise HTTPException(status_code=429, detail=f"비밀번호를 여러 번 틀려서 잠시 잠겼습니다. {LOGIN_LOCK_SEC // 60}분 뒤에 다시 시도해주세요.")
     users = load_users()
     user = users.get(body.username)
-    if not user or not verify_password_hash(body.password, user["salt"], user["hashed"]):
+    by_token = bool(user) and token_valid(body.username, body.password)
+    if not by_token and (not user or not verify_password_hash(body.password, user["salt"], user["hashed"])):
+        if body.auto and body.password.startswith(TOKEN_PREFIX):
+            raise HTTPException(status_code=403, detail="로그인이 만료되었습니다. 다시 로그인해주세요.")   # 만료·끊긴 토큰은 실패 횟수에 넣지 않음
         fails.append(time.time())
+        ip_fails.append(time.time())
         if not body.auto:
-            add_activity_log("login_fail", body.username, "없는 아이디" if not user else f"비밀번호 틀림 ({len(fails)}회째)")
+            add_activity_log("login_fail", body.username, ("없는 아이디" if not user else f"비밀번호 틀림 ({len(fails)}회째)") + (f" · {ip}" if ip else ""))
         raise HTTPException(status_code=403, detail="아이디 또는 비밀번호가 올바르지 않습니다.")
     if not user.get("approved"):
         raise HTTPException(status_code=403, detail="이용이 정지된 계정입니다. 관리자에게 문의해주세요." if user.get("suspended") else "아직 관리자 승인 대기 중입니다.")
@@ -1339,20 +1583,28 @@ def login(body: LoginRequest):
         user["last_login"] = user["last_seen"]
         add_activity_log("login", body.username)
     save_users(users)
+    return {"ok": True, "token": body.password if by_token else issue_token(body.username)}
+
+@app.post("/logout")
+def logout(body: LoginRequest):
+    """로그아웃: 이 브라우저의 로그인 토큰을 끊음."""
+    if body.password.startswith(TOKEN_PREFIX):
+        revoke_tokens(body.username, only=body.password)
     return {"ok": True}
 
 @app.post("/change-password")
 def change_password(body: PasswordChange):
-    """본인 비밀번호 변경 (현재 비밀번호 확인)."""
-    check_login(body.username, body.password)
+    """본인 비밀번호 변경 (현재 비밀번호 확인). 다른 기기의 로그인은 모두 끊고 이 기기용 새 토큰을 줌."""
+    check_login(body.username, body.password, allow_token=False)
     if len(body.new_password) < 4:
         raise HTTPException(status_code=400, detail="새 비밀번호는 4자 이상이어야 합니다.")
     users = load_users()
     users[body.username]["hashed"], users[body.username]["salt"] = hash_password(body.new_password)
     users[body.username].pop("temp_password", None)
     save_users(users)
+    revoke_tokens(body.username)
     add_activity_log("account", body.username, "비밀번호 변경")
-    return {"message": "비밀번호를 바꿨습니다."}
+    return {"message": "비밀번호를 바꿨습니다. 다른 기기에서는 다시 로그인해야 합니다.", "token": issue_token(body.username)}
 
 
 # =========================================================
@@ -1434,6 +1686,8 @@ def admin_user_action(body: UserAction):
     else:
         raise HTTPException(status_code=400, detail="알 수 없는 작업입니다.")
     save_users(users)
+    if body.action in ("reject", "suspend", "reset_password", "delete"):
+        revoke_tokens(body.username)          # 그 회원이 이미 로그인해 둔 기기도 바로 끊김
     add_activity_log("admin", body.admin_username, f"{body.username} {msg}")
     return {"message": f"{body.username}: {msg}", **out}
 
@@ -1448,6 +1702,7 @@ def revoke_user(body: RevokeRequest):
         raise HTTPException(status_code=400, detail="관리자 계정은 삭제할 수 없습니다.")
     del users[body.username]
     save_users(users)
+    revoke_tokens(body.username)
     return {"message": f"{body.username} 계정이 삭제되었습니다."}
 
 @app.get("/activity-log")
@@ -1472,8 +1727,7 @@ def load_notices():
         return []
 
 def save_notices(notices):
-    with open(path("notices.json"), "w", encoding="utf-8") as f:
-        json.dump(notices, f, ensure_ascii=False, indent=2)
+    write_json(path("notices.json"), notices, indent=2)
 
 class NoticeDelete(BaseModel):
     username: str
@@ -1488,6 +1742,22 @@ def parse_image_list(raw: str) -> list[str]:
     if not isinstance(items, list):
         raise HTTPException(status_code=400, detail="사진 목록 형식이 올바르지 않습니다.")
     return [u for u in items if isinstance(u, str) and u.startswith("/uploads/")]
+
+NOTICE_FILE_EXTS = {"jpg", "jpeg", "png", "gif", "webp", "pdf", "txt", "csv", "zip", "xlsx", "xls", "docx", "doc", "pptx", "hwp", "hwpx"}
+MAX_NOTICE_FILE_BYTES = 30 * 1024 * 1024
+
+async def save_notice_file(file: UploadFile) -> str:
+    """공지 첨부파일 저장. 허용한 확장자만, 30MB까지. 파일 이름은 서버가 새로 지음(경로 조작 방지)."""
+    ext = (file.filename or "").rsplit(".", 1)[-1].lower()
+    if ext not in NOTICE_FILE_EXTS:
+        raise HTTPException(status_code=400, detail="첨부할 수 없는 파일 형식입니다. (이미지·pdf·txt·csv·zip·오피스·한글 파일)")
+    data = await file.read()
+    if len(data) > MAX_NOTICE_FILE_BYTES:
+        raise HTTPException(status_code=400, detail="첨부파일은 30MB 이하만 올릴 수 있습니다.")
+    filename = f"notice_{secrets.token_hex(8)}.{ext}"
+    with open(path(os.path.join("uploads", filename)), "wb") as f:
+        f.write(data)
+    return f"/uploads/{filename}"
 
 @app.get("/notices")
 def get_notices():
@@ -1507,14 +1777,7 @@ async def create_notice(
     """새 공지사항 등록 및 첨부파일 처리. admin만 가능."""
     check_admin_login(username, password)
 
-    file_url = None
-    if file and file.filename:
-        ext = file.filename.split('.')[-1]
-        filename = f"notice_{secrets.token_hex(4)}.{ext}"
-        file_path = path(os.path.join("uploads", filename))
-        with open(file_path, "wb") as f:
-            f.write(await file.read())
-        file_url = f"/uploads/{filename}"
+    file_url = await save_notice_file(file) if file and file.filename else None
 
     notices = load_notices()
     new_id = (max([n["id"] for n in notices], default=0)) + 1
@@ -1555,12 +1818,7 @@ async def update_notice(
                 n["images"] = parse_image_list(images)
 
             if file and file.filename:
-                ext = file.filename.split('.')[-1]
-                filename = f"notice_{secrets.token_hex(4)}.{ext}"
-                file_path = path(os.path.join("uploads", filename))
-                with open(file_path, "wb") as f:
-                    f.write(await file.read())
-                n["file_url"] = f"/uploads/{filename}"
+                n["file_url"] = await save_notice_file(file)
 
             save_notices(notices)
             add_activity_log("save", username, f"공지 수정: {title}")
@@ -1623,8 +1881,7 @@ def load_calculator_data():
 
 
 def save_calculator_data(data):
-    with open(path("calculator_data.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(path("calculator_data.json"), data, indent=2)
 
 
 class CalculatorSave(BaseModel):
@@ -1704,23 +1961,23 @@ async def extract_character_stats(
     """캐릭터 스탯 화면 캡처 이미지들을 Gemini Vision으로 읽어서 구조화된 스탯 목록 반환."""
     check_login(username, password)
 
-    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    if len(files) > 10:
+        raise HTTPException(status_code=400, detail="이미지는 한 번에 10장까지 올릴 수 있습니다.")
     results = []
 
     for file in files:
         image_bytes = await file.read()
+        if len(image_bytes) > MAX_IMAGE_BYTES:
+            raise HTTPException(status_code=400, detail="이미지는 10MB 이하만 올릴 수 있습니다.")
         image_b64 = base64.b64encode(image_bytes).decode("utf-8")
 
-        response = gemini_client.models.generate_content(
-            model="gemini-3.6-flash",
-            contents=[{
-                "role": "user",
-                "parts": [
-                    {"text": EXTRACT_PROMPT},
-                    {"inline_data": {"mime_type": file.content_type, "data": image_b64}},
-                ],
-            }],
-        )
+        response = await asyncio.to_thread(gemini_call, "stats", username, [{
+            "role": "user",
+            "parts": [
+                {"text": EXTRACT_PROMPT},
+                {"inline_data": {"mime_type": file.content_type, "data": image_b64}},
+            ],
+        }])
 
         text = response.text.strip()
         if text.startswith("```"):
@@ -1760,11 +2017,8 @@ def _data_url_part(u: str) -> dict:
 def gw_read_result(body: GwReadResult):
     """영상 입력에서 프로필 사진으로 승패를 확정 못 한 판: 두 닉네임과 WIN/LOSE를 글자로 읽어 확정."""
     check_login(body.username, body.password)
-    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
-    response = gemini_client.models.generate_content(
-        model="gemini-3.6-flash",
-        contents=[{"role": "user", "parts": [{"text": GW_READ_PROMPT}, _data_url_part(body.popup), _data_url_part(body.list)]}],
-    )
+    response = gemini_call("gw_result", body.username,
+                           [{"role": "user", "parts": [{"text": GW_READ_PROMPT}, _data_url_part(body.popup), _data_url_part(body.list)]}])
     text = (response.text or "").strip()
     if text.startswith("```"):
         text = text.split("```")[1].replace("json", "", 1).strip()
@@ -1793,11 +2047,11 @@ def gw_names_read(body: GwNamesRead):
     check_admin_login(body.username, body.password)
     if not body.images or len(body.images) > 20:
         raise HTTPException(status_code=400, detail="이미지는 1~20장이어야 합니다.")
-    known = sorted({v for x in load_gw_names().values() for v in (x.get("att"), x.get("def")) if v})[:300]
+    canon, active, _, _ = roster_resolver()       # 명단의 지금 닉네임을 먼저, 예전 닉네임은 빼고
+    known = sorted(active) + sorted({v for x in load_gw_names().values() for v in (x.get("att"), x.get("def")) if v and canon(v) == v} - active)[:300]
     hint = f"참고로 지금까지 나온 닉네임입니다. 같은 사람으로 보이면 이 표기를 쓰세요: {', '.join(known)}\n" if known else ""
     parts = [{"text": GW_NAMES_PROMPT.format(n=len(body.images), known=hint)}] + [_data_url_part(u) for u in body.images]
-    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
-    response = gemini_client.models.generate_content(model="gemini-3.6-flash", contents=[{"role": "user", "parts": parts}])
+    response = gemini_call("gw_names", body.username, [{"role": "user", "parts": parts}])
     text = (response.text or "").strip()
     if text.startswith("```"):
         text = text.split("```")[1].replace("json", "", 1).strip()
@@ -1845,8 +2099,7 @@ def load_heroes() -> dict:
         return json.load(f)
 
 def save_heroes(data: dict) -> None:
-    with open(path("heroes.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    write_json(path("heroes.json"), data, indent=2)
 
 
 @app.get("/heroes")
@@ -1940,13 +2193,11 @@ async def extract_hero(
     parts = [{"text": EXTRACT_HERO_PROMPT}]
     for file in files[:10]:
         image_bytes = await file.read()
+        if len(image_bytes) > MAX_IMAGE_BYTES:
+            raise HTTPException(status_code=400, detail="이미지는 10MB 이하만 올릴 수 있습니다.")
         parts.append({"inline_data": {"mime_type": file.content_type or "image/png",
                                       "data": base64.b64encode(image_bytes).decode("utf-8")}})
-    gemini_client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
-    response = gemini_client.models.generate_content(
-        model="gemini-3.6-flash",
-        contents=[{"role": "user", "parts": parts}],
-    )
+    response = await asyncio.to_thread(gemini_call, "hero", username, [{"role": "user", "parts": parts}])
     text = response.text.strip()
     if text.startswith("```"):
         text = text.split("```")[1].replace("json", "", 1).strip()
@@ -1954,3 +2205,371 @@ async def extract_hero(
         return {"hero": json.loads(text)}
     except Exception:
         raise HTTPException(status_code=422, detail="이미지를 읽지 못했습니다. 스킬 설명이 잘 보이게 다시 캡처해 주세요.")
+
+
+# =========================================================
+# 사이트 관리 (관리자): 백업·복원 / 길드원 명단 / 전적 일괄 관리 / Gemini 사용량
+# =========================================================
+
+class AdminAuth(BaseModel):
+    username: str
+    password: str
+
+
+BACKUP_DIR = path("backups")
+BACKUP_KEEP = {"auto": 14, "manual": 10, "pre": 10}       # 종류별로 남길 개수 (오래된 것부터 지움)
+BACKUP_SKIP = {"sessions.json"}                            # 로그인 토큰은 백업·복원하지 않음
+SAFE_JSON = re.compile(r"[A-Za-z0-9_\-]{1,60}\.json")
+SAFE_UPLOAD = re.compile(r"uploads/[A-Za-z0-9_\-]{1,80}\.[A-Za-z0-9]{1,5}")
+SAFE_BACKUP = re.compile(r"(auto|manual|pre)_[A-Za-z0-9_\-]{1,60}\.zip")
+
+
+def data_json_files() -> list[str]:
+    """백업 대상: 데이터 폴더의 JSON 파일(로그인 토큰·이전 마이그레이션 백업 제외)."""
+    return sorted(f for f in os.listdir(DATA_DIR)
+                  if SAFE_JSON.fullmatch(f) and f not in BACKUP_SKIP and "_backup_" not in f and os.path.isfile(path(f)))
+
+
+def build_backup_zip(include_uploads: bool = False) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in data_json_files():
+            z.write(path(f), f)
+        if include_uploads and os.path.isdir(path("uploads")):
+            for f in sorted(os.listdir(path("uploads"))):
+                if SAFE_UPLOAD.fullmatch("uploads/" + f):
+                    z.write(path(os.path.join("uploads", f)), "uploads/" + f)
+    return buf.getvalue()
+
+
+def make_backup(kind: str, label: str = "") -> str:
+    """서버 안 backups 폴더에 JSON 데이터 zip 저장. kind: auto(매일 자동) / manual(직접) / pre(복원·일괄 삭제 직전)."""
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    stamp = datetime.now(KST).strftime("%Y%m%d_%H%M%S")
+    name = f"{kind}_{stamp}" + (f"_{re.sub(r'[^A-Za-z0-9_-]', '', label)[:20]}" if label else "") + ".zip"
+    data = build_backup_zip()
+    tmp = os.path.join(BACKUP_DIR, name + ".tmp")
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, os.path.join(BACKUP_DIR, name))
+    same = sorted(f for f in os.listdir(BACKUP_DIR) if f.startswith(kind + "_") and f.endswith(".zip"))
+    for old in same[:max(0, len(same) - BACKUP_KEEP.get(kind, 10))]:
+        os.remove(os.path.join(BACKUP_DIR, old))
+    return name
+
+
+def daily_backup_if_needed() -> None:
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    today = datetime.now(KST).strftime("%Y%m%d")
+    if not any(f.startswith(f"auto_{today}") for f in os.listdir(BACKUP_DIR)):
+        print(f"[자동 백업] {make_backup('auto')}")
+
+
+@app.on_event("startup")
+async def start_auto_backup():
+    """하루 한 번 자동 백업(서버가 켜져 있는 동안 1시간마다 오늘 백업이 있는지 확인)."""
+    async def loop():
+        while True:
+            try:
+                await asyncio.to_thread(daily_backup_if_needed)
+            except Exception as e:
+                print(f"[자동 백업 실패] {e}")
+            await asyncio.sleep(3600)
+    asyncio.create_task(loop())
+
+
+@app.post("/admin/backup/list")
+def backup_list(body: AdminAuth):
+    """서버에 저장된 백업 목록과 지금 데이터 파일 목록."""
+    check_admin_login(body.username, body.password)
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    backups = [{"name": f, "size": os.path.getsize(os.path.join(BACKUP_DIR, f)),
+                "time": datetime.fromtimestamp(os.path.getmtime(os.path.join(BACKUP_DIR, f)), KST).strftime("%Y-%m-%d %H:%M")}
+               for f in sorted(os.listdir(BACKUP_DIR), reverse=True) if SAFE_BACKUP.fullmatch(f)]
+    files = [{"name": f, "size": os.path.getsize(path(f))} for f in data_json_files()]
+    return {"backups": backups, "files": files}
+
+
+@app.post("/admin/backup/create")
+def backup_create(body: AdminAuth):
+    """지금 데이터를 서버 안에 백업(manual)."""
+    check_admin_login(body.username, body.password)
+    name = make_backup("manual")
+    add_activity_log("admin", body.username, f"백업 만듦: {name}")
+    return {"message": f"서버에 백업했습니다: {name}", "name": name}
+
+
+class BackupDownload(AdminAuth):
+    name: str = ""                 # 비우면 지금 데이터로 새로 만듦
+    include_uploads: bool = False
+
+
+@app.post("/admin/backup/download")
+def backup_download(body: BackupDownload):
+    """백업 zip 내려받기: 서버 백업 하나, 또는 지금 데이터(업로드 사진 포함 선택)."""
+    check_admin_login(body.username, body.password)
+    if body.name:
+        if not SAFE_BACKUP.fullmatch(body.name) or not os.path.isfile(os.path.join(BACKUP_DIR, body.name)):
+            raise HTTPException(status_code=404, detail="없는 백업입니다.")
+        with open(os.path.join(BACKUP_DIR, body.name), "rb") as f:
+            data, name = f.read(), body.name
+    else:
+        data = build_backup_zip(body.include_uploads)
+        name = f"senabot_{datetime.now(KST).strftime('%Y%m%d_%H%M')}{'_uploads' if body.include_uploads else ''}.zip"
+    add_activity_log("admin", body.username, f"백업 내려받음: {name}")
+    return Response(content=data, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+def _json_summary(v) -> str:
+    if isinstance(v, list):
+        return f"{len(v)}건"
+    if isinstance(v, dict):
+        return f"{len(v)}항목"
+    return type(v).__name__
+
+
+@app.post("/admin/restore")
+async def restore_backup(
+    username: str = Form(...),
+    password: str = Form(...),
+    name: str = Form(""),                # 서버 백업 이름 (file 대신)
+    files: str = Form(""),               # 복원할 파일 이름 JSON 배열. 비우면 미리보기만
+    file: UploadFile | None = File(None),
+):
+    """백업 zip에서 고른 파일만 복원. files를 비우면 zip 안 목록만 돌려줌(미리보기).
+    zip 안 이름·크기·JSON 형식을 검사하고, 복원 직전 지금 데이터를 자동 백업(pre_)."""
+    check_admin_login(username, password)
+    if file and file.filename:
+        raw = await file.read()
+    elif name and SAFE_BACKUP.fullmatch(name) and os.path.isfile(os.path.join(BACKUP_DIR, name)):
+        with open(os.path.join(BACKUP_DIR, name), "rb") as f:
+            raw = f.read()
+    else:
+        raise HTTPException(status_code=400, detail="백업 파일을 고르세요.")
+    try:
+        z = zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile:
+        raise HTTPException(status_code=400, detail="zip 파일이 아닙니다.")
+    entries = []
+    total = 0
+    for info in z.infolist():
+        if info.is_dir():
+            continue
+        n = info.filename
+        total += info.file_size
+        ok = (SAFE_JSON.fullmatch(n) and n not in BACKUP_SKIP) or SAFE_UPLOAD.fullmatch(n)
+        e = {"name": n, "size": info.file_size, "ok": bool(ok), "summary": "", "exists": os.path.isfile(path(n))}
+        if not ok:
+            e["summary"] = "허용하지 않는 이름"
+        elif info.file_size > 60 * 1024 * 1024:
+            e.update(ok=False, summary="너무 큼")
+        elif n.endswith(".json"):
+            try:
+                e["summary"] = _json_summary(json.loads(z.read(n).decode("utf-8")))
+            except Exception:
+                e.update(ok=False, summary="JSON 형식 오류")
+        entries.append(e)
+    if total > 300 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="압축을 푼 크기가 너무 큽니다.")
+    if not files:
+        return {"entries": entries}
+    try:
+        want = set(json.loads(files))
+    except Exception:
+        raise HTTPException(status_code=400, detail="파일 목록 형식이 올바르지 않습니다.")
+    pick = [e for e in entries if e["name"] in want and e["ok"]]
+    if not pick:
+        raise HTTPException(status_code=400, detail="복원할 파일이 없습니다.")
+    pre = make_backup("pre", "restore")
+    for e in pick:
+        data = z.read(e["name"])
+        dest = path(e["name"])
+        tmp = dest + ".restore.tmp"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, dest)
+    add_activity_log("admin", username, f"백업 복원: {', '.join(e['name'] for e in pick)} (복원 전 백업 {pre})")
+    return {"message": f"{len(pick)}개 파일을 복원했습니다. 복원 전 데이터는 {pre} 로 백업해 두었습니다.", "pre": pre}
+
+
+# ---- 길드원 명단 (gw_roster.json, 서버에만): 닉네임 변경(예전 닉네임) · 탈퇴 · 가입 ----
+def load_gw_roster() -> dict:
+    try:
+        with open(path("gw_roster.json"), "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"members": []}
+
+
+def roster_resolver():
+    """(이름 → 지금 닉네임 함수, 지금 길드원 집합, 탈퇴 집합, 명단 있음 여부)."""
+    members = load_gw_roster().get("members", [])
+    alias = {}
+    for m in members:
+        for a in m.get("aliases", []):
+            alias[a] = m["name"]
+        alias[m["name"]] = m["name"]
+    active = {m["name"] for m in members if m.get("status", "active") == "active"}
+    left = {m["name"] for m in members if m.get("status") == "left"}
+    return (lambda n: alias.get(n, n)), active, left, bool(members)
+
+
+def ours_name_counts() -> dict:
+    """전적 기록에서 '우리 쪽' 닉네임별 판 수 (우리 공격 → 공격한 사람, 우리 방어 → 방어한 사람)."""
+    names = load_gw_names()
+    cnt: dict[str, int] = {}
+    for r in load_gw_records():
+        nm = names.get(r.get("vkey") or "")
+        who = nm and (nm.get("att") if r.get("ours") == "attack" else nm.get("def") if r.get("ours") == "defense" else "")
+        if who:
+            cnt[who] = cnt.get(who, 0) + 1
+    return cnt
+
+
+@app.post("/admin/gw-roster")
+def get_gw_roster(body: AdminAuth):
+    check_admin_login(body.username, body.password)
+    return {"roster": load_gw_roster(), "seen": ours_name_counts()}
+
+
+class RosterMember(BaseModel):
+    name: str
+    aliases: list[str] = []
+    status: str = "active"         # active / left
+    joined: str = ""
+    left: str = ""
+    note: str = ""
+
+
+class RosterSave(AdminAuth):
+    members: list[RosterMember]
+
+
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+@app.post("/admin/gw-roster/save")
+def save_gw_roster(body: RosterSave):
+    check_admin_login(body.username, body.password)
+    out, used = [], set()
+    for m in body.members:
+        name = m.name.strip()[:30]
+        if not name:
+            continue
+        aliases = []
+        for a in m.aliases:
+            a = a.strip()[:30]
+            if a and a != name and a not in aliases:
+                aliases.append(a)
+        for n in [name, *aliases]:
+            if n in used:
+                raise HTTPException(status_code=400, detail=f"'{n}' 이(가) 명단에 두 번 나옵니다(닉네임·예전 닉네임 포함).")
+            used.add(n)
+        if m.status not in ("active", "left"):
+            raise HTTPException(status_code=400, detail="상태는 active 또는 left 입니다.")
+        for d in (m.joined, m.left):
+            if d and not DATE_RE.fullmatch(d):
+                raise HTTPException(status_code=400, detail="날짜는 YYYY-MM-DD 형식입니다.")
+        out.append({"name": name, "aliases": aliases, "status": m.status, "joined": m.joined, "left": m.left if m.status == "left" else "",
+                    "note": m.note.strip()[:100]})
+    write_json(path("gw_roster.json"), {"members": out, "updated_at": now_kst(), "updated_by": body.username}, indent=1)
+    add_activity_log("admin", body.username, f"길드원 명단 저장: {sum(m['status'] == 'active' for m in out)}명 활동 · 탈퇴 {sum(m['status'] == 'left' for m in out)}명")
+    return {"message": f"명단을 저장했습니다. (길드원 {sum(m['status'] == 'active' for m in out)}명)"}
+
+
+# ---- 전적 일괄 관리 ----
+class GwBulk(AdminAuth):
+    action: str                    # delete_round / rename_round / delete_ids / set_round_ids
+    round: str = ""
+    new_round: str = ""
+    ids: list[str] = []
+
+
+@app.post("/admin/gw-records/bulk")
+def gw_records_bulk(body: GwBulk):
+    """라운드 단위 삭제·이름 바꾸기, 고른 판 삭제·라운드 지정. 삭제 전에는 자동 백업."""
+    check_admin_login(body.username, body.password)
+    data = load_gw_records()
+    if body.action in ("delete_round", "rename_round"):
+        hit = [r for r in data if r.get("round", "") == body.round]
+    elif body.action in ("delete_ids", "set_round_ids"):
+        ids = set(body.ids)
+        hit = [r for r in data if r.get("id") in ids]
+    else:
+        raise HTTPException(status_code=400, detail="알 수 없는 작업입니다.")
+    if not hit:
+        raise HTTPException(status_code=404, detail="해당하는 전적이 없습니다.")
+    label = body.round or "(라운드 없음)"
+    if body.action in ("rename_round", "set_round_ids"):
+        nr = body.new_round.strip()[:30]
+        for r in hit:
+            if nr:
+                r["round"] = nr
+            else:
+                r.pop("round", None)
+        save_gw_records(data)
+        msg = f"{len(hit)}판의 라운드를 '{nr or '(없음)'}'(으)로 바꿨습니다."
+    else:
+        pre = make_backup("pre", "gwdelete")
+        gone = {id(r) for r in hit}
+        keep = [r for r in data if id(r) not in gone]
+        save_gw_records(keep)
+        left_keys = {r.get("vkey") for r in keep}
+        names = load_gw_names()
+        drop = [r.get("vkey") for r in hit if r.get("vkey") and r.get("vkey") not in left_keys and r.get("vkey") in names]
+        if drop:
+            for k in drop:
+                names.pop(k, None)
+            write_json(path("gw_names.json"), names)
+        msg = f"{len(hit)}판을 삭제했습니다. (삭제 전 백업 {pre})"
+    add_activity_log("admin", body.username, f"전적 일괄 관리: {label if body.action.endswith('round') else '선택'} · {msg}")
+    return {"message": msg}
+
+
+# ---- Gemini 사용량 · 자주 묻는 질문 ----
+class UsageQuery(AdminAuth):
+    days: int = 30
+
+
+@app.post("/admin/gemini-usage")
+def gemini_usage(body: UsageQuery):
+    check_admin_login(body.username, body.password)
+    days = max(1, min(body.days, 90))
+    since = (datetime.now(KST) - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    logs = [l for l in load_gemini_usage() if l.get("ts", "") >= since]
+    by_day: dict[str, dict] = {}
+    by_kind: dict[str, dict] = {}
+    by_user: dict[str, dict] = {}
+    for l in logs:
+        for d, k in ((by_day, l["ts"][:10]), (by_kind, l.get("kind", "")), (by_user, l.get("user", ""))):
+            x = d.setdefault(k, {"n": 0, "fail": 0, "tokens": 0, "in": 0, "out": 0})
+            x["n"] += 1
+            x["fail"] += 0 if l.get("ok", True) else 1
+            x["tokens"] += l.get("total", 0)
+            x["in"] += l.get("in", 0)
+            x["out"] += l.get("out", 0)
+    ms = sorted(l.get("ms", 0) for l in logs if l.get("kind") == "chat" and l.get("ok", True))
+    # 자주 묻는 질문: 활동 로그(60일)의 챗봇 질문을 띄어쓰기·문장부호·대소문자 무시하고 묶음
+    groups: dict[str, dict] = {}
+    for l in load_activity_log():
+        if l.get("type") != "chat" or l.get("timestamp", "") < since:
+            continue
+        q = (l.get("detail") or "").strip()
+        key = re.sub(r"[\s?!.,~·…'\"]+", "", q).lower()
+        if not key:
+            continue
+        g = groups.setdefault(key, {"q": q, "n": 0, "users": set(), "last": ""})
+        g["n"] += 1
+        g["users"].add(l.get("username", ""))
+        if l.get("timestamp", "") >= g["last"]:
+            g["last"], g["q"] = l.get("timestamp", ""), q
+    top = sorted(sorted(groups.values(), key=lambda g: g["last"], reverse=True), key=lambda g: -g["n"])[:30]
+    return {
+        "days": days, "total": len(logs), "fail": sum(not l.get("ok", True) for l in logs), "tokens": sum(l.get("total", 0) for l in logs),
+        "chat_ms_median": ms[len(ms) // 2] if ms else 0,
+        "by_day": [{"day": k, **v} for k, v in sorted(by_day.items())],
+        "by_kind": [{"kind": k, "label": GEMINI_KINDS.get(k, k), **v} for k, v in sorted(by_kind.items(), key=lambda x: -x[1]["n"])],
+        "by_user": [{"user": k, **v} for k, v in sorted(by_user.items(), key=lambda x: -x[1]["n"])],
+        "questions": [{"q": g["q"], "n": g["n"], "users": len(g["users"]), "last": g["last"]} for g in top],
+        "chat_questions": sum(g["n"] for g in groups.values()),
+    }

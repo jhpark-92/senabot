@@ -14,3 +14,9 @@ data/길드전/
 data/
 .DS_Store
 __pycache__/
+# 서버(Volume)에만 두는 데이터: 로그인 토큰·길드원 명단·닉네임·Gemini 사용량·백업
+sessions.json
+gw_roster.json
+gw_names.json
+gemini_usage.json
+backups/

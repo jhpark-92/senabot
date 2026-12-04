@@ -76,7 +76,8 @@ SYSTEM_INSTRUCTION = """당신은 게임 길드전 공격팀 세팅을 도와주
 """
 
 
-async def ask(user_message: str) -> str:
+async def ask(user_message: str, usage: dict | None = None) -> str:
+    """usage를 주면 Gemini 응답의 토큰 사용량(usage_metadata)을 usage["meta"]에 담아 돌려줌(사용량 기록용)."""
     async with mcp_client:
         async def get_guide() -> dict:
             """길드전 방어덱별 카운터 조합, 장비 세팅, 주의사항이 담긴 구조화된 가이드 데이터를 조회합니다. 정정된 내용도 함께 포함됩니다."""
@@ -96,4 +97,6 @@ async def ask(user_message: str) -> str:
                 tools=[get_guide],
             ),
         )
+        if usage is not None:
+            usage["meta"] = getattr(response, "usage_metadata", None)
         return response.text
