@@ -2925,11 +2925,15 @@ function initApp() {
     document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
     const nf = document.getElementById('anNamesFile');
     if (nf) nf.addEventListener('change', () => nf.files[0] && anUploadNames(nf.files[0], document.getElementById('anNamesSt')));
-    document.querySelectorAll('#anBody [data-more]').forEach(b => b.addEventListener('click', () => { b.previousElementSibling.hidden = false; b.remove(); }));
+    document.querySelectorAll('#anBody [data-more]').forEach(b => b.addEventListener('click', () => {     // 펼치기 ↔ 접기
+      const box = b.previousElementSibling, open = box.hidden;
+      box.hidden = !open; b.textContent = open ? '접기' : `나머지 ${b.dataset.more}개 더 보기`;
+      if (!open) b.closest('.an-sec').scrollIntoView({ block: 'nearest' });
+    }));
   }
   const anSec = (id, title, desc, body) => `<section class="an-sec" id="an-${id}"><div class="gw-section-title">${title}<span>${desc}</span></div>${body}</section>`;
   const anList = (rows, show = 8) => rows.length <= show ? rows.join('')
-    : rows.slice(0, show).join('') + `<div hidden>${rows.slice(show).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more>나머지 ${rows.length - show}개 더 보기</button>`;
+    : rows.slice(0, show).join('') + `<div hidden>${rows.slice(show).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${rows.length - show}">나머지 ${rows.length - show}개 더 보기</button>`;
 
   // 1) 라운드 요약
   function anSummary(rs) {
