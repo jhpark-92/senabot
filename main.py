@@ -1202,7 +1202,7 @@ class GwNamesIn(BaseModel):
 def list_gw_names(body: GwNamesIn):
     """전적 판(vkey)별 닉네임. 관리자만."""
     check_admin_login(body.username, body.password)
-    return {"names": load_gw_names(), "roster": load_gw_roster().get("members", [])}
+    return {"names": load_gw_names(), "roster": sync_gw_roster().get("members", [])}
 
 class GwRankIn(BaseModel):
     username: str
@@ -1214,6 +1214,7 @@ def gw_ranking(body: GwRankIn):
     """길드원 공격·방어 성공률 상위 5명(3판 이상). 닉네임 전체는 관리자만 보므로 순위만 따로. 로그인한 회원."""
     check_login(body.username, body.password)
     names = load_gw_names()
+    sync_gw_roster()
     canon, active, _, has_roster = roster_resolver()     # 명단이 있으면 예전 닉네임은 지금 닉네임으로 합치고, 지금 길드원만 순위에
     att: dict[str, list[dict]] = {}
     de: dict[str, list[dict]] = {}
@@ -1257,6 +1258,7 @@ def add_gw_names(body: GwNamesIn):
             data[k] = {"att": att, "def": de}
             n += 1
     write_json(path("gw_names.json"), data)
+    sync_gw_roster()
     add_activity_log("save", body.username, f"길드전 닉네임 올림: {n}판")
     return {"ok": True, "count": n, "total": len(data)}
 
@@ -2414,22 +2416,106 @@ def roster_resolver():
     return (lambda n: alias.get(n, n)), active, left, bool(members)
 
 
-def ours_name_counts() -> dict:
-    """전적 기록에서 '우리 쪽' 닉네임별 판 수 (우리 공격 → 공격한 사람, 우리 방어 → 방어한 사람)."""
+def _round_no(r: dict) -> int:
+    return int("".join(c for c in str(r.get("round", "")) if c.isdigit()) or 0)
+
+
+def ours_name_info():
+    """전적에서 '우리 쪽' 닉네임별 기록(우리 공격 → 공격한 사람, 우리 방어 → 방어한 사람).
+    돌려줌: {이름: {n 판 수, first 첫 날짜, rounds 나온 라운드들, heroes 쓴 영웅}}, {라운드 번호: 그 라운드 첫 날짜}"""
     names = load_gw_names()
-    cnt: dict[str, int] = {}
+    info: dict[str, dict] = {}
+    rdate: dict[int, str] = {}
     for r in load_gw_records():
         nm = names.get(r.get("vkey") or "")
         who = nm and (nm.get("att") if r.get("ours") == "attack" else nm.get("def") if r.get("ours") == "defense" else "")
-        if who:
-            cnt[who] = cnt.get(who, 0) + 1
-    return cnt
+        if not who:
+            continue
+        rn, d = _round_no(r), r.get("date", "")
+        x = info.setdefault(who, {"n": 0, "first": d, "rounds": set(), "heroes": set()})
+        x["n"] += 1
+        x["first"] = min(x["first"] or d, d or x["first"])
+        x["rounds"].add(rn)
+        x["heroes"].update(r.get("attack" if r.get("ours") == "attack" else "defense") or [])
+        rdate[rn] = min(rdate.get(rn) or d, d or rdate.get(rn, ""))
+    return info, rdate
+
+
+def ours_name_counts() -> dict:
+    return {k: v["n"] for k, v in ours_name_info()[0].items()}
+
+
+def sync_gw_roster() -> dict:
+    """길드원 명단 자동 관리 (관리자가 손대지 않아도 됨):
+    - 전적 닉네임에 우리 쪽으로 처음 나온 이름 → 길드원으로 자동 추가(가입일 = 처음 나온 날)
+    - 가장 최근 라운드에 길드원 80% 이상이 나왔는데 그 사람만 없으면 → 자동 '탈퇴'(그 라운드 날짜), 다시 나오면 자동 복귀
+    - 관리자가 상태를 직접 고른 사람(lock)은 자동으로 바꾸지 않음
+    - 같은 라운드에 빠진 사람과 새로 나온 사람은 쓴 영웅이 비슷하면 '닉네임 변경 같음'으로 추천(합치기는 관리자 확인)"""
+    roster = load_gw_roster()
+    members = roster.setdefault("members", [])
+    info, rdate = ours_name_info()
+    canon = {}
+    for m in members:
+        for n in [m["name"], *m.get("aliases", [])]:
+            canon[n] = m["name"]
+    changed = False
+    for who in sorted(info, key=lambda k: info[k]["first"]):
+        if who not in canon:
+            members.append({"name": who, "aliases": [], "status": "active", "joined": info[who]["first"], "left": "", "note": "", "auto": True})
+            canon[who] = who
+            changed = True
+    seen: dict[str, set] = {}
+    heroes: dict[str, set] = {}
+    for who, x in info.items():
+        seen.setdefault(canon[who], set()).update(x["rounds"])
+        heroes.setdefault(canon[who], set()).update(x["heroes"])
+    latest = max(rdate) if rdate else None
+    status_note = {}
+    if latest is not None:
+        present = {m["name"] for m in members if latest in seen.get(m["name"], set())}
+        active = [m for m in members if m.get("status", "active") == "active"]
+        complete = bool(active) and len(present) >= 0.8 * len(active)
+        for m in members:
+            if m.get("lock"):
+                continue
+            here = m["name"] in present
+            if here and m.get("status") == "left":
+                m.update(status="active", left="")
+                m.pop("auto_left", None)
+                changed = True
+            elif not here and complete and m.get("status", "active") == "active" and seen.get(m["name"]) and max(seen[m["name"]]) < latest:
+                m.update(status="left", left=rdate.get(latest, ""), auto_left=f"{latest}라운드 기록 없음")
+                changed = True
+        roster["auto"] = {"latest_round": latest, "complete": complete, "present": len(present)}
+        # 닉네임 변경 추천: 이번 라운드에 자동 탈퇴된 사람 ↔ 이번 라운드에 처음 나온 사람, 쓴 영웅이 많이 겹치면
+        gone = [m["name"] for m in members if m.get("status") == "left" and m.get("auto_left") and max(seen.get(m["name"], {0})) < latest]
+        new = [m["name"] for m in members if seen.get(m["name"]) and min(seen[m["name"]]) == latest and len(rdate) > 1]
+        sugg = []
+        for g in gone:
+            for n in new:
+                a, b = heroes.get(g, set()), heroes.get(n, set())
+                sim = len(a & b) / len(a | b) if a | b else 0
+                if sim >= 0.5:
+                    sugg.append({"old": g, "new": n, "sim": round(sim, 2)})
+        used, best = set(), []
+        for x in sorted(sugg, key=lambda x: -x["sim"]):        # 한 사람당 가장 비슷한 짝 하나만
+            if x["old"] not in used and x["new"] not in used:
+                best.append(x)
+                used.update((x["old"], x["new"]))
+        roster["suggest"] = best
+    if changed:
+        roster["auto_at"] = now_kst()
+        write_json(path("gw_roster.json"), roster, indent=1)
+    return roster
 
 
 @app.post("/admin/gw-roster")
 def get_gw_roster(body: AdminAuth):
     check_admin_login(body.username, body.password)
-    return {"roster": load_gw_roster(), "seen": ours_name_counts()}
+    roster = sync_gw_roster()
+    info = ours_name_info()[0]
+    return {"roster": roster, "seen": {k: v["n"] for k, v in info.items()},
+            "rounds": {k: sorted(v["rounds"]) for k, v in info.items()}}
 
 
 class RosterMember(BaseModel):
@@ -2439,6 +2525,9 @@ class RosterMember(BaseModel):
     joined: str = ""
     left: str = ""
     note: str = ""
+    lock: bool = False             # 관리자가 상태를 직접 정함 → 자동으로 안 바꿈
+    auto: bool = False
+    auto_left: str = ""            # 자동 탈퇴 이유
 
 
 class RosterSave(AdminAuth):
@@ -2471,8 +2560,10 @@ def save_gw_roster(body: RosterSave):
             if d and not DATE_RE.fullmatch(d):
                 raise HTTPException(status_code=400, detail="날짜는 YYYY-MM-DD 형식입니다.")
         out.append({"name": name, "aliases": aliases, "status": m.status, "joined": m.joined, "left": m.left if m.status == "left" else "",
-                    "note": m.note.strip()[:100]})
+                    "note": m.note.strip()[:100], "lock": m.lock, "auto": m.auto,
+                    **({"auto_left": m.auto_left} if m.status == "left" and m.auto_left and not m.lock else {})})
     write_json(path("gw_roster.json"), {"members": out, "updated_at": now_kst(), "updated_by": body.username}, indent=1)
+    sync_gw_roster()
     add_activity_log("admin", body.username, f"길드원 명단 저장: {sum(m['status'] == 'active' for m in out)}명 활동 · 탈퇴 {sum(m['status'] == 'left' for m in out)}명")
     return {"message": f"명단을 저장했습니다. (길드원 {sum(m['status'] == 'active' for m in out)}명)"}
 
@@ -2522,6 +2613,7 @@ def gw_records_bulk(body: GwBulk):
                 names.pop(k, None)
             write_json(path("gw_names.json"), names)
         msg = f"{len(hit)}판을 삭제했습니다. (삭제 전 백업 {pre})"
+    sync_gw_roster()
     add_activity_log("admin", body.username, f"전적 일괄 관리: {label if body.action.endswith('round') else '선택'} · {msg}")
     return {"message": msg}
 

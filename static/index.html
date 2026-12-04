@@ -1096,7 +1096,7 @@
       </div>
       <div class="site-card" id="siteRoster">
         <h3 class="admin-section-title">2. 길드원 명단</h3>
-        <div class="gw-desc">닉네임을 바꾼 길드원은 '예전 닉네임'에 넣으면 기록이 합쳐집니다. 탈퇴한 사람은 상태를 '탈퇴'로. 명단이 있으면 분석의 '9. 길드원 순위'는 활동 중인 길드원만, 닉네임 읽기(Gemini)는 명단 닉네임을 우선으로 씁니다. 명단은 서버에만 저장됩니다.</div>
+        <div class="gw-desc">전적 닉네임으로 자동 관리됩니다: 우리 쪽에 처음 나온 이름은 자동 추가, 최근 라운드에 혼자 빠진 사람은 자동 '탈퇴'(다시 나오면 복귀). 닉네임을 바꾼 것 같은 사람(빠진 사람과 새로 나온 사람의 영웅이 비슷)은 아래에 추천이 뜨니 '합치기'만 누르세요. 상태를 직접 고르면 '고정'되어 자동으로 안 바뀝니다. 분석의 '9. 길드원 순위'는 활동 중인 길드원만 보여줍니다. 명단은 서버에만 저장됩니다.</div>
         <div id="rosterBox"></div>
       </div>
       <div class="site-card" id="siteBulk">
@@ -4152,7 +4152,8 @@ function initApp() {
   async function loadRoster() {
     try {
       const d = await sitePost('/admin/gw-roster');
-      roster = { members: (d.roster.members || []).map(m => ({ ...m, aliases: m.aliases || [] })), seen: d.seen || {}, updated: d.roster.updated_at || '' };
+      roster = { members: (d.roster.members || []).map(m => ({ ...m, aliases: m.aliases || [] })), seen: d.seen || {}, rounds: d.rounds || {},
+        updated: d.roster.auto_at || d.roster.updated_at || '', auto: d.roster.auto || null, suggest: d.roster.suggest || [] };
       renderRoster();
     } catch (e) { document.getElementById('rosterBox').innerHTML = `<div class="gw-desc">${esc(e.message)}</div>`; }
   }
@@ -4160,23 +4161,28 @@ function initApp() {
     const M = roster.members;
     const known = new Set(M.flatMap(m => [m.name, ...m.aliases]));
     const games = m => [m.name, ...m.aliases].reduce((a, n) => a + (roster.seen[n] || 0), 0);
+    const rds = m => [...new Set([m.name, ...m.aliases].flatMap(n => roster.rounds[n] || []))].sort((a, b) => a - b).map(r => r ? r + 'R' : '-').join('·');
+    const idxOf = n => M.findIndex(m => m.name === n);
+    const sugg = roster.suggest.filter(x => idxOf(x.old) >= 0 && idxOf(x.new) >= 0);
     const unknown = Object.entries(roster.seen).filter(([n]) => !known.has(n)).sort((a, b) => b[1] - a[1]);
     const order = M.map((m, i) => i).sort((a, b) => (M[a].status === 'left') - (M[b].status === 'left') || M[a].name.localeCompare(M[b].name, 'ko'));
     const nAct = M.filter(m => m.status !== 'left').length;
     const opts = M.map((m, i) => ({ m, i })).filter(x => x.m.status !== 'left').sort((a, b) => a.m.name.localeCompare(b.m.name, 'ko'))
       .map(x => `<option value="${x.i}">${esc(x.m.name)}의 다른 표기</option>`).join('');
     document.getElementById('rosterBox').innerHTML = `
-      <div class="um-summary"><span>활동<b>${nAct}</b></span><span>탈퇴<b>${M.length - nAct}</b></span><span>명단에 없는 이름<b>${unknown.length}</b></span>${roster.updated ? `<span>마지막 저장<b>${esc(roster.updated)}</b></span>` : ''}</div>
-      <div class="an-tbl-wrap"><table class="an-tbl site-tbl"><thead><tr><th>닉네임</th><th>예전 닉네임 (쉼표로)</th><th>상태</th><th>가입일</th><th>탈퇴일</th><th>메모</th><th>기록</th><th></th></tr></thead><tbody>
+      <div class="um-summary"><span>활동<b>${nAct}</b></span><span>탈퇴<b>${M.length - nAct}</b></span>${roster.auto ? `<span>최근 라운드<b>${roster.auto.latest_round}R · ${roster.auto.present}명 출전${roster.auto.complete ? '' : ' (기록 덜 모임: 자동 탈퇴 판단 보류)'}</b></span>` : ''}${roster.updated ? `<span>마지막 갱신<b>${esc(roster.updated)}</b></span>` : ''}</div>
+      ${sugg.length ? `<div class="gw-box tips" style="margin:8px 0;"><div class="gw-box-title">닉네임 변경 같음 — 같은 사람이면 합치기</div>${sugg.map(x => `<div style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13px;"><span><b>${esc(x.old)}</b> → <b>${esc(x.new)}</b> <span class="gw-desc" style="margin:0;">(쓴 영웅 ${Math.round(x.sim * 100)}% 겹침)</span></span><button type="button" class="ce-mini-btn" data-rmerge="${esc(x.old)}" data-rinto="${esc(x.new)}">합치기</button></div>`).join('')}</div>` : ''}
+      <div class="an-tbl-wrap"><table class="an-tbl site-tbl"><thead><tr><th>닉네임</th><th>예전 닉네임 (쉼표로)</th><th>상태</th><th>가입일</th><th>탈퇴일</th><th>메모</th><th>기록</th><th>합치기·빼기</th></tr></thead><tbody>
       ${order.map(i => { const m = M[i]; return `<tr class="${m.status === 'left' ? 'left' : ''}">
         <td><input data-ri="${i}" data-rf="name" value="${esc(m.name)}"></td>
         <td><input data-ri="${i}" data-rf="aliases" value="${esc(m.aliases.join(', '))}"></td>
-        <td><select data-ri="${i}" data-rf="status"><option value="active"${m.status !== 'left' ? ' selected' : ''}>활동</option><option value="left"${m.status === 'left' ? ' selected' : ''}>탈퇴</option></select></td>
+        <td><select data-ri="${i}" data-rf="status"><option value="active"${m.status !== 'left' ? ' selected' : ''}>활동</option><option value="left"${m.status === 'left' ? ' selected' : ''}>탈퇴</option></select>
+          <div class="an-sub" style="white-space:nowrap;">${m.lock ? `고정 <a href="#" data-runlock="${i}">자동으로</a>` : '자동'}${m.auto_left ? ` · <span title="${esc(m.auto_left)}">${esc(m.auto_left)}</span>` : ''}</div></td>
         <td><input type="date" data-ri="${i}" data-rf="joined" value="${esc(m.joined || '')}"></td>
         <td><input type="date" data-ri="${i}" data-rf="left" value="${esc(m.left || '')}" ${m.status === 'left' ? '' : 'disabled'}></td>
         <td><input data-ri="${i}" data-rf="note" value="${esc(m.note || '')}"></td>
-        <td>${games(m)}판</td>
-        <td><div class="um-acts"><button class="danger" data-rdel="${i}">빼기</button></div></td></tr>`; }).join('') || '<tr><td colspan="8" class="gw-desc">명단이 비어 있습니다. 아래 버튼으로 추가하세요.</td></tr>'}
+        <td style="white-space:nowrap;">${games(m)}판<div class="an-sub">${rds(m)}</div></td>
+        <td><div class="um-acts"><select data-rmergesel="${i}" style="width:auto;min-width:0;"><option value="">합치기…</option>${M.map((o, j) => j === i ? '' : `<option value="${j}">→ ${esc(o.name)}</option>`).join('')}</select><button class="danger" data-rdel="${i}">빼기</button></div></td></tr>`; }).join('') || '<tr><td colspan="8" class="gw-desc">명단이 비어 있습니다. 아래 버튼으로 추가하세요.</td></tr>'}
       </tbody></table></div>
       <div class="um-bar" style="margin-top:8px;">
         <button type="button" class="ce-mini-btn" id="rAdd">+ 한 명 추가</button>
@@ -4199,9 +4205,16 @@ function initApp() {
   });
   rosterBox.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset.rmergesel != null && t.value !== '') {
+      const a = roster.members[+t.dataset.rmergesel], b = roster.members[+t.value];
+      if (confirm(`'${a.name}'을(를) '${b.name}'의 다른 표기(예전 닉네임·잘못 읽힌 이름)로 합칠까요?`)) rosterMerge(a.name, b.name);
+      else renderRoster();
+      return;
+    }
     if (t.dataset.rf === 'status') {
       const m = roster.members[+t.dataset.ri];
       m.status = t.value;
+      m.lock = true;
       if (m.status === 'left' && !m.left) m.left = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
       if (m.status !== 'left') m.left = '';
       renderRoster('저장 버튼을 눌러야 반영됩니다.');
@@ -4213,8 +4226,22 @@ function initApp() {
       renderRoster('저장 버튼을 눌러야 반영됩니다.');
     }
   });
+  async function rosterSave(msg) {
+    try { const d = await sitePost('/admin/gw-roster/save', { members: roster.members }); await loadRoster(); renderRoster(msg || d.message, true); anRank = null; }
+    catch (err) { siteSt('rSt', err.message, false); }
+  }
+  function rosterMerge(from, into) {      // from 의 이름·예전 이름을 into 의 예전 닉네임으로 옮기고 저장
+    const M = roster.members, a = M.find(m => m.name === from), b = M.find(m => m.name === into);
+    if (!a || !b) return;
+    b.aliases = [...new Set([...b.aliases, a.name, ...a.aliases])];
+    if (a.joined && (!b.joined || a.joined < b.joined)) b.joined = a.joined;
+    roster.members = M.filter(m => m !== a);
+    rosterSave(`'${from}'을(를) '${into}'에 합쳤습니다.`);
+  }
   rosterBox.addEventListener('click', async e => {
     const t = e.target;
+    if (t.dataset.rmerge) { rosterMerge(t.dataset.rmerge, t.dataset.rinto); return; }
+    if (t.dataset.runlock != null) { e.preventDefault(); roster.members[+t.dataset.runlock].lock = false; rosterSave('자동 관리로 돌렸습니다.'); return; }
     if (t.dataset.rdel != null) {
       const m = roster.members[+t.dataset.rdel];
       if (!confirm(`'${m.name}'을(를) 명단에서 뺄까요? (탈퇴라면 '상태'를 탈퇴로 바꾸는 쪽을 권합니다)`)) return;
@@ -4229,10 +4256,7 @@ function initApp() {
       txt.split(/[\s,，]+/).map(x => x.trim()).filter(Boolean).forEach(x => { if (!have.has(x)) { roster.members.push({ name: x, aliases: [], status: 'active', joined: '', left: '', note: '' }); have.add(x); n++; } });
       renderRoster(`${n}명 추가 · 저장 버튼을 눌러야 반영됩니다.`);
     }
-    if (t.id === 'rSave') {
-      try { const d = await sitePost('/admin/gw-roster/save', { members: roster.members }); await loadRoster(); renderRoster(d.message, true); anRank = null; }
-      catch (err) { siteSt('rSt', err.message, false); }
-    }
+    if (t.id === 'rSave') rosterSave();
   });
 
   // ---- 3. 전적 일괄 관리 ----
