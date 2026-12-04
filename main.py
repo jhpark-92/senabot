@@ -20,6 +20,8 @@ import json
 import shutil
 import hashlib
 import secrets
+import re
+import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -365,6 +367,11 @@ ensure_data_files()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "changeme_admin")
 
 
+USERNAME_RE = re.compile(r"[0-9A-Za-z가-힣_\-]{2,20}")
+LOGIN_FAILS: dict[str, list[float]] = {}    # 아이디 → 최근 로그인 실패 시각 (서버 메모리, 재시작하면 비움)
+LOGIN_MAX_FAILS, LOGIN_LOCK_SEC = 5, 600     # 10분 안에 5번 틀리면 10분 잠금
+
+
 def hash_password(password: str, salt: str = None):
     """
     비밀번호를 평문으로 저장하지 않기 위한 해시 처리.
@@ -388,9 +395,13 @@ def check_login(username: str, password: str):
     덱 수정/추가/삭제, 메모 저장, 레이드 저장 등
     "로그인한 회원이면 누구나 가능한" 작업에 공통으로 사용.
     """
+    fails = [t for t in LOGIN_FAILS.get(username, []) if time.time() - t < LOGIN_LOCK_SEC]
+    if len(fails) >= LOGIN_MAX_FAILS:
+        raise HTTPException(status_code=429, detail="비밀번호를 여러 번 틀려서 잠시 잠겼습니다. 10분 뒤에 다시 시도해주세요.")
     users = load_users()
     user = users.get(username)
     if not user or not verify_password_hash(password, user["salt"], user["hashed"]):
+        LOGIN_FAILS[username] = fails + [time.time()]      # 다른 기능으로 비밀번호를 맞춰 보는 것도 같은 횟수로 막음
         raise HTTPException(status_code=403, detail="로그인 정보가 올바르지 않습니다.")
     if not user.get("approved"):
         raise HTTPException(status_code=403, detail="승인되지 않은 계정입니다.")
@@ -656,6 +667,19 @@ class SignupRequest(BaseModel):
 class LoginRequest(BaseModel):
     username: str
     password: str
+    auto: bool = False          # 저장된 정보로 자동 로그인(새로고침 등) — 로그인 기록은 남기지 않고 마지막 접속만 갱신
+
+class PasswordChange(BaseModel):
+    username: str
+    password: str
+    new_password: str
+
+class UserAction(BaseModel):
+    admin_username: str
+    password: str
+    username: str
+    action: str                 # approve / reject / suspend / unsuspend / reset_password / note / delete
+    value: str = ""             # note 내용
 
 class ApproveRequest(BaseModel):
     username: str
@@ -1281,26 +1305,54 @@ async def chat_endpoint(req: ChatRequest):
 def signup(body: SignupRequest):
     """새 계정 가입 신청. 비밀번호는 해시로 저장하고, approved=False(승인 대기) 상태로 등록."""
     users = load_users()
+    if not USERNAME_RE.fullmatch(body.username or ""):
+        raise HTTPException(status_code=400, detail="아이디는 2~20자의 한글·영문·숫자·_·- 만 쓸 수 있습니다.")
     if body.username in users:
         raise HTTPException(status_code=400, detail="이미 존재하는 아이디입니다.")
     if len(body.password) < 4:
         raise HTTPException(status_code=400, detail="비밀번호는 4자 이상이어야 합니다.")
     hashed, salt = hash_password(body.password)
-    users[body.username] = {"hashed": hashed, "salt": salt, "approved": False}
+    users[body.username] = {"hashed": hashed, "salt": salt, "approved": False, "created_at": now_kst()}
     save_users(users)
+    add_activity_log("account", body.username, "가입 신청")
     return {"message": "가입 신청이 완료되었습니다. 관리자 승인 후 로그인 가능합니다."}
 
 @app.post("/login")
 def login(body: LoginRequest):
     """아이디+비밀번호 확인 후, 승인된 계정만 로그인 허용. 로그인 성공 시 활동 로그에 기록."""
+    fails = [t for t in LOGIN_FAILS.get(body.username, []) if time.time() - t < LOGIN_LOCK_SEC]
+    LOGIN_FAILS[body.username] = fails
+    if len(fails) >= LOGIN_MAX_FAILS:
+        raise HTTPException(status_code=429, detail=f"비밀번호를 {LOGIN_MAX_FAILS}번 틀려서 잠시 잠겼습니다. {LOGIN_LOCK_SEC // 60}분 뒤에 다시 시도해주세요.")
     users = load_users()
     user = users.get(body.username)
     if not user or not verify_password_hash(body.password, user["salt"], user["hashed"]):
+        fails.append(time.time())
+        if not body.auto:
+            add_activity_log("login_fail", body.username, "없는 아이디" if not user else f"비밀번호 틀림 ({len(fails)}회째)")
         raise HTTPException(status_code=403, detail="아이디 또는 비밀번호가 올바르지 않습니다.")
     if not user.get("approved"):
-        raise HTTPException(status_code=403, detail="아직 관리자 승인 대기 중입니다.")
-    add_activity_log("login", body.username)
+        raise HTTPException(status_code=403, detail="이용이 정지된 계정입니다. 관리자에게 문의해주세요." if user.get("suspended") else "아직 관리자 승인 대기 중입니다.")
+    LOGIN_FAILS.pop(body.username, None)
+    user["last_seen"] = now_kst()
+    if not body.auto:
+        user["last_login"] = user["last_seen"]
+        add_activity_log("login", body.username)
+    save_users(users)
     return {"ok": True}
+
+@app.post("/change-password")
+def change_password(body: PasswordChange):
+    """본인 비밀번호 변경 (현재 비밀번호 확인)."""
+    check_login(body.username, body.password)
+    if len(body.new_password) < 4:
+        raise HTTPException(status_code=400, detail="새 비밀번호는 4자 이상이어야 합니다.")
+    users = load_users()
+    users[body.username]["hashed"], users[body.username]["salt"] = hash_password(body.new_password)
+    users[body.username].pop("temp_password", None)
+    save_users(users)
+    add_activity_log("account", body.username, "비밀번호 변경")
+    return {"message": "비밀번호를 바꿨습니다."}
 
 
 # =========================================================
@@ -1313,7 +1365,7 @@ def pending_users(username: str, password: str):
     """승인 대기 중인 사용자 아이디 목록 반환"""
     check_admin_login(username, password)
     users = load_users()
-    return [u for u, v in users.items() if not v.get("approved")]
+    return [u for u, v in users.items() if not v.get("approved") and not v.get("suspended")]
 
 @app.post("/approve-user")
 def approve_user(body: ApproveRequest):
@@ -1331,7 +1383,59 @@ def all_users(username: str, password: str):
     """전체 회원 목록(아이디 + 승인 상태)을 반환"""
     check_admin_login(username, password)
     users = load_users()
-    return [{"username": u, "approved": v.get("approved", False)} for u, v in users.items()]
+    stat: dict[str, dict] = {}
+    for l in load_activity_log():            # 최근 60일 활동 횟수·마지막 활동
+        s_ = stat.setdefault(l.get("username", ""), {"login": 0, "chat": 0, "save": 0, "last": ""})
+        if l.get("type") in s_:
+            s_[l["type"]] += 1
+        if l.get("type") != "login_fail":
+            s_["last"] = max(s_["last"], l.get("timestamp", ""))
+    out = []
+    for u, v in users.items():
+        st = stat.get(u, {"login": 0, "chat": 0, "save": 0, "last": ""})
+        out.append({"username": u, "approved": v.get("approved", False), "suspended": v.get("suspended", False),
+                    "created_at": v.get("created_at", ""), "approved_at": v.get("approved_at", ""),
+                    "last_login": v.get("last_login", ""), "last_seen": max(v.get("last_seen", ""), st["last"]),
+                    "note": v.get("note", ""), "temp_password": bool(v.get("temp_password")),
+                    "logins": st["login"], "chats": st["chat"], "saves": st["save"]})
+    return out
+
+@app.post("/admin/user-action")
+def admin_user_action(body: UserAction):
+    """회원 관리: 승인·거절·정지·정지 해제·임시 비밀번호 발급·메모·삭제. 관리자만, 모두 활동 로그에 남김."""
+    check_admin_login(body.admin_username, body.password)
+    users = load_users()
+    u = users.get(body.username)
+    if not u:
+        raise HTTPException(status_code=404, detail="존재하지 않는 사용자입니다.")
+    if body.username == "admin" and body.action != "note":
+        raise HTTPException(status_code=400, detail="관리자 계정에는 할 수 없습니다.")
+    out: dict = {}
+    if body.action == "approve":
+        u.update(approved=True, suspended=False, approved_at=now_kst()); msg = "승인"
+    elif body.action == "reject":
+        if u.get("approved"):
+            raise HTTPException(status_code=400, detail="이미 승인된 계정입니다. 삭제를 쓰세요.")
+        del users[body.username]; msg = "가입 거절"
+    elif body.action == "suspend":
+        u.update(approved=False, suspended=True); msg = "이용 정지"
+    elif body.action == "unsuspend":
+        u.update(approved=True, suspended=False); msg = "정지 해제"
+    elif body.action == "reset_password":
+        temp = secrets.token_urlsafe(6)
+        u["hashed"], u["salt"] = hash_password(temp)
+        u["temp_password"] = True
+        LOGIN_FAILS.pop(body.username, None)
+        out["temp_password"] = temp; msg = "임시 비밀번호 발급"
+    elif body.action == "note":
+        u["note"] = body.value.strip()[:100]; msg = f"메모: {u['note'] or '(지움)'}"
+    elif body.action == "delete":
+        del users[body.username]; msg = "계정 삭제"
+    else:
+        raise HTTPException(status_code=400, detail="알 수 없는 작업입니다.")
+    save_users(users)
+    add_activity_log("admin", body.admin_username, f"{body.username} {msg}")
+    return {"message": f"{body.username}: {msg}", **out}
 
 @app.post("/revoke-user")
 def revoke_user(body: RevokeRequest):
