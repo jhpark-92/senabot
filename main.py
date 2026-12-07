@@ -2291,6 +2291,45 @@ def daily_backup_if_needed() -> None:
         print(f"[자동 백업] {make_backup('auto')}")
 
 
+def apply_gw_names_seed() -> None:
+    """저장소의 gw_names_seed.json(Mac 도구가 만든 닉네임 파일)을 서버 닉네임에 합침.
+    파일 내용이 바뀌었을 때 한 번만 반영(관리자의 '닉네임 파일 올리기'와 같은 방식)."""
+    try:
+        raw = open("gw_names_seed.json", "rb").read()
+    except FileNotFoundError:
+        return
+    digest = hashlib.sha256(raw).hexdigest()
+    mark = path("gw_names_seed_applied.txt")
+    try:
+        if open(mark, encoding="utf-8").read().strip() == digest:
+            return
+    except FileNotFoundError:
+        pass
+    seed = json.loads(raw.decode("utf-8"))
+    make_backup("pre", "gwnames")
+    data = load_gw_names()
+    n = 0
+    for k, v in seed.items():
+        att, de = str(v.get("att", "")).strip()[:30], str(v.get("def", "")).strip()[:30]
+        if k and (att or de):
+            data[k] = {"att": att, "def": de}
+            n += 1
+    write_json(path("gw_names.json"), data)
+    sync_gw_roster()
+    with open(mark, "w", encoding="utf-8") as f:
+        f.write(digest)
+    add_activity_log("save", "admin", f"길드전 닉네임 반영(닉네임 파일): {n}판")
+    print(f"[닉네임] 파일 반영 {n}판 · 전체 {len(data)}판")
+
+
+@app.on_event("startup")
+async def start_apply_gw_names_seed():
+    try:
+        await asyncio.to_thread(apply_gw_names_seed)
+    except Exception as e:
+        print(f"[닉네임 반영 실패] {e}")
+
+
 @app.on_event("startup")
 async def start_auto_backup():
     """하루 한 번 자동 백업(서버가 켜져 있는 동안 1시간마다 오늘 백업이 있는지 확인)."""
