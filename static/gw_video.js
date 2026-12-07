@@ -77,7 +77,7 @@
       return { col: c, line, x, y: line === 'B' ? yt : yt + 49, score: Math.max(top, bot) };
     });
     const top = cols.slice().sort((a, b) => b.score - a.score);
-    if (top[2].score < 60 || top[3].score > top[2].score * 0.7) return [];
+    if (top[2].score < 45 || top[3].score > top[2].score * 0.7) return [];   // 흰 머리 등 밝은 아이콘도 잡히게 45
     return top.slice(0, 3).sort((a, b) => a.col - b.col);
   }
   function iconFeature(f, x, y) { return feature(f, x + 8, y + 4, 54, 42, 18, 14); }   // 얼굴 부분 (배지·별·레벨 제외)
