@@ -284,6 +284,19 @@
   .an-rank-col .an-mem { height: 300px; overflow-y: auto; padding-top: 0; }     /* 길드원 순위: 카드 크기 고정, 안에서 스크롤 */
   .an-rank-col .an-mem-h { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 8px 0 6px; margin-bottom: 0; }
   .an-defdeck { display: flex; align-items: center; gap: 8px; padding: 6px 0 4px; border-top: 1px solid var(--border); }
+  .cd-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .cd-tbl th, .cd-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; }
+  .cd-tbl th:last-child, .cd-tbl td:last-child { border-right: none; }
+  .cd-tbl th { color: var(--gold); text-align: center; white-space: nowrap; }
+  .cd-tbl .cd-user { color: var(--gold); font-weight: 600; text-align: center; vertical-align: middle; white-space: nowrap; }
+  .cd-tbl .cd-meta, .cd-tbl .cd-ev { text-align: center; vertical-align: middle; white-space: nowrap; }
+  .cd-tbl .cd-ev { font-weight: 700; }
+  .cd-tbl .cd-slot { min-width: 150px; }
+  .cd-tbl .cd-empty { text-align: center; vertical-align: middle; color: var(--text-dim); }
+  .cd-hero { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+  .cd-hero .gw-ava { width: 26px; height: 26px; font-size: 10px; }
+  .cd-st { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; font-weight: 400; }
+  .cd-kv { white-space: nowrap; margin-right: 8px; display: inline-block; }
   .an-mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
   .an-mems .an-mem { max-height: 300px; overflow-y: auto; padding-top: 0; }     /* 길드원별: 순위처럼 카드 안에서 스크롤 */
   .an-mems .an-mem-h { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 8px 0 6px; margin-bottom: 0; }
@@ -4636,111 +4649,77 @@ function initApp() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // "계정별 스탯" 탭: 회원 목록 + 각자 저장한 파괴신 계산기 데이터를 함께 불러와서 드롭다운으로 조회
+  // "계정별 스탯" 탭: 각 계정이 파괴신 시뮬레이터에 저장한 편성(진형·펫·칸별 영웅·스탯·반지)과 예상 점수
+  function loadSimEngine() {
+    if (window.SimEngine) return Promise.resolve(window.SimEngine);
+    return new Promise((ok, bad) => {
+      const sc = document.createElement('script');
+      sc.src = '/static/sim_engine.js';
+      sc.onload = () => ok(window.SimEngine);
+      sc.onerror = () => bad(new Error('시뮬레이터 엔진을 불러오지 못했습니다.'));
+      document.head.appendChild(sc);
+    });
+  }
   async function loadCalculatorDataTab() {
     const { username, password } = getAuth();
-    let allUsers = [];
-    let allCalcData = {};
-
-    try {
-      const [usersRes, calcRes] = await Promise.all([
-        fetch(`/all-users?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`),
-        fetch(`/all-calculator-data?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`),
-      ]);
-      allUsers = await usersRes.json();
-      allCalcData = await calcRes.json();
-    } catch (e) {
-      document.getElementById('calcDataView').innerHTML = '<div class="empty-state">데이터를 불러오지 못했습니다.</div>';
-      return;
-    }
-
-    const charOrder = ['sein', 'hebnia', 'shao', 'ailin', 'biscuit'];
-    const charLabels = { hebnia: '헤브니아', ailin: '아일린', sein: '세인', shao: '샤오', biscuit: '비스킷' };
-    const RING_LABELS = {
-      none: '없음',
-      tobeol: '토벌',
-      gongseong: '공성',
-      chihwak: '치확',
-      yakgong: '약공',
-      hwasang: '화상',
-      chulhyeol: '출혈',
-    };
-
     const viewEl = document.getElementById('calcDataView');
-    const usersWithData = allUsers.filter(u => allCalcData[u.username]);
-
-    if (!usersWithData.length) {
-      viewEl.innerHTML = '<div class="empty-state">저장된 계산기 데이터가 있는 계정이 없습니다.</div>';
+    viewEl.innerHTML = '<div class="empty-state">불러오는 중...</div>';
+    let allCalcData = {}, heroes = {}, E = null;
+    try {
+      const q = `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+      const [calcRes, heroRes] = await Promise.all([fetch(`/all-calculator-data?${q}`), fetch('/heroes')]);
+      if (!calcRes.ok) throw new Error();
+      allCalcData = await calcRes.json();
+      heroes = ((await heroRes.json()) || {}).heroes || {};
+      E = await loadSimEngine().catch(() => null);
+    } catch (e) {
+      viewEl.innerHTML = '<div class="empty-state">데이터를 불러오지 못했습니다.</div>';
       return;
     }
-
-    // 캐릭터 한 칸 안에 공격력/치확/치피/약확/피증/반지를 줄바꿈으로 나열
-    function formatCharCell(stat, rings) {
-      if (!stat || Object.keys(stat).length === 0) return '-';
-      const ringText = (rings || []).map(code => RING_LABELS[code] || code).join(', ') || '-';
-      const atk = stat.atk ?? stat.matk ?? '-';
-      return [
-        `공: ${atk}`,
-        `치확: ${stat.cc ?? '-'}`,
-        `치피: ${stat.cd ?? '-'}`,
-        `약확: ${stat.wc ?? '-'}`,
-        `피증: ${stat.amp ?? '-'}`,
-        `반지: ${ringText}`,
-      ].join('\n');
+    const n0 = v => (v === undefined || v === null || v === '') ? '-' : escTop(String(v));
+    const fmtN = v => Math.round(v || 0).toLocaleString('en-US');
+    const label = (tbl, k) => (E && E[tbl] && E[tbl][k] ? E[tbl][k].label : k || '-');
+    const RING_SHORT = { tobeol: '토벌', gongseong: '공성', chihwak: '치확+10', yakgong: '약확+12', hwasang: '화상', chulhyeol: '출혈', revive: '부활', immortal: '불사', empower: '권능' };
+    const ringName = k => RING_SHORT[k] || label('RINGS', k).split(' (')[0];
+    const kv = (k, v) => `<span class="cd-kv">${k} ${n0(v)}</span>`;
+    // 시뮬레이터와 같은 입력으로 2라운드 기댓값 계산 (실패하면 빈칸)
+    function expected(st) {
+      if (!E) return null;
+      try {
+        const team = (st.team || []).map((m, i) => m && heroes[m.name] && heroes[m.name].raw ? { name: m.name, raw: heroes[m.name].raw, type: heroes[m.name].raw.type, slot: i + 1,
+          awakened: m.awakened, dmgType: m.dmgType || null, stats: m.stats || {}, rings: m.rings || [] } : null).filter(Boolean);
+        if (!team.length) return null;
+        const a = Object.assign({ bossDef: 1733, bossMaxHp: 5000000, bossHpPct: 0, defFloor: true, stackSum: true, magicCut: 90, shieldTurnMult: 1.5, bossSched: E.BOSS_SCHED_VIDEO, events: '' }, st.adv || {});
+        const rows = E.simulate({ team, formation: st.formation, pet: st.pet, petPot: +st.petPot || 0, bossDef: +a.bossDef, bossMaxHp: +a.bossMaxHp, bossHpPct: +a.bossHpPct,
+          defFloor: !!a.defFloor, stackSum: !!a.stackSum, magicCut: (+a.magicCut) / 100, shieldTurnMult: +a.shieldTurnMult || 1.5,
+          rotation: st.rotation || {}, bossSched: a.bossSched, events: a.events, deathMode: st.deathMode || 'manual' });
+        return E.summarize(rows).total;
+      } catch (e) { return null; }
     }
-
-    const headerCells = ['아이디', '펫잠재', '이론상 최대값']
-      .concat(charOrder.map(c => charLabels[c]))
-      .map(label => `<th>${label}</th>`)
-      .join('');
-
-    const rows = usersWithData.map(u => {
-      const data = allCalcData[u.username];
-      let cells = `<td style="color:var(--gold); font-weight:600; vertical-align:top;">${escTop(u.username)}</td>`;
-      cells += `<td style="vertical-align:top;">${escTop(data.pet_potential ?? '-')}</td>`;
-      cells += `<td style="vertical-align:top;">${data.theoretical_max ? Math.round(data.theoretical_max).toLocaleString() : '-'}</td>`;
-
-      charOrder.forEach(c => {
-        const stat = (data.stats && data.stats[c]) || null;
-        const rings = (data.rings && data.rings[c]) || [];
-        cells += `<td style="white-space:pre-line; vertical-align:top;">${escTop(formatCharCell(stat, rings))}</td>`;
-      });
-
-      return `<tr>${cells}</tr>`;
-    }).join('');
-
-    viewEl.innerHTML = `
-      <div style="overflow-x:auto;">
-        <table class="data" style="width:100%; border-collapse:collapse; font-size:12.5px;">
-          <thead>
-            <tr style="border-bottom:1px solid var(--border);">${headerCells}</tr>
-          </thead>
-          <tbody>
-            ${rows}
-          </tbody>
-        </table>
-      </div>
-    `;
-
-    viewEl.querySelectorAll('td, th').forEach(cell => {
-      cell.style.padding = '10px 14px';
-      cell.style.borderBottom = '1px solid var(--border)';
-      cell.style.borderRight = '1px solid var(--border)';
-      if (cell.tagName === 'TH') {
-        cell.style.textAlign = 'center';
-        cell.style.color = 'var(--gold)';
-      }
-    });
-
-    // 맨 마지막 열은 오른쪽 세로줄 제거 (표 바깥쪽 테두리처럼 안 보이게)
-    viewEl.querySelectorAll('tr').forEach(row => {
-      const cells = row.querySelectorAll('td, th');
-      if (cells.length) cells[cells.length - 1].style.borderRight = 'none';
-
-      if (cells[0]) { cells[0].style.textAlign = 'center'; cells[0].style.verticalAlign = 'middle'; }
-      if (cells[1]) { cells[1].style.textAlign = 'center'; cells[1].style.verticalAlign = 'middle'; }
-      if (cells[2]) { cells[2].style.textAlign = 'center'; cells[2].style.verticalAlign = 'middle'; } 
-    });
+    const list = Object.entries(allCalcData).filter(([, d]) => d && d.sim && d.sim.settings && Array.isArray(d.sim.settings.team))
+      .map(([u, d]) => ({ u, st: d.sim.settings, ev: expected(d.sim.settings) }))
+      .sort((x, y) => (y.ev || 0) - (x.ev || 0) || x.u.localeCompare(y.u, 'ko'));
+    const oldOnly = Object.entries(allCalcData).filter(([, d]) => d && !(d.sim && d.sim.settings) && (d.stats || d.judas)).map(([u]) => u);
+    if (!list.length) {
+      viewEl.innerHTML = '<div class="empty-state">파괴신 시뮬레이터에 편성을 저장한 계정이 없습니다.</div>' +
+        (oldOnly.length ? `<div class="gw-desc">예전 계산기 값만 있는 계정: ${oldOnly.map(escTop).join(', ')}</div>` : '');
+      return;
+    }
+    const slotCell = m => {
+      if (!m || !m.name) return '<td class="cd-slot cd-empty">-</td>';
+      const s = m.stats || {};
+      return `<td class="cd-slot"><div class="cd-hero">${typeof heroAvatar === 'function' ? heroAvatar(m.name) : ''}<b>${escTop(m.name)}</b>${m.awakened ? '<span class="gw-badge">각성</span>' : ''}${m.guess ? '<span class="gw-badge" title="직접 입력하지 않은 기본값">기본값</span>' : ''}</div>
+        <div class="cd-st">${kv('공', s.atk)}${kv('치확', s.cc)}${kv('치피', s.cd)}${kv('약확', s.wc)}${kv('피증', s.amp)}${kv('장비', s.du)}</div>
+        <div class="cd-st">반지 ${(m.rings || []).filter(r => r && r !== 'none').map(r => escTop(ringName(r))).join(', ') || '-'}</div></td>`;
+    };
+    const rows = list.map(({ u, st, ev }) => `<tr>
+        <td class="cd-user">${escTop(u)}</td>
+        <td class="cd-meta">${escTop(label('FORMATIONS', st.formation))}<br>펫 ${escTop(label('PETS', st.pet))} · 잠재 ${n0(st.petPot)}</td>
+        <td class="cd-ev">${ev == null ? '-' : `${fmtN(ev)}<div class="cd-st">1R 100만 포함 ${fmtN(ev + 1000000)}</div>`}</td>
+        ${[0, 1, 2, 3, 4].map(i => slotCell((st.team || [])[i])).join('')}</tr>`).join('');
+    viewEl.innerHTML = `<div class="gw-desc">각 계정이 파괴신 시뮬레이터에서 '저장'한 편성입니다. 예상 점수는 시뮬레이터의 '2라운드 기댓값'과 같은 계산(저장한 사망 판정 방식 기준)이며 높은 순으로 정렬합니다.</div>
+      <div style="overflow-x:auto;"><table class="cd-tbl"><thead><tr><th>아이디</th><th>진형 · 펫</th><th>예상 점수</th>${[1, 2, 3, 4, 5].map(i => `<th>${i}번 칸</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      ${oldOnly.length ? `<div class="gw-desc" style="margin-top:10px;">시뮬레이터 저장이 없고 예전 계산기 값만 있는 계정: ${oldOnly.map(escTop).join(', ')}</div>` : ''}`;
   }
 
 }
