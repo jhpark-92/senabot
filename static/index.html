@@ -277,6 +277,7 @@
   .an-deck { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .an-dn { font-size: 13.5px; font-weight: 600; } .an-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .an-combo { border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 10px; margin: 6px 0; }
   .an-mini { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
   .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
   .an-rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
@@ -3153,10 +3154,40 @@ function initApp() {
   function anRecDefense(base) {
     const L = base.filter(r => r.ours === 'attack' || r.ours === 'defense');
     const avg = recWL(L, 'defense').rate, A = 5;         // 판 수가 적으면 평균 쪽으로 당겨서 순위 (A판만큼 평균을 섞음)
-    const rows = anGroup(L, r => deckKey(r.defense)).map(x => {
+    const cand = anGroup(L, r => deckKey(r.defense)).map(x => {
       const st = recWL(x.items, 'defense');
       return { ...x, st, score: (st.w + A * avg) / (st.n + A), ours: x.items.filter(r => r.ours === 'defense').length };
-    }).filter(x => x.st.n >= 5).sort((a, b) => b.score - a.score || b.st.n - a.st.n).slice(0, 10);
+    }).filter(x => x.st.n >= 5).sort((a, b) => b.score - a.score || b.st.n - a.st.n);
+    const rows = cand.slice(0, 10);
+    // 영웅이 겹치지 않는 k개 덱 조합 중 보정 막음 비율 합이 큰 순 상위 3개 (후보가 적어 전수 탐색 + 가지치기)
+    const combos = k => {
+      const best = [], C = cand.map(x => ({ x, hs: x.items[0].defense }));
+      const go = (start, used, pick, sum) => {
+        if (pick.length === k) {
+          best.push({ pick: pick.slice(), sum }); best.sort((a, b) => b.sum - a.sum); if (best.length > 3) best.pop(); return;
+        }
+        for (let i = start; i < C.length; i++) {
+          const need = k - pick.length;                    // 남은 칸을 전부 지금 점수로 채워도 3위보다 못하면 중단 (점수 내림차순)
+          if (best.length === 3 && sum + need * C[i].x.score <= best[2].sum) return;
+          if (C[i].hs.some(h => used.has(h))) continue;
+          C[i].hs.forEach(h => used.add(h)); pick.push(C[i].x);
+          go(i + 1, used, pick, sum + C[i].x.score);
+          pick.pop(); C[i].hs.forEach(h => used.delete(h));
+        }
+      };
+      go(0, new Set(), [], 0);
+      return best;
+    };
+    const comboHtml = (k, title) => {
+      const list = combos(k);
+      if (!list.length) return `<div class="an-combo"><div class="an-lab">${title}</div><div class="gw-desc">영웅이 겹치지 않는 5판 이상 방어덱이 ${k}개가 안 됩니다.</div></div>`;
+      const one = (c, i) => {
+        const n = c.pick.reduce((s, x) => s + x.st.n, 0), w = c.pick.reduce((s, x) => s + x.st.w, 0);
+        return `<div class="an-combo"><div class="an-lab">${i ? `다른 조합 ${i}` : title} · 보정 평균 막음 ${recPct(c.sum / k)} · 실제 ${w}/${n}판</div>
+          <div class="an-recs">${c.pick.map(x => anMini(x.items[0].defense, x.st, 'def')).join('')}</div></div>`;
+      };
+      return one(list[0], 0) + (list.length > 1 ? `<div hidden>${list.slice(1).map(one).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${list.length - 1}">나머지 ${list.length - 1}개 더 보기</button>` : '');
+    };
     const html = rows.map(x => {
       const enemy = x.st.n - x.ours;
       const brk = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack') }))
@@ -3165,7 +3196,8 @@ function initApp() {
         <div class="an-recs">${brk.length ? '<div class="an-lab">이 덱을 뚫은 공격덱 (약점)</div>' + brk.slice(0, 3).map(y => anMini(y.heroes, y.st)).join('') : '<div class="an-lab">뚫린 적 없음</div>'}</div></div>`;
     });
     return anSec('recdef', '4. 추천 방어덱', `두 길드 방어덱 전체에서 막음 비율이 높은 순 · 5판 이상 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
-      html.length ? anList(html, 6) : '<div class="gw-desc">5판 이상 공격받은 방어덱이 아직 없습니다.</div>');
+      html.length ? `<div class="an-two"><div>${comboHtml(3, '9캐릭 · 방어덱 3개')}</div><div>${comboHtml(4, '12캐릭 · 방어덱 4개')}</div></div>
+        <div class="an-lab" style="margin-top:10px">개별 덱 순위</div>${anList(html, 6)}` : '<div class="gw-desc">5판 이상 공격받은 방어덱이 아직 없습니다.</div>');
   }
   // 5) 영웅 영향력
   function anHeroes(base) {
