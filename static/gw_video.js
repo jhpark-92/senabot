@@ -58,6 +58,8 @@
   const TEAM_Y = { att: 293, def: 457 };      // 뒷줄(B) 위치, 앞줄(F)은 +49
   const AVATAR = { att: [195, 317], def: [193, 480] };   // 팝업 프로필 얼굴 상자 왼쪽 위 (80×80)
   const NAME_BOX = [280, 300, 235, 300];                  // 팝업에서 두 닉네임(위=공격, 아래=방어)이 들어가는 칸
+  const PET = { att: [1028, 313, 90, 90], def: [1028, 477, 90, 90] };   // 팀 줄 오른쪽 끝 펫 아이콘 (기준 좌표)
+  function petFeature(f, b) { return feature(f, b[0] + 6, b[1] + 4, 62, 54, 16, 14); }   // 얼굴 부분 (+5·별 제외)
 
   function isPopup(f) {
     // 아래 취소·확인 단추 줄은 어둡고, 두 팀 칸(흰 판)은 밝다
@@ -92,6 +94,8 @@
       att: teams.att, def: teams.def,
       attAvatar: feature(f, AVATAR.att[0], AVATAR.att[1], 80, 80, 12, 12),
       defAvatar: feature(f, AVATAR.def[0], AVATAR.def[1], 80, 80, 12, 12),
+      attPet: { box: PET.att, vec: petFeature(f, PET.att) },
+      defPet: { box: PET.def, vec: petFeature(f, PET.def) },
     };
   }
 
@@ -315,7 +319,7 @@
     return groups.sort((a, b) => b.members.length - a.members.length);
   }
 
-  const API = { BW, BH, NAME_BOX, calibrate, toPx, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
+  const API = { BW, BH, NAME_BOX, PET, calibrate, toPx, isPopup, isList, readPopup, listRows, analyze, analyzeTrace, makeMatcher, PARAMS: P, identify, clusterUnknown, quantize, dequantize, dist, ICON_TH, stats };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.GwVideo = API;
 })(typeof window !== 'undefined' ? window : this);
