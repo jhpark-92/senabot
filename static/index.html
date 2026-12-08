@@ -415,7 +415,10 @@
   .rec-opp-main { flex: 1; min-width: 0; }
   .rec-games { display: none; margin: -4px 0 10px 12px; font-size: 12px; color: var(--text-dim); }
   .rec-games.open { display: block; }
-  .rec-game { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+  .rec-game { display: flex; gap: 8px; align-items: center; padding: 3px 0; flex-wrap: wrap; }
+  .rec-pets { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--text-dim); }
+  .rec-pet { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; white-space: nowrap; }
+  .rec-pet .gw-ava { width: 20px; height: 20px; font-size: 9px; border-radius: 5px; }
   .rec-game button { background: none; border: 1px solid var(--border); color: var(--text-dim); border-radius: 5px; font-size: 11px; padding: 1px 7px; cursor: pointer; }
   .rec-res { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
   .rec-res.win { color: #74c48c; background: rgba(95,168,118,.14); } .rec-res.lose { color: #e07a70; background: rgba(193,88,79,.14); }
@@ -3130,7 +3133,7 @@ function initApp() {
       const st = recWL(items, 'attack');
       const atk = anGroup(items, r => deckKey(r.attack)).map(x => ({ heroes: x.items[0].attack, st: recWL(x.items, 'attack') }))
         .sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n) || b.st.n - a.st.n);
-      return `<div class="an-row">${anDeck(items[0].defense, `우리 공격 ${st.n}판 · ${anRate(st)}`)}
+      return `<div class="an-row">${anDeck(items[0].defense, `우리 공격 ${st.n}판 · ${anRate(st)}${petBr(items, 'defense', 'attack')}`)}
         <div class="an-recs">${atk.slice(0, 3).map(x => anMini(x.heroes, x.st)).join('')}</div></div>`;
     });
     return anSec('counter', '2. 상대 방어덱별 추천 공격덱', `우리가 공격한 판 기준 · 오른쪽은 추천순(판 수까지 반영한 승률 하한) 상위 3개 · ${AN_MIN}판 미만은 흐리게`,
@@ -3144,7 +3147,7 @@ function initApp() {
       const badge = st.n < 5 ? '<span class="gw-badge normal">표본 적음</span>' : st.rate >= 0.6 ? '<span class="gw-badge easy">잘 막음</span>' : st.rate >= 0.35 ? '<span class="gw-badge normal">보통</span>' : '<span class="gw-badge hard">교체 후보</span>';
       const brk = anGroup(items, r => deckKey(r.attack)).map(x => ({ heroes: x.items[0].attack, st: recWL(x.items, 'attack') }))
         .filter(x => x.st.w).sort((a, b) => b.st.w - a.st.w || b.st.rate - a.st.rate);
-      return `<div class="an-row">${anDeck(items[0].defense, `공격받음 ${st.n}판 · ${anRate(st, 'def')} ${badge}`)}
+      return `<div class="an-row">${anDeck(items[0].defense, `공격받음 ${st.n}판 · ${anRate(st, 'def')} ${badge}${petBr(items, 'defense', 'defense')}`)}
         <div class="an-recs">${brk.length ? '<div class="an-lab">많이 뚫은 상대 공격덱</div>' + brk.slice(0, 3).map(x => anMini(x.heroes, x.st)).join('') : '<div class="an-lab">뚫린 적 없음</div>'}</div></div>`;
     });
     return anSec('ourdef', '3. 우리 방어덱 성적표', '상대가 우리 방어덱을 공격한 판 기준 · 5판 이상에서 막음 35% 미만이면 교체 후보',
@@ -3184,7 +3187,8 @@ function initApp() {
       const one = (c, i) => {
         const n = c.pick.reduce((s, x) => s + x.st.n, 0), w = c.pick.reduce((s, x) => s + x.st.w, 0);
         return `<div class="an-combo"><div class="an-lab">${i ? `다른 조합 ${i}` : title} · 보정 평균 막음 ${recPct(c.sum / k)} · 실제 ${w}/${n}판</div>
-          <div class="an-recs">${c.pick.map(x => anMini(x.items[0].defense, x.st, 'def')).join('')}</div></div>`;
+          <div class="an-recs">${c.pick.map(x => { const bp = recPets(x.items, 'defense', 'defense').filter(p => p.st.n >= 3).sort((a, b) => b.st.rate - a.st.rate || b.st.n - a.st.n)[0];
+            return anMini(x.items[0].defense, x.st, 'def').replace(/<\/div>$/, bp ? `<span class="rec-pet" title="이 덱에서 막음 비율이 가장 높은 펫 (3판 이상)">${heroAvatar(bp.pet)}${esc(bp.pet)} <small>${recPct(bp.st.rate)}</small></span></div>` : '</div>'); }).join('')}</div></div>`;
       };
       return one(list[0], 0) + (list.length > 1 ? `<div hidden>${list.slice(1).map(one).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${list.length - 1}">나머지 ${list.length - 1}개 더 보기</button>` : '');
     };
@@ -3192,7 +3196,7 @@ function initApp() {
       const enemy = x.st.n - x.ours;
       const brk = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack') }))
         .filter(y => y.st.w).sort((a, b) => b.st.w - a.st.w || b.st.rate - a.st.rate);
-      return `<div class="an-row">${anDeck(x.items[0].defense, `공격받음 ${x.st.n}판 · ${anRate(x.st, 'def')} · 우리가 씀 ${x.ours}판 · 상대가 씀 ${enemy}판${x.ours ? '' : ' <span class="gw-badge easy">우리 미사용</span>'}`)}
+      return `<div class="an-row">${anDeck(x.items[0].defense, `공격받음 ${x.st.n}판 · ${anRate(x.st, 'def')} · 우리가 씀 ${x.ours}판 · 상대가 씀 ${enemy}판${x.ours ? '' : ' <span class="gw-badge easy">우리 미사용</span>'}${petBr(x.items, 'defense', 'defense')}`)}
         <div class="an-recs">${brk.length ? '<div class="an-lab">이 덱을 뚫은 공격덱 (약점)</div>' + brk.slice(0, 3).map(y => anMini(y.heroes, y.st)).join('') : '<div class="an-lab">뚫린 적 없음</div>'}</div></div>`;
     });
     return anSec('recdef', '4. 추천 방어덱', `두 길드 방어덱 전체에서 막음 비율이 높은 순 · 5판 이상 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
@@ -3212,9 +3216,17 @@ function initApp() {
         ${rows.map(x => `<tr><td><div class="an-h">${heroAvatar(x.h)}${esc(x.h)}</div></td><td>${x.st.n}</td><td><b style="color:${recRateColor(x.st.rate)}">${recPct(x.st.rate)}</b></td><td>${anPp(x.st.rate - all.rate)}</td></tr>`).join('')}
         </tbody></table></div><div class="an-sub">평균 ${recPct(all.rate)} (${all.n}판)</div>`;
     };
+    const petTable = (list, side, persp) => {         // 펫은 이미지 입력 판(9라운드~)에만 있음
+      const L = list.filter(r => r[side + '_pet']), all = recWL(L, persp), rows = recPets(L, side, persp);
+      if (!rows.length) return '<div class="gw-desc">펫 정보가 있는 판이 없습니다.</div>';
+      return `<div class="an-tbl-wrap"><table class="an-tbl"><thead><tr><th>펫</th><th>판</th><th>${persp === 'defense' ? '막음' : '공격 성공'}</th><th>평균 대비</th></tr></thead><tbody>
+        ${rows.map(x => `<tr${x.st.n < AN_MIN ? ' style="opacity:.55"' : ''}><td><div class="an-h">${heroAvatar(x.pet)}${esc(x.pet)}</div></td><td>${x.st.n}</td><td><b style="color:${recRateColor(x.st.rate)}">${recPct(x.st.rate)}</b></td><td>${anPp(x.st.rate - all.rate)}</td></tr>`).join('')}
+        </tbody></table></div><div class="an-sub">펫 정보 있는 ${all.n}판 · 평균 ${recPct(all.rate)}</div>`;
+    };
     const tg = `<div class="gw-toggle">${[['ours', '우리 길드'], ['enemy', '상대 길드'], ['all', '두 길드 전체']].map(([v, l]) => `<button type="button" class="gw-toggle-btn${who === v ? ' active' : ''}" data-anwho="${v}">${l}</button>`).join('')}</div>`;
-    return anSec('hero', '5. 영웅 영향력', `그 영웅이 덱에 있을 때 성공률 · ${AN_MIN}판 이상만 · 많이 쓴 순`,
-      tg + `<div class="an-two"><div><div class="an-lab">공격에 쓴 영웅</div>${table(attL, 'attack', 'attack')}</div><div><div class="an-lab">방어에 쓴 영웅</div>${table(defL, 'defense', 'defense')}</div></div>`);
+    return anSec('hero', '5. 영웅·펫 영향력', `그 영웅(펫)이 덱에 있을 때 성공률 · ${AN_MIN}판 이상만 · 많이 쓴 순`,
+      tg + `<div class="an-two"><div><div class="an-lab">공격에 쓴 영웅</div>${table(attL, 'attack', 'attack')}</div><div><div class="an-lab">방어에 쓴 영웅</div>${table(defL, 'defense', 'defense')}</div></div>`
+      + `<div class="an-two" style="margin-top:12px;"><div><div class="an-lab">공격 펫</div>${petTable(attL, 'attack', 'attack')}</div><div><div class="an-lab">방어 펫</div>${petTable(defL, 'defense', 'defense')}</div></div>`);
   }
   // 5) 영웅 상성 (공격 영웅 X vs 방어 영웅 Y)
   function anMatchups(base) {
@@ -3383,6 +3395,16 @@ function initApp() {
     const w = list.filter(r => recOk(r, persp)).length;
     return { w, l: list.length - w, n: list.length, rate: list.length ? w / list.length : 0 };
   }
+  /* 펫 (이미지 입력 판만 있음): side='attack'|'defense' 쪽 펫별 판 수·성공률 → 많이 쓴 순 */
+  function recPets(list, side, persp) {
+    const m = {}; list.forEach(r => { const p = r[side + '_pet']; if (p) (m[p] = m[p] || []).push(r); });
+    return Object.entries(m).map(([pet, L]) => ({ pet, st: recWL(L, persp) })).sort((a, b) => b.st.n - a.st.n || b.st.rate - a.st.rate);
+  }
+  function petLine(list, side, persp, max = 3) {
+    const ps = recPets(list, side, persp);
+    return ps.length ? `<span class="rec-pets">펫 ${ps.slice(0, max).map(x => `<span class="rec-pet" title="${esc(x.pet)} ${x.st.n}판 · ${persp === 'defense' ? '막음' : '승률'} ${recPct(x.st.rate)}">${heroAvatar(x.pet)}${esc(x.pet)} ${x.st.n}<small style="color:${recRateColor(x.st.rate)}">(${recPct(x.st.rate)})</small></span>`).join('')}${ps.length > max ? ` 외 ${ps.length - max}` : ''}</span>` : '';
+  }
+  const petBr = (...a) => { const h = petLine(...a); return h ? '<br>' + h : ''; };
   function recWLHtml(s, persp) {
     return persp === 'defense' ? `<span class="rec-wl"><span class="w">막음 ${s.w}</span> · <span class="l">뚫림 ${s.l}</span></span>`
       : `<span class="rec-wl"><span class="w">${s.w}승</span> <span class="l">${s.l}패</span></span>`;
@@ -3554,6 +3576,7 @@ function initApp() {
     return `<div class="rec-game"><span class="rec-res ${ok ? 'win' : 'lose'}">${lab}</span><span>${esc(r.date || '')}</span>
       ${r.round ? `<span>${esc(r.round)}</span>` : ''}<span>${r.ours === 'attack' ? '우리 공격' : r.ours === 'defense' ? '우리 방어' : ''}</span>
       <span>${r.source === 'video' ? '영상' : '직접 입력'}</span>
+      ${r.attack_pet || r.defense_pet ? `<span class="rec-pet" title="공격 펫 → 방어 펫">${r.attack_pet ? heroAvatar(r.attack_pet) + esc(r.attack_pet) : '?'} → ${r.defense_pet ? heroAvatar(r.defense_pet) + esc(r.defense_pet) : '?'}</span>` : ''}
       ${me && (me === r.created_by || me === 'admin') ? `<button data-del="${esc(r.id)}">삭제</button>` : ''}</div>`;
   }
   /* 공략(공격 가이드)에서 이 방어덱 × 공격 조합 카드 찾기 */
@@ -3587,7 +3610,8 @@ function initApp() {
         <div class="rec-dpos">${recPosHtml(pos) || g.heroes.map(h => `<span class="gw-hero">${heroAvatar(h)}${esc(h)}</span>`).join('')}</div>
         <div><div class="gw-detail-label">${esc(ctx.title)}</div>
         <div class="gw-detail-title" style="margin-bottom:4px;">${esc(g.heroes.join(' · '))}</div>
-        <div class="rec-dstat"><b>${g.stat.n}</b>판 · ${word} <b style="color:${recRateColor(g.stat.rate)}">${recPct(g.stat.rate)}</b> · ${recWLHtml(g.stat, P)} · ${esc(ctx.other)} <b>${opps.length}</b>종 ${D || P === 'defense' ? recBadge(g.stat, ctx) : ''}</div></div>
+        <div class="rec-dstat"><b>${g.stat.n}</b>판 · ${word} <b style="color:${recRateColor(g.stat.rate)}">${recPct(g.stat.rate)}</b> · ${recWLHtml(g.stat, P)} · ${esc(ctx.other)} <b>${opps.length}</b>종 ${D || P === 'defense' ? recBadge(g.stat, ctx) : ''}</div>
+        ${petLine(g.list, D ? 'defense' : 'attack', P, 5) ? `<div class="rec-dstat" style="margin-top:4px;">${petLine(g.list, D ? 'defense' : 'attack', P, 5)}</div>` : ''}</div>
       </div>
       <div class="gw-section-title" style="align-items:center;">${esc(ctx.other)}
         <div class="gw-toggle" style="margin:0;">${[['wilson', P === 'defense' ? '잘 막은 순' : '추천순'], ['games', '많이 나온 순'], ['rate', P === 'defense' ? '자주 뚫린 순' : '승률순']].map(([k, l]) => `<button type="button" class="gw-toggle-btn${recOppSort === k ? ' active' : ''}" data-oppsort="${k}">${l}</button>`).join('')}</div></div>
@@ -3596,7 +3620,7 @@ function initApp() {
           <div class="gw-rank${rankClass(i + 1)}">${i + 1}</div>
           ${avatarRow(o.heroes, 'lg')}
           <div class="rec-opp-main"><div class="gw-counter-name">${esc(o.heroes.join(' · '))}</div>
-            <div class="rec-opp-tags">${recPosHtml(o.pos, true)}${o.guide ? `<button type="button" class="rec-guide-btn" data-guide="${esc(o.key)}">공략 ▾</button>` : ''}</div></div>
+            <div class="rec-opp-tags">${recPosHtml(o.pos, true)}${petLine(o.list, other, P, 2)}${o.guide ? `<button type="button" class="rec-guide-btn" data-guide="${esc(o.key)}">공략 ▾</button>` : ''}</div></div>
           <div class="rec-opp-wl"><div class="rec-wl" style="font-size:15px;font-weight:700;">${P === 'defense' ? `막음 ${o.stat.w} · 뚫림 ${o.stat.l}` : `${o.stat.w}승 ${o.stat.l}패`}</div>
             <div style="color:var(--text-dim);font-size:12px;">${word} <b style="color:${recRateColor(o.stat.rate)}">${recPct(o.stat.rate)}</b></div></div>
         </div>
@@ -3982,7 +4006,8 @@ function initApp() {
       const flip = (r, o) => o === 'defense' ? (r === 'win' ? 'lose' : 'win') : r;
       const records = ready.map(b => { const o = b.ours || ours;     // 여러 파일 입력은 판마다 공격/방어·라운드·키를 갖고 있음
         return { attack: b.att.map(iconHero), defense: b.def.map(iconHero), result: flip(b.result, o), ours: o, round: b.round != null ? b.round : round, vkey: b.vkey || `${fileKey}|${Math.round(b.t * 10)}`,
-          attack_pos: b.att.every(ic => ic.line) ? b.att.map(ic => ic.line) : [], defense_pos: b.def.every(ic => ic.line) ? b.def.map(ic => ic.line) : [] }; });
+          attack_pos: b.att.every(ic => ic.line) ? b.att.map(ic => ic.line) : [], defense_pos: b.def.every(ic => ic.line) ? b.def.map(ic => ic.line) : [],
+          attack_pet: (b.pets || [])[0] || '', defense_pet: (b.pets || [])[1] || '' }; });
       const res = await fetch('/gw-records', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, records, source: 'video' }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || '저장 실패');
@@ -4044,7 +4069,8 @@ function initApp() {
         const ic = { vec: GwVideo.dequantize(r.vec), thumb: r.img, line, col, group: G, sample: G.icons };
         const m = GwVideo.identify(ic.vec, lib); ic.hero = m && !m.weak ? m.hero : null;
         if (!ic.hero) G.members.push(ic); return ic; };
-      return { t: b.t, result: b.result, unsure: b.unsure != null ? b.unsure : b.src !== 'ocr', use: true, idx: i, att: b.att.map(mk), def: b.def.map(mk) };
+      const pets = (b.pets || []).map(gi => ((p.pet_groups || [])[gi] || {}).name || '');     // [공격 펫, 방어 펫] (이미지 입력)
+      return { t: b.t, result: b.result, unsure: b.unsure != null ? b.unsure : b.src !== 'ocr', use: true, idx: i, att: b.att.map(mk), def: b.def.map(mk), pets };
     });
     const live = groups.filter(g => g.members.length);
     live.forEach(g => { if (g.guess && getHeroAliasMap()[g.guess]) g.hero = g.guess; });

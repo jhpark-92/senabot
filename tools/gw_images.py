@@ -22,7 +22,7 @@ os.makedirs(f'{W}/js', exist_ok=True)
 with open(f'{W}/js/gw_video.js', 'w') as f:
     f.write(open(JS).read() if JS else subprocess.run(['git', 'show', f'{REF}:static/gw_video.js'], capture_output=True, text=True, check=True).stdout)
 # 펫 사전 {펫 이름: [특징 벡터(양자화)]} — 없으면 빈 사전 (펫은 묶음으로만 내보냄)
-pets = subprocess.run(['git', 'show', f'{REF}:static/gw_pets.json'], capture_output=True, text=True)
+pets = subprocess.run(['git', 'show', f'{REF}:tools/gw_pets.json'], capture_output=True, text=True)
 json.dump(json.loads(pets.stdout) if pets.returncode == 0 else {}, open(f'{W}/js/pets.json', 'w'), ensure_ascii=False)
 with urllib.request.urlopen(SITE + '/gw-icons', timeout=30) as r:
     lib = [{'hero': x['hero'], 'vec': json.loads(x['vec']) if isinstance(x['vec'], str) else x['vec']} for x in json.load(r)['icons']]

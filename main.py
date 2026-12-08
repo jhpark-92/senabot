@@ -1117,6 +1117,8 @@ class GwRecordIn(BaseModel):
     defense_pos: list[str] = []
     ours: str = ""                # 우리 길드 쪽: "attack"(우리 공격 기록) / "defense"(우리 방어 기록) / ""(모름)
     round: str = ""               # 라운드 이름 (예: 8라운드)
+    attack_pet: str = ""          # 공격 쪽 펫 (이미지 입력)
+    defense_pet: str = ""
 
 class GwRecordsCreate(BaseModel):
     records: list[GwRecordIn]
@@ -1178,6 +1180,9 @@ def add_gw_records(body: GwRecordsCreate):
             rec["ours"] = r.ours
         if r.round.strip():
             rec["round"] = r.round.strip()[:30]
+        for key, pet in (("attack_pet", r.attack_pet), ("defense_pet", r.defense_pet)):
+            if pet.strip():
+                rec[key] = pet.strip()[:20]
         if r.vkey:
             rec["vkey"] = r.vkey
             have.add(r.vkey)
@@ -2328,6 +2333,46 @@ async def start_apply_gw_names_seed():
         await asyncio.to_thread(apply_gw_names_seed)
     except Exception as e:
         print(f"[닉네임 반영 실패] {e}")
+    try:
+        await asyncio.to_thread(apply_gw_pets_seed)
+    except Exception as e:
+        print(f"[펫 반영 실패] {e}")
+
+
+def apply_gw_pets_seed() -> None:
+    """저장소의 gw_pets_seed.json({vkey: [공격 펫, 방어 펫]}, Mac 이미지 분석 결과)을 전적에 채움.
+    파일 내용이 바뀌었을 때 한 번만, 펫이 비어 있는 판만."""
+    try:
+        raw = open("gw_pets_seed.json", "rb").read()
+    except FileNotFoundError:
+        return
+    digest = hashlib.sha256(raw).hexdigest()
+    mark = path("gw_pets_seed_applied.txt")
+    try:
+        if open(mark, encoding="utf-8").read().strip() == digest:
+            return
+    except FileNotFoundError:
+        pass
+    seed = json.loads(raw.decode("utf-8"))
+    data = load_gw_records()
+    n = 0
+    for r in data:
+        pets = seed.get(r.get("vkey") or "")
+        if not pets:
+            continue
+        hit = False
+        for key, pet in zip(("attack_pet", "defense_pet"), pets):
+            if pet and not r.get(key):
+                r[key] = str(pet)[:20]
+                hit = True
+        n += hit
+    if n:
+        make_backup("pre", "gwpets")
+        save_gw_records(data)
+        add_activity_log("save", "admin", f"길드전 펫 반영(이미지 분석): {n}판")
+    with open(mark, "w", encoding="utf-8") as f:
+        f.write(digest)
+    print(f"[펫] 전적 {n}판에 펫 반영")
 
 
 @app.on_event("startup")
