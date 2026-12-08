@@ -1029,7 +1029,7 @@
         </div>
         <select id="anRound" class="rec-sel" title="라운드"></select>
       </div>
-      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="recdef">추천 방어덱</button><button type="button" class="an-chip" data-go="hero">영웅·펫 영향력</button><button type="button" class="an-chip" data-go="match">영웅 상성</button><button type="button" class="an-chip" data-go="pos">배치 비교</button><button type="button" class="an-chip" data-go="gap">길드 간 차이</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="rank">길드원 순위</button><button type="button" class="an-chip" data-go="member" id="anMemberChip">길드원별</button></div>
+      <div class="an-nav" id="anNav"><button type="button" class="an-chip" data-go="sum">라운드 요약</button><button type="button" class="an-chip" data-go="counter">추천 공격덱</button><button type="button" class="an-chip" data-go="ourdef">우리 방어덱</button><button type="button" class="an-chip" data-go="recdef">추천 방어덱</button><button type="button" class="an-chip" data-go="gap">길드 간 차이</button><button type="button" class="an-chip" data-go="guide">가이드 점검</button><button type="button" class="an-chip" data-go="rank">길드원 순위</button><button type="button" class="an-chip" data-go="member" id="anMemberChip">길드원별</button></div>
       <div id="anBody"></div>
     </section>
 
@@ -1116,7 +1116,7 @@
       </div>
       <div class="site-card" id="siteRoster">
         <h3 class="admin-section-title">2. 길드원 명단</h3>
-        <div class="gw-desc">전적 닉네임으로 자동 관리됩니다: 우리 쪽에 처음 나온 이름은 자동 추가, 최근 라운드에 혼자 빠진 사람은 자동 '탈퇴'(다시 나오면 복귀). 닉네임을 바꾼 것 같은 사람(빠진 사람과 새로 나온 사람의 영웅이 비슷)은 아래에 추천이 뜨니 '합치기'만 누르세요. 상태를 직접 고르면 '고정'되어 자동으로 안 바뀝니다. 분석의 '10. 길드원 순위'는 활동 중인 길드원만 보여줍니다. 명단은 서버에만 저장됩니다.</div>
+        <div class="gw-desc">전적 닉네임으로 자동 관리됩니다: 우리 쪽에 처음 나온 이름은 자동 추가, 최근 라운드에 혼자 빠진 사람은 자동 '탈퇴'(다시 나오면 복귀). 닉네임을 바꾼 것 같은 사람(빠진 사람과 새로 나온 사람의 영웅이 비슷)은 아래에 추천이 뜨니 '합치기'만 누르세요. 상태를 직접 고르면 '고정'되어 자동으로 안 바뀝니다. 분석의 '7. 길드원 순위'는 활동 중인 길드원만 보여줍니다. 명단은 서버에만 저장됩니다.</div>
         <div id="rosterBox"></div>
       </div>
       <div class="site-card" id="siteBulk">
@@ -3096,7 +3096,7 @@ function initApp() {
     sel.innerHTML = `<option value="">전체 라운드</option>` + rs.map(r => `<option value="${esc(r)}"${r === anRound ? ' selected' : ''}>${esc(r)}</option>`).join('');
     const base = anBase();
     document.getElementById('anBody').innerHTML = !base.length ? '<div class="empty-state">전적 기록이 없습니다.</div>' : [
-      anSummary(rs), anCounters(base), anOurDefense(base), anRecDefense(base), anHeroes(base), anMatchups(base), anPositions(base), anGuildGap(base), anGuide(base), anRanking(), getAuth().username === 'admin' ? anMembers(base) : '',
+      anSummary(rs), anCounters(base), anOurDefense(base), anRecDefense(base), /* 영웅·펫 영향력·영웅 상성·배치 비교는 화면에서 숨김: anHeroes(base), anMatchups(base), anPositions(base), */ anGuildGap(base), anGuide(base), anRanking(), getAuth().username === 'admin' ? anMembers(base) : '',
     ].join('');
     const mc = document.getElementById('anMemberChip'); if (mc) mc.hidden = getAuth().username !== 'admin';     // 길드원별은 관리자만
     document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
@@ -3298,7 +3298,7 @@ function initApp() {
       });
       return html.length ? anList(html, 5) : `<div class="gw-desc">양쪽 다 ${MIN}판 이상 쓰고 15%p 이상 차이 나는 덱이 없습니다.</div>`;
     };
-    return anSec('gap', '8. 같은 덱 길드 간 차이', `같은 덱인데 우리와 상대 성공률이 15%p 이상 다른 경우 · 양쪽 다 ${MIN}판 이상 · 차이가 뚜렷한 순(판 수 반영)`,
+    return anSec('gap', '5. 같은 덱 길드 간 차이', `같은 덱인데 우리와 상대 성공률이 15%p 이상 다른 경우 · 양쪽 다 ${MIN}판 이상 · 차이가 뚜렷한 순(판 수 반영)`,
       `<div class="an-lab">공격덱 (공격 성공률)</div>${block('attack')}<div class="an-lab" style="margin-top:14px;">방어덱 (막음 비율)</div>${block('defense')}`);
   }
   // 7) 가이드 점검
@@ -3324,7 +3324,7 @@ function initApp() {
     checked.sort((a, b) => (a.st.n >= AN_MIN && a.st.rate < 0.5 ? 0 : 1) - (b.st.n >= AN_MIN && b.st.rate < 0.5 ? 0 : 1) || b.st.n - a.st.n);
     cand.sort((a, b) => recWilson(b.st.w, b.st.n) - recWilson(a.st.w, a.st.n));
     const nMiss = ourAtt.filter(r => !gk.has(deckKey(r.defense))).length;
-    return anSec('guide', '9. 가이드 점검', '공격 가이드와 실제 전적 비교',
+    return anSec('guide', '6. 가이드 점검', '공격 가이드와 실제 전적 비교',
       `<div class="an-lab">가이드에 없는 상대 방어덱 — 우리 공격 ${ourAtt.length}판 중 ${nMiss}판 (가이드 추가 후보)</div>${missing.length ? anList(missing, 6) : '<div class="gw-desc">없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드 추천 공격덱의 실전 성적 (두 길드 전체 판)</div>${checked.length ? anList(checked.map(x => x.html), 6) : '<div class="gw-desc">가이드 추천 조합으로 싸운 판이 없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드에 없는데 실전에서 잘 이긴 조합 (${AN_MIN}판 이상 · 70% 이상)</div>${cand.length ? anList(cand.map(x => x.html), 6) : '<div class="gw-desc">없습니다.</div>'}`);
@@ -3343,7 +3343,7 @@ function initApp() {
         ${g.items.map(f => `<div class="an-fight">${rd(f)}<span class="an-vs">상대</span>${avatarRow(f.attack)}${mark(f.ok, true)}</div>`).join('')}`; }).join('')}</div>`;
     const col = (rows, card) => rows && rows.length ? `<div class="an-rank-col">${rows.map(card).join('')}</div>` : '<div class="gw-desc">닉네임이 있는 전적이 아직 없습니다.</div>';
     const tbl = (rows, def) => col(rows, def ? defCard : attCard);
-    return anSec('rank', '10. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
+    return anSec('rank', '7. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
       !anRank ? '<div class="gw-desc">로그인한 회원만 볼 수 있습니다.</div>'
         : `<div class="an-rank"><div><div class="an-lab">공격 성공률 TOP 5</div>${tbl(anRank.attack)}</div><div><div class="an-lab">방어 성공률 TOP 5 <small style="font-weight:400">(상대 공격을 막은 비율)</small></div>${tbl(anRank.defense, true)}</div></div>`);
   }
@@ -3353,7 +3353,7 @@ function initApp() {
     const upload = username ? `<div class="an-upload"><label class="ce-mini-btn" style="cursor:pointer;">닉네임 파일 올리기<input type="file" id="anNamesFile" accept=".json" hidden></label>
       <span class="gw-desc" style="margin:0;">Mac에서 만든 data/길드전/길드전_닉네임.json · 닉네임은 서버에만 저장되고 관리자만 봅니다</span><span class="save-status ok" id="anNamesSt">${esc(anNamesMsg)}</span></div>` : '';
     const named = base.filter(r => anNames[r.vkey]);
-    if (!named.length) return anSec('member', '11. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
+    if (!named.length) return anSec('member', '8. 길드원별', username ? '닉네임이 있는 판만' : '로그인하면 볼 수 있음',
       `<div class="gw-desc">${username ? '이 라운드 전적에는 닉네임이 아직 없습니다.' : '로그인한 회원만 볼 수 있습니다.'}</div>${upload}`);
     // 우리 길드원별: 어떤 공격덱으로 어떤 방어덱을 잡으러 갔는지(덱은 한 번씩만 쓰므로 한 판씩) + 승패. 방어는 막음/뚫림 수만
     const m = {};
@@ -3375,7 +3375,7 @@ function initApp() {
       return `<div class="an-fight"><span class="an-rd">${esc(String(r.round || '').replace('라운드', 'R'))}</span>${avatarRow(r.attack)}<span class="an-vs">→</span>${avatarRow(r.defense)}<b class="${win ? 'w' : 'l'}">${win ? '승' : '패'}</b></div>`; };
     const card = x => `<div class="an-mem"><div class="an-mem-h"><b>${esc(x.n)}${leftSet.has(x.n) ? ' <span class="gw-badge">탈퇴</span>' : (anRoster.length && !canon[x.n] ? ' <span class="gw-badge" title="사이트 관리 > 길드원 명단에 없는 이름(잘못 읽힌 이름일 수 있음)">명단 없음</span>' : '')}</b><span>공격 ${recWLHtml(x.a, 'attack')}</span>${x.d.n ? `<span>방어 ${recWLHtml(x.d, 'defense')}</span>` : ''}</div>
       ${x.o.att.slice().sort(byTime).map(fight).join('') || '<div class="gw-desc">공격 기록 없음</div>'}</div>`;
-    return anSec('member', '11. 길드원별 (관리자)', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
+    return anSec('member', '8. 길드원별 (관리자)', `우리 길드원 ${rows.length}명 · 공격덱 → 상대 방어덱`,
       `<div class="an-mems">${rows.map(card).join('')}</div>${upload}`);
   }
   document.getElementById('anRound').addEventListener('change', async e => { anRound = e.target.value; renderAnalysis(); await anLoadRank(); renderAnalysis(); });
