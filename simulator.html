@@ -291,8 +291,12 @@ function defaultMember(name){
   const A = hasAwakening(name);
   const tpl = { Attacker:{atk:4500, def:1450, hp:8800, cc:90, cd:250, wc:20}, Hybrid:{atk:4400, def:1500, hp:9400, cc:90, cd:240, wc:25},
     Magic:{atk:4500, def:1400, hp:8600, cc:90, cd:250, wc:20}, Supporter:{atk:2800, def:2000, hp:10500, cc:20, cd:150, wc:5}, Defender:{atk:2500, def:2600, hp:12500, cc:15, cd:150, wc:5} }[t] || {atk:4000, def:1500, hp:9000, cc:50, cd:200, wc:10};
-  const base = Math.round((raw.stats.attack || 1300) * (A ? 1.1156 : 1));
-  return { name, awakened:A, guess:true, stats:Object.assign({ amp:16, du:70, dr:0, block:0, base, bdef: raw.stats.defense || 600, speed: raw.stats.speed || 0, weakMult:130 }, tpl), rings:['revive','immortal'] };
+  // 각성 기초 스탯 배율: 공격형은 파이(1500→1712, 571→668), 만능형은 아일린·쥬다스(1306→1457, 659→728) 실측값. 다른 타입은 아직 자료가 없어 만능형 배율을 씀
+  const AWK = { Attacker:{ atk:1712/1500, def:668/571 }, Hybrid:{ atk:1457/1306, def:728/659 } };
+  const awk = A ? (AWK[t] || AWK.Hybrid) : { atk:1, def:1 };
+  const base = Math.round((raw.stats.attack || 1300) * awk.atk);
+  const bdef = Math.round((raw.stats.defense || 600) * awk.def);
+  return { name, awakened:A, guess:true, stats:Object.assign({ amp:16, du:70, dr:0, block:0, base, bdef, speed: raw.stats.speed || 0, weakMult:130 }, tpl), rings:['revive','immortal'] };
 }
 
 // ---------- 이미지 ----------

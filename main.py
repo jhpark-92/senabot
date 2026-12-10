@@ -114,6 +114,14 @@ def merge_hero_seed():
         if hero.get("raw") and cur.get("raw") != hero["raw"]:
             cur["raw"] = hero["raw"]
             changed = True
+        # 예전에 '기타' 칸에 들어간 각성 스킬을 '각성' 칸으로 옮김 (사이트에서 고친 설명은 그대로 둠)
+        awaken_names = {s.get("name") for s in hero.get("skills", []) if s.get("slot") == "각성"}
+        for s in cur.get("skills") or []:
+            if s.get("slot") == "기타" and s.get("name") in awaken_names:
+                s["slot"] = "각성"
+                if (s.get("desc") or "").startswith("(각성 스킬)\n"):
+                    s["desc"] = s["desc"][len("(각성 스킬)\n"):]
+                changed = True
         if "senareview" in (cur.get("notes") or ""):   # 예전에 붙인 출처 메모 제거
             cur["notes"] = hero.get("notes", "")
             changed = True
