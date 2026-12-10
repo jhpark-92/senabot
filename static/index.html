@@ -711,6 +711,34 @@
   @media (max-width: 768px) {
     #noticeContentInput { min-height: 160px; }
   }
+
+  /* ===== 모바일 정렬 보정 (좁은 칸에서 글자가 한두 글자씩 끊기던 곳) ===== */
+  @media (max-width: 768px) {
+    /* 공격 가이드 카운터 카드·전적 상대 덱 줄: 1줄 = 순위·영웅·(승패/펼침), 2줄 = 이름·태그 전체 폭 */
+    .gw-counter-head, .rec-opp { flex-wrap: wrap; row-gap: 6px; }
+    .gw-counter-head .gw-counter-main, .rec-opp .rec-opp-main { order: 3; flex: 1 1 100%; }
+    .gw-counter-head .gw-caret, .rec-opp .rec-opp-wl { order: 2; margin-left: auto; }
+    .rec-opp .rec-opp-tags .rec-pos, .gw-counter-head .gw-tag { white-space: nowrap; }
+    .rec-opp-wl .rec-wl { white-space: nowrap; }
+    /* 구성 보드가 칸 밖으로 밀려 잘리던 문제 */
+    .gc-comp { grid-template-columns: minmax(0, 1fr); }
+    /* 정렬·보기 전환 버튼: 버튼 안에서 줄바꿈 대신 버튼째로 다음 줄 */
+    .gw-toggle { flex-wrap: wrap; max-width: 100%; }
+    .gw-toggle-btn { white-space: nowrap; padding: 8px 12px; }
+    /* 전적 요약 카드: 2칸 격자로 맞춤 */
+    .rec-cards { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .rec-card { min-width: 0; }
+    .rec-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    /* 섹션 제목 옆 설명은 제목 아래 줄로 */
+    .gw-section-title { flex-wrap: wrap; gap: 4px 10px; }
+    .gw-section-title > span { flex: 1 1 100%; }
+    /* 분석: 덱 칩의 승률·승패가 쪼개지지 않게 */
+    .an-mini { flex-wrap: wrap; max-width: 100%; }
+    .an-rate, .an-mini .rec-pet { white-space: nowrap; }
+    .an-combo .an-mini { width: 100%; }
+    /* 공지 목록: 제목 아래에 날짜 */
+    .notice-list-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -844,7 +872,7 @@
           <div id="guideListItems" class="gw-list"></div>
         </div>
         <div class="gw-detail-card" id="guideDetail">
-          <div class="detail-empty">왼쪽에서 덱을 선택하세요</div>
+          <div class="detail-empty">목록에서 덱을 선택하세요</div>
         </div>
       </div>
     </section>
@@ -860,7 +888,7 @@
           <div id="editListItems" class="gw-list"></div>
         </div>
         <div class="gw-detail-card" id="editDetail">
-          <div class="detail-empty">왼쪽에서 수정할 덱을 선택하세요</div>
+          <div class="detail-empty">목록에서 수정할 덱을 선택하세요</div>
         </div>
       </div>
     </section>
@@ -895,7 +923,7 @@
           <div id="heroListItems" class="gw-list"></div>
         </div>
         <div class="gw-detail-card" id="heroDetail">
-          <div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>
+          <div class="detail-empty">목록에서 영웅을 선택하세요</div>
         </div>
       </div>
     </section>
@@ -921,7 +949,7 @@
           <div id="brCatList" class="gw-list"></div>
         </div>
         <div class="gw-detail-card" id="brDetail">
-          <div class="detail-empty">왼쪽에서 분류를 선택하세요</div>
+          <div class="detail-empty">목록에서 분류를 선택하세요</div>
         </div>
       </div>
     </section>
@@ -937,7 +965,7 @@
           <div id="defenseListItems"></div>
         </div>
         <div class="detail-panel" id="defenseDetail">
-          <div class="detail-empty">위/왼쪽에서 덱을 선택하세요</div>
+          <div class="detail-empty">목록에서 덱을 선택하세요</div>
         </div>
       </div>
     </section>
@@ -1017,7 +1045,7 @@
           <div class="gw-list-head"><span id="recListTitle">방어덱</span><span id="recListCount" style="color:var(--text-dim);font-weight:400;font-size:12.5px;"></span></div>
           <div id="recList" class="gw-list"></div>
         </div>
-        <div class="gw-detail-card" id="recDetail"><div class="detail-empty">왼쪽에서 덱을 선택하세요</div></div>
+        <div class="gw-detail-card" id="recDetail"><div class="detail-empty">목록에서 덱을 선택하세요</div></div>
       </div>
     </section>
 
@@ -1055,7 +1083,7 @@
       <div class="split">
         <div class="deck-list" id="raidList-강림"></div>
         <div class="detail-panel" id="raidDetail-강림">
-          <div class="detail-empty">왼쪽에서 보스를 선택하세요</div>
+          <div class="detail-empty">목록에서 보스를 선택하세요</div>
         </div>
       </div>
     </section>
@@ -1065,7 +1093,7 @@
       <div class="split">
         <div class="deck-list" id="raidList-돌발레이드"></div>
         <div class="detail-panel" id="raidDetail-돌발레이드">
-          <div class="detail-empty">왼쪽에서 보스를 선택하세요</div>
+          <div class="detail-empty">목록에서 보스를 선택하세요</div>
         </div>
       </div>
     </section>
@@ -2078,7 +2106,7 @@ function initApp() {
     const sel = gwSelected[gwMode];
     if (gwMode === 'defense' && sel && guideDataCache[sel]) renderGuideDetail(sel);
     else if (gwMode === 'attack' && sel && window._gwAttackGroups[sel]) renderAttackDetail(window._gwAttackGroups[sel]);
-    else document.getElementById('guideDetail').innerHTML = '<div class="detail-empty">왼쪽에서 선택하세요</div>';
+    else document.getElementById('guideDetail').innerHTML = '<div class="detail-empty">목록에서 선택하세요</div>';
   }));
 
   /* -------------------- 4-1-2. 공격 가이드 수정 (카운터 카드 편집) -------------------- */
@@ -2390,7 +2418,7 @@ function initApp() {
       if (!res.ok) throw new Error();
       delete guideDataCache[deckName];
       renderEditList();
-      document.getElementById('editDetail').innerHTML = '<div class="detail-empty">왼쪽에서 수정할 덱을 선택하세요</div>';
+      document.getElementById('editDetail').innerHTML = '<div class="detail-empty">목록에서 수정할 덱을 선택하세요</div>';
     } catch (e) {
       alert('삭제에 실패했습니다.');
     }
@@ -2668,7 +2696,7 @@ function initApp() {
       document.getElementById('saveStatus'), h.image ? [h.image] : []);
     document.getElementById('hf-import').addEventListener('change', e => importHeroScreens(e.target, name));
     document.getElementById('hf-save').addEventListener('click', () => saveHero(name));
-    document.getElementById('hf-cancel').addEventListener('click', () => isNew ? (document.getElementById('heroDetail').innerHTML = '<div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>') : renderHeroDetail(name));
+    document.getElementById('hf-cancel').addEventListener('click', () => isNew ? (document.getElementById('heroDetail').innerHTML = '<div class="detail-empty">목록에서 영웅을 선택하세요</div>') : renderHeroDetail(name));
     if (!isNew) document.getElementById('hf-delete').addEventListener('click', () => deleteHero(name));
   }
 
@@ -2752,7 +2780,7 @@ function initApp() {
     delete heroDataCache[name];
     heroSelected = null;
     renderHeroList();
-    document.getElementById('heroDetail').innerHTML = '<div class="detail-empty">왼쪽에서 영웅을 선택하세요</div>';
+    document.getElementById('heroDetail').innerHTML = '<div class="detail-empty">목록에서 영웅을 선택하세요</div>';
   }
 
   document.getElementById('newHeroBtn').addEventListener('click', () => renderHeroForm(null));
@@ -2973,7 +3001,7 @@ function initApp() {
       if (!res.ok) throw new Error();
       delete defenseDataCache[deckName];
       renderDefenseList();
-      document.getElementById('defenseDetail').innerHTML = '<div class="detail-empty">위/왼쪽에서 덱을 선택하세요</div>';
+      document.getElementById('defenseDetail').innerHTML = '<div class="detail-empty">목록에서 덱을 선택하세요</div>';
     } catch (e) {
       alert('삭제에 실패했습니다.');
     }
@@ -3644,7 +3672,7 @@ function initApp() {
   let recOppSort = 'wilson';
   function renderRecordDetail(g, ctx) {
     const el = document.getElementById('recDetail');
-    if (!g) { el.innerHTML = '<div class="detail-empty">왼쪽에서 조합을 선택하세요</div>'; return; }
+    if (!g) { el.innerHTML = '<div class="detail-empty">목록에서 조합을 선택하세요</div>'; return; }
     const D = ctx.mode === 'defense', P = ctx.persp, word = recRateWord(ctx);
     const other = D ? 'attack' : 'defense';
     const map = {};
