@@ -738,6 +738,28 @@
     .an-combo .an-mini { width: 100%; }
     /* 공지 목록: 제목 아래에 날짜 */
     .notice-list-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+    /* 관리자 화면 표 → 카드 (줄 하나 = 카드 하나, 칸마다 '머리글 : 값') */
+    .adm-cards table, .adm-cards tbody { display: block; width: 100%; border: none; }
+    .adm-cards thead { display: none; }
+    .adm-cards tbody tr { display: block; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+    .adm-cards tbody td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 0 !important; border: none !important;
+      border-bottom: 1px dashed var(--border) !important; white-space: normal !important; text-align: right !important; min-height: 0; }
+    .adm-cards tbody td:last-child { border-bottom: none !important; }
+    .adm-cards tbody td::before { content: attr(data-label); color: var(--text-dim); font-size: 12px; font-weight: 600; text-align: left; flex-shrink: 0; max-width: 45%; }
+    .adm-cards tbody td[data-label=""]::before { content: none; }
+    .adm-cards tbody td[data-label=""] { justify-content: flex-end; }
+    .adm-cards tbody td[data-label=""]:first-child { justify-content: flex-start; }   /* 맨 앞 선택 칸(체크박스)은 카드 왼쪽 위 */
+    .adm-cards tbody td[colspan] { justify-content: center; text-align: center !important; }
+    .adm-cards tbody td:first-child:not([data-label=""]) { justify-content: flex-start; text-align: left !important; font-size: 14px; padding-bottom: 7px !important; }
+    .adm-cards tbody td:first-child:not([data-label=""])::before { content: none; }
+    .adm-cards tbody td > input, .adm-cards tbody td > select, .adm-cards tbody td > textarea { flex: 1; min-width: 0; max-width: 62%; }
+    .adm-cards tbody td > * { min-width: 0; }
+    .adm-cards .um-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    /* 계정별 스탯 칸: '1번 칸 · 영웅' 한 줄, 스탯·반지는 아래 줄 */
+    .adm-cards td.cd-slot { flex-wrap: wrap; justify-content: flex-start; text-align: left !important; row-gap: 2px; }
+    .adm-cards td.cd-slot .cd-hero { flex: 1 1 auto; margin-bottom: 0; }
+    .adm-cards td.cd-slot .cd-st { flex: 1 1 100%; font-size: 12px; color: var(--text-dim); }
+    .adm-cards td.cd-empty { justify-content: space-between; }
   }
 </style>
 </head>
@@ -5047,6 +5069,21 @@ function initApp() {
       status.className = 'save-status err';
     }
   });
+
+  /* 관리자 화면 표: 모바일에서 카드로 보이도록 칸마다 머리글 이름(data-label)을 붙임 (CSS는 .adm-cards) */
+  (function () {
+    const label = root => root.querySelectorAll('table').forEach(t => {
+      const hs = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+        if (!td.hasAttribute('data-label')) td.setAttribute('data-label', td.colSpan > 1 ? '' : (hs[i] || ''));
+      }));
+    });
+    ['view-admin', 'view-site', 'view-calcdata', 'view-activitylog'].forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      el.classList.add('adm-cards'); label(el);
+      new MutationObserver(() => label(el)).observe(el, { childList: true, subtree: true });
+    });
+  })();
 </script>
 
 </body>
