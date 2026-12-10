@@ -502,6 +502,7 @@
   .hero-portrait.ph { display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; color: #fff; }
   .hs-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; margin-bottom: 10px; }
   .hs-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .hs-icon { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; }
   .hs-slot { font-size: 11px; font-weight: 700; color: #1a1a1a; background: var(--gold); border-radius: 5px; padding: 2px 7px; }
   .hs-slot.passive { background: #7aa7d8; }
   .hs-slot.awaken { background: #c58be0; }
@@ -2560,9 +2561,19 @@ function initApp() {
   function renderHeroDetail(name) {
     const h = heroDataCache[name];
     const detail = document.getElementById('heroDetail');
-    const portrait = h.image
-      ? `<img class="hero-portrait" src="${esc(h.image)}" alt="${esc(name)}">`
-      : `<div class="hero-portrait ph" style="background:hsl(${heroHue(name)},45%,38%)">${esc(name.charAt(0))}</div>`;
+    const art = heroArtCache[name] || heroArtCache[String(name).replace(/\s/g, '')] || {};
+    const mainImg = h.image || art.thumb || art.awakened_thumb || '';
+    const awkImg = !h.image && art.thumb && art.awakened_thumb ? art.awakened_thumb : '';
+    const portrait = (mainImg
+      ? `<img class="hero-portrait" src="${esc(mainImg)}" alt="${esc(name)}">`
+      : `<div class="hero-portrait ph" style="background:hsl(${heroHue(name)},45%,38%)">${esc(name.charAt(0))}</div>`)
+      + (awkImg ? `<img class="hero-portrait" src="${esc(awkImg)}" alt="${esc(name)} 각성" title="각성">` : '');
+    const SLOT_ICON = { '기본 공격': '0', '1스킬(아래)': '1', '2스킬(위)': '2', '패시브': 'P', '각성': '3', '기타': '3' };
+    const icons = skillIconCache[name] || [];
+    const skillIcon = s => {
+      const ic = icons.find(x => x.name === s.name && !/a$/.test(x.slot)) || icons.find(x => x.slot === SLOT_ICON[s.slot]);
+      return ic ? `<img class="hs-icon" src="${esc(ic.img)}" alt="">` : '';
+    };
     const tags = [h.kind === 'pet' ? '펫' : '영웅', h.grade, h.type].filter(Boolean).map(t => `<span class="gw-tag">${esc(t)}</span>`).join('');
     const { asDefense, asCounter } = decksWithHero(name);
     const deckChips = list => list.map(d => `<span class="chip hero-deck-chip" data-deck="${esc(d)}">${esc(d)}</span>`).join('');
@@ -2573,7 +2584,7 @@ function initApp() {
       ${(h.aliases || []).length ? `<div class="gw-meta">줄임말: ${h.aliases.map(esc).join(', ')}</div>` : ''}
       <div class="gw-section-title">스킬 <span>${h.updated_at ? `최근 수정 ${esc(h.updated_at)} · ${esc(h.updated_by)}` : ''}</span></div>
       ${(h.skills || []).length ? h.skills.map(s => `<div class="hs-card">
-          <div class="hs-top"><span class="hs-slot${slotClass(s.slot)}">${esc(s.slot || '스킬')}</span>
+          <div class="hs-top">${skillIcon(s)}<span class="hs-slot${slotClass(s.slot)}">${esc(s.slot || '스킬')}</span>
             <span class="hs-name">${esc(s.name)}</span>
             <span class="hs-meta">${[s.cooldown ? `쿨타임 ${s.cooldown}` : '', s.target].filter(Boolean).map(esc).join(' · ')}</span></div>
           ${s.desc ? `<div class="hs-desc">${esc(s.desc)}</div>` : ''}
