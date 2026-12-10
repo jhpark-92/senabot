@@ -85,6 +85,7 @@ def merge_hero_seed():
     Volume에 이미 파일이 있으면 위의 복사가 건너뛰어지므로, 배포마다 여기서 채운다.
     - Volume에 없는 영웅·펫은 추가
     - 스킬이 비어 있으면 저장소 스킬로 채움
+    - 저장소 skills_rev가 더 크면 스킬을 저장소 값으로 덮어씀 (패치 반영)
     - 수치 데이터(raw)는 저장소 값으로 갱신
     - 사이트에서 직접 고친 스킬·칭호·사진·메모는 유지, 줄임말은 합침
     """
@@ -104,6 +105,11 @@ def merge_hero_seed():
             continue
         if not cur.get("skills") and hero.get("skills"):
             cur["skills"] = hero["skills"]
+            changed = True
+        elif hero.get("skills") and int(hero.get("skills_rev") or 0) > int(cur.get("skills_rev") or 0):
+            # 게임 패치로 스킬이 바뀐 영웅: 저장소에서 skills_rev를 올리면 한 번 덮어씀
+            cur["skills"] = hero["skills"]
+            cur["skills_rev"] = hero["skills_rev"]
             changed = True
         if hero.get("raw") and cur.get("raw") != hero["raw"]:
             cur["raw"] = hero["raw"]
@@ -2154,6 +2160,8 @@ def upsert_hero(hero_name: str, body: HeroUpsert):
             after["raw"] = before["raw"]
         else:
             after.pop("raw", None)
+    if before and before.get("skills_rev"):
+        after["skills_rev"] = before["skills_rev"]   # 다음 배포에서 사이트 수정분이 덮이지 않게 유지
     after["updated_by"] = body.username
     after["updated_at"] = now_kst()
     heroes[name] = after
