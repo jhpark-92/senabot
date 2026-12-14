@@ -712,6 +712,16 @@
     #noticeContentInput { min-height: 160px; }
   }
 
+  /* ===== 검색창 지우기(×) 버튼 ===== */
+  .sclr { position: relative; display: inline-block; max-width: 100%; vertical-align: middle; }
+  .sclr.full { display: block; width: 100%; }
+  .sclr.full > input { width: 100%; box-sizing: border-box; }
+  .sclr > input { padding-right: 32px !important; }
+  .sclr-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; border: none;
+    background: var(--panel-hover); color: var(--text-dim); font-size: 15px; line-height: 22px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .sclr-btn:hover { color: var(--gold); }
+  .sclr > input:placeholder-shown ~ .sclr-btn { display: none; }
+
   /* ===== 모바일 정렬 보정 (좁은 칸에서 글자가 한두 글자씩 끊기던 곳) ===== */
   @media (max-width: 768px) {
     /* 공격 가이드 카운터 카드·전적 상대 덱 줄: 1줄 = 순위·영웅·(승패/펼침), 2줄 = 이름·태그 전체 폭 */
@@ -5069,6 +5079,35 @@ function initApp() {
       status.className = 'save-status err';
     }
   });
+
+  /* 검색창 오른쪽 × 버튼: 누르면 검색어를 한 번에 지움 (다시 그려지는 검색창도 자동으로 붙음, CSS는 .sclr) */
+  (function () {
+    const SEL = '#guideSearch, #editSearch, #heroSearch, #brSearch, #defenseSearch, #recSearch, #umQ, #logQ, #recIconQ';
+    const attach = inp => {
+      if (inp.dataset.sclr || !inp.parentElement) return;
+      inp.dataset.sclr = '1';
+      // 칸 폭을 꽉 채우는 입력칸인지: 보이면 실제 폭으로, 숨은 화면이면 CSS(폭 %, 세로 flex 안)로 판단
+      const cs = getComputedStyle(inp), ps = getComputedStyle(inp.parentElement);
+      const full = inp.offsetWidth ? inp.offsetWidth >= inp.parentElement.clientWidth - 30
+        : cs.width.endsWith('%') || (ps.display === 'flex' && ps.flexDirection === 'column');
+      const wrap = document.createElement('span');
+      wrap.className = 'sclr' + (full ? ' full' : '');
+      inp.parentElement.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'sclr-btn'; btn.title = '검색어 지우기'; btn.setAttribute('aria-label', '검색어 지우기'); btn.textContent = '×';
+      btn.addEventListener('mousedown', e => e.preventDefault());     // 입력칸 포커스 유지
+      btn.addEventListener('click', () => {
+        const cur = wrap.querySelector('input'); if (!cur) return;
+        cur.value = '';
+        cur.dispatchEvent(new Event('input', { bubbles: true })); cur.dispatchEvent(new Event('change', { bubbles: true }));
+        const now = document.getElementById(cur.id) || cur; now.focus();      // 다시 그려졌으면 새 입력칸에 포커스
+      });
+      wrap.appendChild(btn);
+    };
+    const scan = () => document.querySelectorAll(SEL).forEach(attach);
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  })();
 
   /* 관리자 화면 표: 모바일에서 카드로 보이도록 칸마다 머리글 이름(data-label)을 붙임 (CSS는 .adm-cards) */
   (function () {
