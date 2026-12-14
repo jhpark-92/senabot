@@ -2343,12 +2343,60 @@ def apply_gw_names_seed() -> None:
     print(f"[닉네임] 파일 반영 {n}판 · 전체 {len(data)}판")
 
 
+def apply_gw_roster_renames() -> None:
+    """저장소의 gw_roster_renames_seed.json([{"old": 예전 닉네임, "new": 지금 닉네임}])을 길드원 명단에 한 번씩 반영.
+    관리자 화면의 '합치기'와 같음: 예전 닉네임(과 그 사람의 예전 닉네임들)을 지금 닉네임의 '예전 닉네임'으로 옮김."""
+    try:
+        with open("gw_roster_renames_seed.json", "r", encoding="utf-8") as f:
+            seed = json.load(f)
+    except FileNotFoundError:
+        return
+    mark = path("gw_roster_renames_applied.json")
+    try:
+        with open(mark, "r", encoding="utf-8") as f:
+            done = set(json.load(f))
+    except (FileNotFoundError, json.JSONDecodeError):
+        done = set()
+    todo = [r for r in seed if f"{r['old']}->{r['new']}" not in done]
+    if not todo:
+        return
+    roster = sync_gw_roster()
+    members = roster.setdefault("members", [])
+    for r in todo:
+        old, new = r["old"].strip(), r["new"].strip()
+        a = next((m for m in members if m["name"] == old or old in m.get("aliases", [])), None)
+        b = next((m for m in members if m["name"] == new), None)
+        if a is None and b is None:
+            continue                       # 아직 두 이름 다 명단에 없음 → 다음 배포 때 다시
+        if a is not None and a is not b:
+            if b is None:                  # 지금 닉네임이 아직 명단에 없으면 예전 사람의 이름을 바꿈
+                a["aliases"] = [x for x in dict.fromkeys([*a.get("aliases", []), a["name"]]) if x != new]
+                a["name"] = new
+            else:
+                b["aliases"] = [x for x in dict.fromkeys([*b.get("aliases", []), a["name"], *a.get("aliases", [])]) if x != new]
+                if a.get("joined") and (not b.get("joined") or a["joined"] < b["joined"]):
+                    b["joined"] = a["joined"]
+                if a.get("note") and not b.get("note"):
+                    b["note"] = a["note"]
+                members.remove(a)
+        done.add(f"{old}->{new}")
+        print(f"[길드원 명단] 닉네임 변경 반영: {old} → {new}")
+    write_json(path("gw_roster.json"), {**roster, "members": members, "updated_at": now_kst(), "updated_by": "admin"}, indent=1)
+    sync_gw_roster()
+    write_json(mark, sorted(done))
+    add_activity_log("admin", "admin", "길드원 닉네임 변경 반영: " + ", ".join(f"{r['old']}→{r['new']}" for r in todo))
+
+
 @app.on_event("startup")
 async def start_apply_gw_names_seed():
     try:
         await asyncio.to_thread(apply_gw_names_seed)
     except Exception as e:
         print(f"[닉네임 반영 실패] {e}")
+    try:
+        await asyncio.to_thread(apply_gw_roster_renames)
+    except Exception as e:
+        print(f"[닉네임 변경 반영 실패] {e}")
     try:
         await asyncio.to_thread(apply_gw_pets_seed)
     except Exception as e:
