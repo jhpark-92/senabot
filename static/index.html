@@ -4059,7 +4059,7 @@ function initApp() {
     const left = groups.filter(g => !g.hero).length;
     const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
     const mmss = (t, b) => (b && b.ours ? (b.ours === 'defense' ? '방 ' : '공 ') : '') + (recVid.images || (b && b.img) ? `#${t}` : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`);   // 이미지는 이미지 번호, 여러 파일이면 공/방 표시
-    const deck = (ic3, cls) => `<div class="deck ${cls}"><div class="ics">${ic3.map(ic => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')}">`).join('')}</div>
+    const deck = (ic3, cls, bi) => `<div class="deck ${cls}"><div class="ics">${ic3.map((ic, k) => `<img class="rec-icon" src="${ic.thumb || ''}" title="${esc(iconHero(ic) || '?')} · 눌러서 이 판의 이 칸만 이름 고치기" data-fix="${bi},${cls},${k}" style="cursor:pointer;">`).join('')}</div>
       <div class="nm ${ic3.every(iconHero) ? '' : 'q'}" title="${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}">${ic3.map(ic => esc(iconHero(ic) || '?')).join(' · ')}</div></div>`;
     out.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-top:10px;"><button type="button" class="rec-x" id="recVideoClose" style="padding:6px 14px;">목록 닫기 ✕</button></div>${groups.length ? `<div class="gw-section-title">처음 보는 아이콘 <span>${groups.length - left}/${groups.length} 완료 · 영웅 이름이나 줄임말 입력</span></div>
       <div class="rec-unk">${groups.map((g, k) => `<div class="rec-unk-item ${g.hero ? 'done' : ''}">
@@ -4070,7 +4070,7 @@ function initApp() {
       <div>${battles.length ? `<div class="rec-vb head"><span></span><span>${recVid.images ? '번호' : '시각'}</span>`+'<span>공격덱</span><span></span><span>방어덱</span><span style="text-align:right">결과 (우리 길드원 기준)</span></div>' : ''}${battles.map((b, i) => `<div class="rec-vb ${b.use ? '' : 'off'}">
         <input type="checkbox" data-use="${i}" ${b.use ? 'checked' : ''}>
         <span class="tm" style="color:var(--text-dim)" title="${esc((b.round || '') + (b.names ? ` · ${b.names.att || '?'} → ${b.names.def || '?'}` : ''))}">${mmss(b.t, b)}</span>
-        ${deck(b.att, 'att')}<span class="vs">VS</span>${deck(b.def, 'def')}
+        ${deck(b.att, 'att', i)}<span class="vs">VS</span>${deck(b.def, 'def', i)}
         <div class="res">${b.unsure && !b.fixed ? `<span title="목록에서 같은 판을 확실히 찾지 못했습니다. 승패를 확인해 주세요." style="color:#f0b95c;font-size:11px;font-weight:700;white-space:nowrap;">${b.result ? '확인' : '승패 선택'}</span>` : ''}
         <div class="rec-wlbtn"><button type="button" class="win ${b.result === 'win' ? 'on' : ''}" data-wl="${i}" data-r="win">승</button><button type="button" class="lose ${b.result === 'lose' ? 'on' : ''}" data-wl="${i}" data-r="lose">패</button></div></div>
       </div>`).join('') || '<div class="detail-empty" style="padding:16px;">리플레이 화면을 찾지 못했습니다. 전투 기록에서 판마다 ▶를 눌러 덱이 보이게 녹화했는지 확인하세요.</div>'}</div>
@@ -4085,6 +4085,15 @@ function initApp() {
       renderRecVideo();
     }));
     out.querySelectorAll('[data-use]').forEach(c => c.addEventListener('change', () => { battles[+c.dataset.use].use = c.checked; renderRecVideo(); }));
+    // 판 줄의 아이콘을 누르면 그 판 그 칸의 영웅만 바꿈 (서로 다른 영웅이 한 묶음으로 잘못 묶였을 때)
+    out.querySelectorAll('[data-fix]').forEach(im => im.addEventListener('click', () => {
+      const [bi, side, k] = im.dataset.fix.split(','), ic = battles[+bi][side][+k];
+      const v = prompt('이 판의 이 칸 영웅 이름 (이 칸만 바뀝니다)', iconHero(ic) || '');
+      if (v == null || !v.trim()) return;
+      const h = recHeroOne(v);
+      if (!h) { alert(`"${v}" 영웅을 찾지 못했습니다. 도감 이름으로 입력해주세요.`); return; }
+      ic.hero = h; ic.fixed = true; renderRecVideo();
+    }));
     out.querySelectorAll('[data-wl]').forEach(bt => bt.addEventListener('click', () => { const b = battles[+bt.dataset.wl]; b.result = bt.dataset.r; b.fixed = true; renderRecVideo(); }));
     const sv = document.getElementById('recVideoSave');
     if (sv) sv.addEventListener('click', recVideoSave);
@@ -4101,7 +4110,16 @@ function initApp() {
     const { battles, groups, fileKey } = recVid;
     const ready = battles.filter(b => b.use && [...b.att, ...b.def].every(iconHero) && b.result);
     const bad = ready.find(b => new Set(b.att.map(iconHero)).size !== 3 || new Set(b.def.map(iconHero)).size !== 3);
-    if (bad) { st.textContent = `${Math.floor(bad.t / 60)}:${String(Math.floor(bad.t % 60)).padStart(2, '0')} 판: 한 덱에 같은 영웅이 두 번 들어갔습니다. 아이콘 이름을 확인하세요.`; return; }
+    if (bad) {
+      // 이미지는 번호(#64), 영상은 시각(1:04)으로 알려주고, 그 판 줄을 빨갛게 표시해 바로 보이게
+      const lbl = (recVid.images || bad.img) ? `#${bad.t}번` : `${Math.floor(bad.t / 60)}:${String(Math.floor(bad.t % 60)).padStart(2, '0')}`;
+      const dup = [bad.att, bad.def].map(d => d.map(iconHero)).find(h => new Set(h).size !== 3);
+      const same = dup ? dup.filter((h, k) => dup.indexOf(h) !== k)[0] : '';
+      st.textContent = `${lbl} 판: 한 덱에 '${same}'이(가) 두 번 들어갔습니다. 빨갛게 표시한 판에서 잘못된 아이콘을 눌러 그 칸 영웅 이름을 고치세요.`;
+      const row = document.querySelectorAll('#recVideoOut .rec-vb:not(.head)')[battles.indexOf(bad)];
+      if (row) { row.style.outline = '2px solid #e05555'; row.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return;
+    }
     try {
       // 새로 이름 붙인 아이콘을 사전에 (묶음마다 최대 3개)
       const icons = [];
@@ -4110,7 +4128,7 @@ function initApp() {
       if (icons.length) {
         const r = await fetch('/gw-icons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, icons }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || '아이콘 저장 실패');
-        groups.forEach(g => { if (g.hero) g.members.forEach(ic => { ic.hero = g.hero; }); });
+        groups.forEach(g => { if (g.hero) g.members.forEach(ic => { if (!ic.fixed) ic.hero = g.hero; }); });
       }
       // 화면의 WIN/LOSE는 우리 길드원 기준 → 저장은 공격 기준 (우리 방어 기록이면 뒤집음)
       const ours = document.getElementById('recVidOurs').value, round = document.getElementById('recVidRound').value.trim();
