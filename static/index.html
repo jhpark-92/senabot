@@ -3407,7 +3407,7 @@ function initApp() {
        <div class="an-lab" style="margin-top:14px;">가이드 추천 공격덱의 실전 성적 (두 길드 전체 판)</div>${checked.length ? anList(checked.map(x => x.html), 6) : '<div class="gw-desc">가이드 추천 조합으로 싸운 판이 없습니다.</div>'}
        <div class="an-lab" style="margin-top:14px;">가이드에 없는데 실전에서 잘 이긴 조합 (${AN_MIN}판 이상 · 70% 이상)</div>${cand.length ? anList(cand.map(x => x.html), 6) : '<div class="gw-desc">없습니다.</div>'}`);
   }
-  // 8) 길드원 순위: 공격·방어 성공률 상위 5명 (모든 회원)
+  // 8) 길드원 순위: 공격·방어 승수 상위 5명, 같으면 성공률 순 (모든 회원)
   function anRanking() {
     const rd = f => `<span class="an-rd">${esc(String(f.round || '').replace('라운드', 'R'))}</span>`;
     const mark = (ok, def) => `<b class="${ok ? 'w' : 'l'}">${def ? (ok ? '막음' : '뚫림') : (ok ? '승' : '패')}</b>`;
@@ -3421,9 +3421,9 @@ function initApp() {
         ${g.items.map(f => `<div class="an-fight">${rd(f)}<span class="an-vs">상대</span>${avatarRow(f.attack)}${mark(f.ok, true)}</div>`).join('')}`; }).join('')}</div>`;
     const col = (rows, card) => rows && rows.length ? `<div class="an-rank-col">${rows.map(card).join('')}</div>` : '<div class="gw-desc">닉네임이 있는 전적이 아직 없습니다.</div>';
     const tbl = (rows, def) => col(rows, def ? defCard : attCard);
-    return anSec('rank', '7. 길드원 순위', '공격·방어 성공률 상위 5명 · 3판 이상',
+    return anSec('rank', '7. 길드원 순위', '승수 많은 순 · 같으면 성공률 순 · 3판 이상',
       !anRank ? '<div class="gw-desc">로그인한 회원만 볼 수 있습니다.</div>'
-        : `<div class="an-rank"><div><div class="an-lab">공격 성공률 TOP 5</div>${tbl(anRank.attack)}</div><div><div class="an-lab">방어 성공률 TOP 5 <small style="font-weight:400">(상대 공격을 막은 비율)</small></div>${tbl(anRank.defense, true)}</div></div>`);
+        : `<div class="an-rank"><div><div class="an-lab">공격 승수 TOP 5</div>${tbl(anRank.attack)}</div><div><div class="an-lab">방어 TOP 5 <small style="font-weight:400">(상대 공격을 막은 횟수 순)</small></div>${tbl(anRank.defense, true)}</div></div>`);
   }
   // 9) 길드원별 (관리자만. 닉네임: 서버 gw_names.json, 판 vkey로 연결)
   function anMembers(base) {

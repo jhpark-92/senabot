@@ -1254,7 +1254,7 @@ class GwRankIn(BaseModel):
 
 @app.post("/gw-ranking")
 def gw_ranking(body: GwRankIn):
-    """길드원 공격·방어 성공률 상위 5명(3판 이상). 닉네임 전체는 관리자만 보므로 순위만 따로. 로그인한 회원."""
+    """길드원 공격·방어 상위 5명(3판 이상, 승수 많은 순 → 같으면 성공률 순). 닉네임 전체는 관리자만 보므로 순위만 따로. 로그인한 회원."""
     check_login(body.username, body.password)
     names = load_gw_names()
     sync_gw_roster()
@@ -1285,7 +1285,7 @@ def gw_ranking(body: GwRankIn):
             if len(fs) >= 3:
                 fs.sort(key=lambda f: (int("".join(c for c in f["round"] if c.isdigit()) or 0), f["t"]))
                 rows.append({"name": k, "w": w, "l": len(fs) - w, "n": len(fs), "rate": w / len(fs), "fights": fs})
-        rows.sort(key=lambda x: (-x["rate"], -x["n"], x["name"]))
+        rows.sort(key=lambda x: (-x["w"], -x["rate"], x["name"]))     # 판 수가 적은 사람이 성공률만으로 위에 오지 않게 승수 먼저
         return rows[:5]
     return {"attack": top(att), "defense": top(de)}
 
