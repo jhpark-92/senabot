@@ -3556,6 +3556,9 @@ function initApp() {
     const evalOf = new Map(all.map(x => [x.key, x]));
     const ourDef = base.filter(r => r.ours === 'defense');
     const gAvg = recWL(ourDef, 'defense');                  // 우리 길드 방어 평균 (상대 공격을 막은 비율)
+    const ourDeck = new Map(anGroup(ourDef, r => deckKey(r.defense)).map(g => [g.key, recWL(g.items, 'defense')]));
+    const KEEP_N = 10;                                      // 우리 길드가 10판 이상 쓰고 막음이 평균 이상이면 바꾸지 않음
+    const isKeep = c => { const o = ourDeck.get(c.key); return !!o && o.n >= KEEP_N && o.rate >= gAvg.rate; };
     // 보유 영웅: 라운드 선택과 관계없이 전체 전적에서 그 사람이 쓴 영웅
     const owned = {};
     (recCache || []).forEach(r => { if (!anNames[r.vkey] || !r.ours) return;
@@ -3575,10 +3578,11 @@ function initApp() {
       // 지금 덱 하나를 다른 덱으로 바꿨을 때(남는 덱과 영웅 안 겹침) 상대 T번 공격에 완파될 확률이 가장 많이 내려가는 경우
       const opts = [];
       cur.forEach((c, i) => {
+        if (isKeep(c)) return;
         const keep = new Set(cur.filter((_, j) => j !== i).flatMap(o => o.heroes));
         all.forEach(d => {
           const hs = d.items[0].defense;
-          if (d.st.n < 20 || curKeys.has(d.key) || hs.some(h => keep.has(h))) return;     // 전체 20판 미만 덱은 믿기 어려워 후보에서 뺌
+          if (d.st.n < 20 || d.st.rate < gAvg.rate || curKeys.has(d.key) || hs.some(h => keep.has(h))) return;     // 전체 20판 미만 · 전체 기간 막음이 평균 미만인 덱은 후보에서 뺌
           const fb = anFullBreak(cur.map((o, j) => j === i ? d.pb : pbOf(o)), T);
           if (fb < fbNow - 0.005) opts.push({ c, d, fb, miss: hs.filter(h => !own.has(h) && !c.heroes.includes(h)) });
         });
@@ -3590,21 +3594,22 @@ function initApp() {
       const ownBest = mine.find(o => !o.miss.length);
       if (ownBest && !sugg.includes(ownBest)) sugg.push(ownBest);     // 써 본 영웅만으로 되는 덱 하나는 꼭 보여 줌
       const fbTxt = v => `<b style="color:${recRateColor(1 - v)}">${recPct(v)}</b>`;
-      const deckLine = c => `<div class="an-coach-deck${c === weakest ? ' bad' : ''}"><div class="an-coach-top">${avatarRow(c.heroes)}<span>${esc(recDeckName(c.heroes))}</span>${c === weakest ? '<span class="gw-badge hard">바꿀 덱</span>' : ''}</div>
-        <div class="an-coach-stat"><span>내 기록: ${recWLHtml(c.me, 'defense')}</span>${gRate(c.ev)}</div></div>`;
+      const ourTxt = c => { const o = ourDeck.get(c.key); return o ? `<span>우리 길드 방어: 막음 <b style="color:${recRateColor(o.rate)}">${recPct(o.rate)}</b> (${o.w}/${o.n})</span>` : '<span>우리 길드 방어: 기록 없음</span>'; };
+      const deckLine = c => `<div class="an-coach-deck${c === weakest ? ' bad' : ''}"><div class="an-coach-top">${avatarRow(c.heroes)}<span>${esc(recDeckName(c.heroes))}</span>${c === weakest ? '<span class="gw-badge hard">바꿀 덱</span>' : isKeep(c) ? '<span class="gw-badge easy" title="우리 길드가 이 덱으로 평균 이상 막고 있음">유지</span>' : ''}</div>
+        <div class="an-coach-stat"><span>내 기록: ${recWLHtml(c.me, 'defense')}</span>${ourTxt(c)}${gRate(c.ev)}</div></div>`;
       const suggLine = y => `<div class="an-coach-deck good"><div class="an-coach-top">${avatarRow(y.d.items[0].defense)}<span>${esc(recDeckName(y.d.items[0].defense))}</span>${y.miss.length ? `<span class="gw-badge normal" title="전적에서 이 사람이 쓴 적 없는 영웅">보유 확인 필요: ${esc(y.miss.join(', '))}</span>` : '<span class="gw-badge easy">써 본 영웅만</span>'}</div>
-        <div class="an-coach-stat"><span>바꾸면 완파 확률 ${fbTxt(y.fb)} <span style="color:#74c48c">(${Math.round((fbNow - y.fb) * 100)}%p 낮아짐)</span></span>${gRate(y.d)}<span>전체 ${y.d.st.n}판</span></div></div>`;
+        <div class="an-coach-stat"><span>바꾸면 완파 확률 ${fbTxt(y.fb)} <span style="color:#74c48c">(${Math.round((fbNow - y.fb) * 100)}%p 낮아짐)</span></span>${gRate(y.d)}<span>전체 기간 막음 ${recPct(y.d.st.rate)} (${y.d.st.w}/${y.d.st.n})</span></div></div>`;
       const gap = Math.round((gAvg.rate - x.st.rate) * 100);
       return `<div class="an-coach"><div class="an-coach-h"><b>${esc(x.n)}</b><span>방어 ${recWLHtml(x.st, 'defense')} → <b style="font-size:13px;color:${recRateColor(x.st.rate)}">${recPct(x.st.rate)}</b> (길드 평균보다 ${gap}%p 낮음)</span></div>
         <div class="an-coach-step">① 지금 쓰는 방어덱 <small>${lastR}라운드 · 상대 ${T}번 공격에 완파될 확률</small> ${fbTxt(fbNow)}</div>${cur.map(deckLine).join('')}
         <div class="an-coach-step">② 바꿀 덱 대신 넣을 후보 <small>${weakest ? `'${esc(recDeckName(weakest.heroes))}' 자리에 · 완파 확률 낮은 순` : ''}</small></div>
-        ${sugg.length ? sugg.map(suggLine).join('') : '<div class="gw-desc">덱 하나만 바꿔서 완파 확률이 낮아지는 경우가 없습니다.</div>'}</div>`;
+        ${sugg.length ? sugg.map(suggLine).join('') : `<div class="gw-desc">${cur.every(isKeep) ? '지금 덱은 모두 우리 길드 방어 평균 이상이라 바꾸지 않아도 됩니다.' : '남은 덱과 영웅이 안 겹치면서 더 나은 덱이 없습니다.'} 덱 구성은 길드 평균 수준이라, 방어율이 낮은 건 덱보다 육성·스펙 등 다른 이유일 수 있습니다(확인 필요).</div>`}</div>`;
     };
     const help = `<div class="an-coach-help"><b>목표</b> · 상대가 이 사람 방어를 <b>${T}번 공격</b>해서 덱을 전부 뚫을(완파) 확률을 가장 많이 낮추는 <b>덱 1개 교체</b>를 찾습니다. 상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정<br>
       <b>대상</b> · 길드 방어 평균 <b>${recPct(gAvg.rate)}</b>(${gAvg.w}/${gAvg.n})보다 낮은 길드원(5판 이상, 낮은 순)<br>
-      <b>①</b> 최근 라운드에 세운 방어덱. <span style="color:#e07a70">빨간 테두리</span> = 바꾸면 완파 확률이 가장 많이 내려가는 <b>바꿀 덱</b><br>
-      <b>②</b> 바꿀 덱 대신 넣을 덱 (남은 덱과 영웅이 안 겹침, 전체 20판 이상), 바꾼 뒤 완파 확률 낮은 순<br>
-      <b>내 기록</b> = 이 사람이 그 덱으로 막은/뚫린 횟수 · <b>길드 전체 막음</b> = 두 길드 모든 판에서 막은 비율(최근 라운드 비중 큼) · <b>한 번에 뚫릴 확률</b> = 그 덱을 가장 잘 뚫는 공격덱이 왔을 때<br>
+      <b>①</b> 최근 라운드에 세운 방어덱. <span style="color:#e07a70">빨간 테두리</span> = 바꾸면 완파 확률이 가장 많이 내려가는 <b>바꿀 덱</b> · <b style="color:#74c48c">유지</b> = 우리 길드가 ${KEEP_N}판 이상 쓰고 평균(${recPct(gAvg.rate)}) 이상 막는 덱이라 바꾸지 않음<br>
+      <b>②</b> 바꿀 덱 대신 넣을 덱 (남은 덱과 영웅이 안 겹침, 두 길드 전체 20판 이상 · 전체 기간 막음 평균 이상), 바꾼 뒤 완파 확률 낮은 순<br>
+      <b>내 기록</b> = 이 사람이 그 덱으로 막은/뚫린 횟수 · <b>우리 길드 방어</b> = 우리 길드원 전체가 그 덱으로 막은 비율 · <b>길드 전체 막음</b> = 두 길드 모든 판에서 막은 비율(최근 라운드 비중 큼) · <b>한 번에 뚫릴 확률</b> = 그 덱을 가장 잘 뚫는 공격덱이 왔을 때<br>
       <b>써 본 영웅만</b> = 이 사람이 전적에서 써 본 영웅으로 만들 수 있음 · <b>보유 확인 필요</b> = 전적에 안 나온 영웅이 있어 실제 보유 여부를 물어봐야 함</div>`;
     return anSec('defcoach', '9. 방어 개선 (관리자)', '방어율이 길드 평균보다 낮은 사람에게 바꿀 방어덱 추천',
       help + (rows.length ? `<div class="an-coachs">${rows.slice(0, 6).map(card).join('')}</div>` + (rows.length > 6 ? `<div hidden><div class="an-coachs" style="margin-top:12px;">${rows.slice(6).map(card).join('')}</div></div><button type="button" class="ce-mini-btn an-morebtn" data-more="${rows.length - 6}" data-label="나머지 ${rows.length - 6}명 더 보기">나머지 ${rows.length - 6}명 더 보기</button>` : '') : '<div class="gw-desc">평균 미만인 길드원이 없습니다.</div>'));
