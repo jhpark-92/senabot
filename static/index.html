@@ -3290,7 +3290,7 @@ function initApp() {
     const wt = r => Math.pow(DECAY, rs.indexOf(rnum(r)));
     const wsum = (list, okOnly) => list.reduce((t, r) => t + (okOnly && !recOk(r, 'defense') ? 0 : wt(r)), 0);
     const recent = new Set(rs.slice(0, 2));
-    const avg = L.length ? wsum(L, true) / wsum(L) : 0, A = 5, MIN_W = 3;     // 판 수 적으면 평균 쪽으로 보정(A판만큼), 최근 반영 판 수 MIN_W 미만은 제외
+    const avg = L.length ? wsum(L, true) / wsum(L) : 0, A = 5, MIN_W = 3, REC_MIN = 10;     // 판 수 적으면 평균 쪽으로 보정(A판만큼), 최근 반영 판 수 MIN_W 미만은 제외
     const all = anGroup(L, r => deckKey(r.defense)).map(x => {
       const st = recWL(x.items, 'defense'), rec = recWL(x.items.filter(r => recent.has(rnum(r))), 'defense');
       const hard = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack') }))
@@ -3308,8 +3308,10 @@ function initApp() {
         const pr = (ww + 3 * (1 - score)) / (wn + 3);
         if (pr > pb) { pb = pr; pbBy = y.items[0].attack; }
       });
+      pb = Math.max(pb, 1 - st.rate);     // 전체 기간 뚫림 비율보다 낮게 잡지 않음(최근 판이 적어 좋아 보이는 덱 방지)
       return { ...x, st, rec, hard, weak, sw, sok, wrate: sw ? sok / sw : 0, score, pb, pbBy, ours: x.items.filter(r => r.ours === 'defense').length };
-    }).filter(x => x.st.n >= 5 && x.sw >= MIN_W).sort((a, b) => b.score - a.score || b.st.n - a.st.n);     // 최근에 거의 안 쓰인 덱은 빼고
+    }).filter(x => x.st.n >= 5 && x.sw >= MIN_W && x.items.filter(r => rs.slice(0, 3).includes(rnum(r))).length >= REC_MIN)     // 최근 3라운드에 REC_MIN판 이상 공격받아 본 덱만(천적을 알 수 있게)
+      .sort((a, b) => b.score - a.score || b.st.n - a.st.n);
     return { L, rs, rnum, wt, recent, avg, A, MIN_W, all };
   }
   function anRecDefense(base) {
@@ -3365,7 +3367,7 @@ function initApp() {
     const chip = x => { const st = anDefPick[x.key] || ''; return `<button type="button" class="an-pick ${st}" data-defpick="${esc(x.key)}" title="최근 반영 막음 ${recPct(x.wrate)} · 전체 ${x.st.w}/${x.st.n}판">${avatarRow(x.items[0].defense)}${st === 'need' ? '꼭' : st === 'ban' ? '뺌' : recPct(x.wrate)}</button>`; };
     const CHIPS = 12, picked = all.filter((x, i) => i >= CHIPS && anDefPick[x.key]);     // 뒤쪽 덱도 고른 건 앞에 보이게
     const front = all.slice(0, CHIPS).concat(picked), rest = all.filter(x => !front.includes(x));
-    return anSec('recdef', '4. 추천 방어덱', `조합은 상대 ${T}번 공격에 전부 뚫릴(완파) 확률이 낮은 순 · 덱마다 가장 잘 뚫는 공격덱이 온다고 계산 · 최근 라운드일수록 크게 반영(한 라운드 전마다 절반) · 최근 반영 ${MIN_W}판 미만인 덱은 제외 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
+    return anSec('recdef', '4. 추천 방어덱', `조합은 상대 ${T}번 공격에 전부 뚫릴(완파) 확률이 낮은 순 · 덱마다 가장 잘 뚫는 공격덱이 온다고 계산 · 최근 라운드일수록 크게 반영(한 라운드 전마다 절반) · 최근 3라운드에 10판 미만 공격받은 덱은 제외(천적을 모름) · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
       html.length ? `
         <div class="an-lab">조합에 쓸 덱 고르기 <small style="font-weight:400">누를 때마다 자동 → <span style="color:#74c48c">꼭 넣기</span> → <span style="color:#e07a70">빼기</span></small>${Object.keys(anDefPick).length ? ' <button type="button" class="ce-mini-btn" data-defreset>고른 것 초기화</button>' : ''}</div>
         <div class="an-picks">${front.map(chip).join('')}</div>${rest.length ? `<div class="an-picks" hidden>${rest.map(chip).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${rest.length}" data-label="덱 ${rest.length}개 더 보기">덱 ${rest.length}개 더 보기</button>` : ''}
@@ -3563,8 +3565,8 @@ function initApp() {
     const canon = {}, leftSet = new Set();
     anRoster.forEach(x => { canon[x.name] = x.name; (x.aliases || []).forEach(a => { canon[a] = x.name; }); if (x.status === 'left') leftSet.add(x.name); });
     const who = (r, side) => { const raw = (anNames[r.vkey] || {})[side]; return raw ? (canon[raw] || raw) : ''; };
-    const { L, all, rnum, avg } = anDefStats(base);
-    const T = anDefAtk, MAXD = 4;
+    const { L, all, rnum, avg, rs } = anDefStats(base);
+    const T = anDefAtk, MAXD = 4, REC_R = new Set(rs.slice(0, 3)), REC_N = 10;     // 새로 넣을 덱: 최근 3라운드에 10판 이상 쓰인 덱만(천적을 알 만큼 공격받아 본 덱)
     const evalOf = new Map(all.map(x => [x.key, x]));
     const ourDef = base.filter(r => r.ours === 'defense');
     const gAvg = recWL(ourDef, 'defense');                  // 우리 길드 방어 평균: 대상(길드원) 고르는 기준
@@ -3576,6 +3578,7 @@ function initApp() {
     // 한 번에 뚫릴 확률: 최근 반영 값과 전체 기간 뚫림 비율 중 큰 쪽(최근 판이 적어 좋아 보이는 덱을 막음)
     const pbKey = (key, ev) => { const o = allDeck.get(key); return Math.max(ev ? ev.pb : 1 - avg, o && o.n >= 5 ? 1 - o.rate : 0); };
     const pbOf = c => pbKey(c.key, c.ev);
+    const recentN = key => (deckRecs.get(key) || []).filter(r => REC_R.has(rnum(r))).length;
     // 보유 영웅: 라운드 선택과 관계없이 전체 전적에서 그 사람이 쓴 영웅
     const owned = {};
     (recCache || []).forEach(r => { if (!anNames[r.vkey] || !r.ours) return;
@@ -3596,7 +3599,7 @@ function initApp() {
       const fbNow = anFullBreak(cur.map(pbOf), T);
       // 추천 배치: 이 사람이 써 본 영웅으로 만들 수 있는 덱(두 길드 합쳐 20판 이상) + 지금 덱 중에서, 영웅 안 겹치게 골라 완파 확률이 가장 낮은 배치
       const pool = new Map(cur.map(c => [c.key, { key: c.key, heroes: c.heroes, pb: pbOf(c), cur: true }]));
-      all.forEach(d => { const hs = d.items[0].defense; if (!pool.has(d.key) && d.st.n >= 20 && d.st.rate >= 0.3 && hs.every(h => own.has(h))) pool.set(d.key, { key: d.key, heroes: hs, pb: pbKey(d.key, d), cur: false, d }); });
+      all.forEach(d => { const hs = d.items[0].defense; if (!pool.has(d.key) && d.st.n >= 20 && d.st.rate >= 0.3 && recentN(d.key) >= REC_N && hs.every(h => own.has(h))) pool.set(d.key, { key: d.key, heroes: hs, pb: pbKey(d.key, d), cur: false, d }); });
       const P = [...pool.values()];
       const bestPlan = k => {
         let best = null; const used = new Set(), pick = [];
@@ -3669,7 +3672,7 @@ function initApp() {
     };
     const help = `<details class="an-coach-help"><summary><b>보는 법</b> · 대상: 우리 길드 방어 평균 ${recPct(gAvg.rate)} 미만(5판 이상) · 상대 ${T}번 공격 기준</summary>
       <b>완파</b> = 상대가 ${T}번 공격해서 덱을 전부 뚫을 확률 (상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정, 낮을수록 좋음)<br>
-      <b>추천 배치</b> = 이 사람이 전적에서 써 본 영웅으로 만들 수 있는 덱(두 길드 합쳐 20판 이상)과 지금 덱 중에서, 영웅이 안 겹치게 골라 완파가 가장 낮은 배치. 3%p 이상 좋아질 때만, 비슷하면 지금 덱을 많이 남김<br>
+      <b>추천 배치</b> = 이 사람이 전적에서 써 본 영웅으로 만들 수 있는 덱(두 길드 합쳐 20판 이상, 최근 3라운드에 ${REC_N}판 이상 공격받아 본 덱)과 지금 덱 중에서, 영웅이 안 겹치게 골라 완파가 가장 낮은 배치. 3%p 이상 좋아질 때만, 비슷하면 지금 덱을 많이 남김<br>
       <b style="color:#e07a70">육성 점검</b> = 같은 덱으로 같은 상대를 만난 다른 판보다 1번 이상 덜 막음(3판 이상) · <b style="color:#e07a70">천적 주의</b> = 그 덱을 잘 뚫는 공격덱에 자주 뚫림<br>
       <b>막음</b> 막은 수/판 수 · <b>기대</b> = 같은 덱·같은 상대의 다른 판 기준 막음 수 · <b>전체</b> = 두 길드 모든 판 막음 비율 · 덱 상자에 마우스를 올리면 자세한 숫자</details>`;
     return anSec('defcoach', '9. 방어 개선 (관리자)', '방어율이 우리 길드 평균보다 낮은 사람에게 방어덱 교체·추가 추천',
