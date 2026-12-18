@@ -329,6 +329,9 @@
   .an-coach-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; }
   .an-coach-top .gw-ava { width: 26px; height: 26px; font-size: 10px; }
   .an-coach-top .gw-badge { margin-left: auto; }
+  .an-coach-diag { margin: 8px 0 2px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.5; }
+  .an-coach-lost { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+  .an-coach-lost .gw-ava { width: 22px; height: 22px; font-size: 9px; }
   .an-coach-stat { display: flex; flex-wrap: wrap; gap: 1px 12px; font-size: 11.5px; color: var(--text-dim); }
   .an-mem { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
   .an-mem-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; color: var(--text-dim); margin-bottom: 6px; }
@@ -3609,13 +3612,30 @@ function initApp() {
       const meLow = c => { const ot = others(c); return c.me.n >= 4 && ot && c.me.rate <= ot.rate - 0.15 ? ot : null; };
       const expOf = c => { const ot = others(c); return ot && c.me.n ? c.me.n * ot.rate : null; };     // 기대 막음 = 같은 덱 다른 판 막음 비율 × 내 판 수
       const meBelow = c => { const e = expOf(c); return e != null && c.me.n >= 3 && c.me.w <= e - 1 && !meLow(c); };
-      const deckLine = c => `<div class="an-coach-deck${c === weakest ? ' bad' : ''}"><div class="an-coach-top">${avatarRow(c.heroes)}<span>${esc(recDeckName(c.heroes))}</span>${c === weakest ? '<span class="gw-badge hard">바꿀 덱</span>' : isKeep(c) ? '<span class="gw-badge easy" title="두 길드 전체에서 이 덱이 평균 이상 막고 있음">유지</span>' : ''}${meLow(c) ? `<span class="gw-badge hard" style="margin-left:0" title="덱은 그대로 두고 육성·스펙·배치 확인 필요">이 사람만 잘 뚫림</span>` : meBelow(c) ? `<span class="gw-badge normal" style="margin-left:0" title="같은 덱 다른 판 기준 기대 막음보다 1번 이상 적음">기대보다 낮음</span>` : ''}</div>
-        <div class="an-coach-stat"><span>내 기록: ${recWLHtml(c.me, 'defense')}${c.me.n ? ` → <b style="color:${recRateColor(c.me.rate)}">${recPct(c.me.rate)}</b>` : ''}${meLow(c) ? ` <span style="color:#e07a70">(같은 덱 다른 판 ${recPct(meLow(c).rate)}보다 ${Math.round((meLow(c).rate - c.me.rate) * 100)}%p 낮음)</span>` : ''}</span>${expOf(c) != null ? `<span>기대 막음 ${expOf(c).toFixed(1)}번 → 실제 <b style="color:${c.me.w + 0.5 < expOf(c) ? '#e07a70' : '#74c48c'}">${c.me.w}번</b></span>` : ''}${allTxt(c.key)}${evTxt(c.ev)}</div></div>`;
+      const weakMe = c => meLow(c) || meBelow(c);
+      const myRecs = c => x.list.filter(r => deckKey(r.defense) === c.key);
+      // 이 사람 덱을 뚫은 공격덱: 같은 공격덱이 같은 방어덱의 다른 판(두 길드, 이 사람 판 제외)에선 얼마나 뚫었는지
+      const lostTo = c => { const mine = new Set(myRecs(c));
+        return anGroup(myRecs(c).filter(r => recOk(r, 'attack')), r => deckKey(r.attack)).map(g => {
+          const oth = L.filter(r => !mine.has(r) && deckKey(r.defense) === c.key && deckKey(r.attack) === g.key);
+          return { heroes: g.items[0].attack, n: g.items.length, oth: recWL(oth, 'attack') };
+        }).sort((a, b) => b.n - a.n).slice(0, 3); };
+      const lostLine = c => { const ls = lostTo(c); return ls.length ? `<div class="an-coach-stat" style="flex-direction:column;gap:2px;"><span>나를 뚫은 공격덱 (다른 판에선 이 공격덱이 몇 % 뚫었나)</span>${ls.map(l => `<span class="an-coach-lost">${avatarRow(l.heroes)} ${l.n}번 뚫림 · ${l.oth.n ? `다른 판 <b style="color:${l.oth.rate < 0.5 ? '#74c48c' : '#e07a70'}">${recPct(l.oth.rate)}</b> 뚫음 (${l.oth.w}/${l.oth.n})${l.oth.n >= 3 && l.oth.rate < 0.5 ? ' <b style="color:#74c48c">← 다른 사람은 주로 막음</b>' : ''}` : '다른 판 기록 없음'}</span>`).join('')}</div>` : ''; };
+      const deckLine = c => `<div class="an-coach-deck${c === weakest ? ' bad' : ''}"><div class="an-coach-top">${avatarRow(c.heroes)}<span>${esc(recDeckName(c.heroes))}</span>${c === weakest ? '<span class="gw-badge hard">바꿀 덱</span>' : isKeep(c) ? `<span class="gw-badge easy" title="두 길드 전체에서 이 덱이 평균 이상 막고 있음">${weakMe(c) ? '덱은 유지' : '유지'}</span>` : ''}${meLow(c) ? `<span class="gw-badge hard" style="margin-left:0" title="덱은 그대로 두고 육성·스펙·배치 확인 필요">이 사람만 잘 뚫림</span>` : meBelow(c) ? `<span class="gw-badge normal" style="margin-left:0" title="같은 덱 다른 판 기준 기대 막음보다 1번 이상 적음">기대보다 낮음</span>` : ''}</div>
+        <div class="an-coach-stat"><span>내 기록: ${recWLHtml(c.me, 'defense')}${c.me.n ? ` → <b style="color:${recRateColor(c.me.rate)}">${recPct(c.me.rate)}</b>` : ''}${meLow(c) ? ` <span style="color:#e07a70">(같은 덱 다른 판 ${recPct(meLow(c).rate)}보다 ${Math.round((meLow(c).rate - c.me.rate) * 100)}%p 낮음)</span>` : ''}</span>${expOf(c) != null ? `<span>기대 막음 ${expOf(c).toFixed(1)}번 → 실제 <b style="color:${c.me.w + 0.5 < expOf(c) ? '#e07a70' : '#74c48c'}">${c.me.w}번</b></span>` : ''}${allTxt(c.key)}${evTxt(c.ev)}</div>${weakMe(c) ? lostLine(c) : ''}</div>`;
       const suggLine = (y, verb) => `<div class="an-coach-deck good"><div class="an-coach-top">${avatarRow(y.d.items[0].defense)}<span>${esc(recDeckName(y.d.items[0].defense))}</span>${y.miss.length ? `<span class="gw-badge normal" title="전적에서 이 사람이 쓴 적 없는 영웅">보유 확인 필요: ${esc(y.miss.join(', '))}</span>` : '<span class="gw-badge easy">써 본 영웅만</span>'}</div>
         <div class="an-coach-stat"><span>${verb} 완파 확률 ${fbTxt(y.fb)} <span style="color:#74c48c">(${Math.round((fbNow - y.fb) * 100)}%p 낮아짐)</span></span>${allTxt(y.d.key)}${evTxt(y.d)}</div></div>`;
       const gap = Math.round((gAvg.rate - x.st.rate) * 100);
-      const noSwap = `<div class="gw-desc">${cur.every(isKeep) ? '지금 덱은 모두 두 길드 전체 방어 평균 이상이라 바꾸지 않아도 됩니다.' : '남은 덱과 영웅이 안 겹치면서 더 나은 덱이 없습니다.'}</div>`;
+      const issues = cur.filter(weakMe);
+      const diag = [];
+      if (issues.length) diag.push(`<div><span class="gw-badge hard">육성·스펙 점검</span> ${issues.map(c => `<b>${esc(recDeckName(c.heroes))}</b>`).join(', ')} · 같은 덱을 다른 사람이 쓸 때보다 덜 막음 → 덱보다 영웅 육성·장비·배치 확인</div>`);
+      if (weakest) diag.push(`<div><span class="gw-badge normal">덱 교체</span> <b>${esc(recDeckName(weakest.heroes))}</b> → <b>${esc(recDeckName(sugg[0].d.items[0].defense))}</b> · 완파 ${recPct(fbNow)} → ${recPct(sugg[0].fb)}</div>`);
+      if (addSugg.length) diag.push(`<div><span class="gw-badge easy">덱 추가</span> <b>${esc(recDeckName(addSugg[0].d.items[0].defense))}</b> · 완파 ${recPct(fbNow)} → ${recPct(addSugg[0].fb)}</div>`);
+      if (!diag.length) diag.push('<div>덱 구성·개인 기록 모두 뚜렷한 문제가 안 보입니다. 판 수가 적어 운일 수 있습니다(확인 필요).</div>');
+      const diagHtml = `<div class="an-coach-diag"><div class="an-coach-step" style="margin-top:0">진단</div>${diag.join('')}</div>`;
+      const noSwap = `<div class="gw-desc">${cur.every(isKeep) ? `지금 덱은 모두 두 길드 전체 방어 평균 이상이라 바꿀 덱이 없습니다.${issues.length ? ' 교체보다 위 진단의 육성·스펙 점검이 우선입니다.' : ''}` : '남은 덱과 영웅이 안 겹치면서 더 나은 덱이 없습니다.'}</div>`;
       return `<div class="an-coach"><div class="an-coach-h"><b>${esc(x.n)}</b><span>방어 ${recWLHtml(x.st, 'defense')} → <b style="font-size:13px;color:${recRateColor(x.st.rate)}">${recPct(x.st.rate)}</b> (우리 길드 평균보다 ${gap}%p 낮음)</span></div>
+        ${diagHtml}
         <div class="an-coach-step">① 지금 쓰는 방어덱 ${cur.length}개 <small>${lastR}라운드 · 상대 ${T}번 공격에 완파될 확률</small> ${fbTxt(fbNow)}</div>${cur.map(deckLine).join('')}
         <div class="an-coach-step">② 덱 1개 바꾸기 <small>${weakest ? `'${esc(recDeckName(weakest.heroes))}' 자리에 · 완파 확률 낮은 순` : ''}</small></div>
         ${sugg.length ? sugg.map(y => suggLine(y, '바꾸면')).join('') : noSwap}
@@ -3627,7 +3647,7 @@ function initApp() {
       <b>덱 평가 기준</b> · 우리·상대 길드 방어 기록 전부 (두 길드 전체 방어 평균 <b>${recPct(aAvg.rate)}</b>, ${aAvg.w}/${aAvg.n})<br>
       <b>①</b> 최근 라운드에 세운 방어덱 · <b style="color:#74c48c">유지</b> = 두 길드 합쳐 ${KEEP_N}판 이상, 전체 평균 이상 막는 덱이라 바꾸지 않음 · <span style="color:#e07a70">빨간 테두리</span> = 바꾸면 완파 확률이 가장 많이 내려가는 <b>바꿀 덱</b><br>
       <b>②</b> 바꿀 덱 자리에 넣을 덱 · <b>③</b> 덱이 ${MAXD}개 미만이면 하나 더 세울 덱 (둘 다 두 길드 합쳐 20판 이상 · 전체 평균 이상 막는 덱만, 남는 덱과 영웅 안 겹침)<br>
-      <b>내 기록</b> = 이 사람이 그 덱으로 막은/뚫린 횟수 · <b>기대 막음</b> = 같은 덱의 다른 판(두 길드, 이 사람 제외) 막음 비율 × 내 판 수 · <b style="color:#e07a70">이 사람만 잘 뚫림</b> = 4판 이상, 다른 판보다 15%p 이상 낮음 · <b style="color:var(--gold)">기대보다 낮음</b> = 3판 이상, 기대보다 1번 이상 적게 막음 (둘 다 덱보다 육성·스펙 확인)<br>
+      <b>내 기록</b> = 이 사람이 그 덱으로 막은/뚫린 횟수 · <b>기대 막음</b> = 같은 덱의 다른 판(두 길드, 이 사람 제외) 막음 비율 × 내 판 수 · <b style="color:#e07a70">이 사람만 잘 뚫림</b> = 4판 이상, 다른 판보다 15%p 이상 낮음 · <b style="color:var(--gold)">기대보다 낮음</b> = 3판 이상, 기대보다 1번 이상 적게 막음 (둘 다 덱보다 육성·스펙 확인, 나를 뚫은 공격덱을 다른 판과 비교해 보여 줌)<br>
       <b>두 길드 전체 방어</b> = 우리·상대 모든 판에서 그 덱이 막은 비율 · <b>최근 반영 막음 / 한 번에 뚫릴 확률</b> = 최근 라운드 비중을 크게 둔 값, 가장 잘 뚫는 공격덱이 왔을 때<br>
       <b>써 본 영웅만</b> = 이 사람이 전적에서 써 본 영웅으로 만들 수 있음 · <b>보유 확인 필요</b> = 전적에 안 나온 영웅이 있어 실제 보유 여부를 물어봐야 함</div>`;
     return anSec('defcoach', '9. 방어 개선 (관리자)', '방어율이 우리 길드 평균보다 낮은 사람에게 방어덱 교체·추가 추천',
