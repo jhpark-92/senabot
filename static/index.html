@@ -3175,7 +3175,7 @@ function initApp() {
     if (nf) nf.addEventListener('change', () => nf.files[0] && anUploadNames(nf.files[0], document.getElementById('anNamesSt')));
     document.querySelectorAll('#anBody [data-more]').forEach(b => b.addEventListener('click', () => {     // 펼치기 ↔ 접기
       const box = b.previousElementSibling, open = box.hidden;
-      box.hidden = !open; b.textContent = open ? '접기' : `나머지 ${b.dataset.more}개 더 보기`;
+      box.hidden = !open; b.textContent = open ? '접기' : (b.dataset.label || `나머지 ${b.dataset.more}개 더 보기`);
       if (!open) b.closest('.an-sec').scrollIntoView({ block: 'nearest' });
     }));
   }
@@ -3228,10 +3228,17 @@ function initApp() {
   function anRecDefense(base) {
     const L = base.filter(r => r.ours === 'attack' || r.ours === 'defense');
     const avg = recWL(L, 'defense').rate, A = 5;         // 판 수가 적으면 평균 쪽으로 당겨서 순위 (A판만큼 평균을 섞음)
-    const cand = anGroup(L, r => deckKey(r.defense)).map(x => {
+    // 약점이 뚜렷한 덱은 추천에서 뺌: 한 공격덱에 4판 이상 75% 이상 뚫렸거나(천적), 2승 이상·50% 이상 뚫은 공격덱이 4개 이상(약점 많음)
+    const HARD_N = 4, HARD_RATE = 0.75, WEAK_MAX = 4;
+    const all = anGroup(L, r => deckKey(r.defense)).map(x => {
       const st = recWL(x.items, 'defense');
-      return { ...x, st, score: (st.w + A * avg) / (st.n + A), ours: x.items.filter(r => r.ours === 'defense').length };
+      const atk = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack') }));
+      const hard = atk.filter(y => y.st.n >= HARD_N && y.st.rate >= HARD_RATE).sort((a, b) => b.st.rate - a.st.rate || b.st.n - a.st.n);
+      const weak = atk.filter(y => y.st.w >= 2 && y.st.rate >= 0.5);
+      return { ...x, st, hard, weak, score: (st.w + A * avg) / (st.n + A), ours: x.items.filter(r => r.ours === 'defense').length };
     }).filter(x => x.st.n >= 5).sort((a, b) => b.score - a.score || b.st.n - a.st.n);
+    const cand = all.filter(x => !x.hard.length && x.weak.length < WEAK_MAX);
+    const out = all.filter(x => x.hard.length || x.weak.length >= WEAK_MAX);
     const rows = cand.slice(0, 10);
     // 영웅이 겹치지 않는 k개 덱 조합 중 보정 막음 비율 합이 큰 순 상위 3개 (후보가 적어 전수 탐색 + 가지치기)
     const combos = k => {
@@ -3270,9 +3277,16 @@ function initApp() {
       return `<div class="an-row">${anDeck(x.items[0].defense, `공격받음 ${x.st.n}판 · ${anRate(x.st, 'def')} · 우리가 씀 ${x.ours}판 · 상대가 씀 ${enemy}판${x.ours ? '' : ' <span class="gw-badge easy">우리 미사용</span>'}${petBr(x.items, 'defense', 'defense')}`)}
         <div class="an-recs">${brk.length ? '<div class="an-lab">이 덱을 뚫은 공격덱 (약점)</div>' + brk.slice(0, 3).map(y => anMini(y.heroes, y.st)).join('') : '<div class="an-lab">뚫린 적 없음</div>'}</div></div>`;
     });
-    return anSec('recdef', '4. 추천 방어덱', `두 길드 방어덱 전체에서 막음 비율이 높은 순 · 5판 이상 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
+    const outHtml = out.map(x => {
+      const why = x.hard.length ? `천적 있음: ${x.hard.slice(0, 2).map(y => `${y.heroes.join('·')} ${y.st.w}/${y.st.n}판(${recPct(y.st.rate)})`).join(', ')}`
+        : `약점 공격덱 ${x.weak.length}개 (2승 이상·50% 이상 뚫음)`;
+      return `<div class="an-row">${anDeck(x.items[0].defense, `공격받음 ${x.st.n}판 · ${anRate(x.st, 'def')}<br><span style="color:#e07a70">제외 이유: ${esc(why)}</span>`)}</div>`;
+    });
+    const outBlock = out.length ? `<div hidden><div class="an-lab" style="margin-top:10px">추천에서 뺀 덱</div>${outHtml.join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${out.length}" data-label="추천에서 뺀 덱 ${out.length}개 보기">추천에서 뺀 덱 ${out.length}개 보기</button>` : '';
+    return anSec('recdef', '4. 추천 방어덱', `두 길드 방어덱 전체에서 막음 비율이 높은 순 · 5판 이상 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정 · 한 공격덱에 ${HARD_N}판 이상 ${recPct(HARD_RATE)} 이상 뚫렸거나 약점 공격덱이 ${WEAK_MAX}개 이상인 덱은 제외`,
       html.length ? `<div class="an-two"><div>${comboHtml(3, '9캐릭 · 방어덱 3개')}</div><div>${comboHtml(4, '12캐릭 · 방어덱 4개')}</div></div>
-        <div class="an-lab" style="margin-top:10px">개별 덱 순위</div>${anList(html, 6)}` : '<div class="gw-desc">5판 이상 공격받은 방어덱이 아직 없습니다.</div>');
+        <div class="an-lab" style="margin-top:10px">개별 덱 순위</div>${anList(html, 6)}${outBlock}`
+        : (out.length ? `<div class="gw-desc">약점 없이 5판 이상 공격받은 방어덱이 아직 없습니다.</div>${outBlock}` : '<div class="gw-desc">5판 이상 공격받은 방어덱이 아직 없습니다.</div>'));
   }
   // 5) 영웅 영향력
   function anHeroes(base) {
