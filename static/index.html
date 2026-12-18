@@ -278,7 +278,11 @@
   .an-dn { font-size: 13.5px; font-weight: 600; } .an-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .an-combo { border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 10px; margin: 6px 0; }
-  .an-cdeck { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; }     /* 조합 안 덱 1개 + 그 덱의 약점 줄 */
+  .an-cdeck { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin-top: 6px; box-sizing: border-box; }     /* 조합 안 덱 1개 + 그 덱의 약점 줄 (한 상자) */
+  .an-cdeck .an-mini { border: 0; background: none; padding: 0; width: 100%; flex-wrap: wrap; }
+  .an-cdeck .an-weak { padding: 4px 0 0; border-top: 1px dashed var(--border); }
+  .an-sec .gw-section-title { flex-wrap: wrap; justify-content: flex-start; gap: 4px 14px; white-space: nowrap; }     /* 분석: 제목은 한 줄, 설명은 옆/아래로 */
+  .an-sec .gw-section-title > span { white-space: normal; flex: 1 1 320px; }
   .an-weak { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 11.5px; padding-left: 6px; }
   .an-weak-lab { color: #e07a70; font-weight: 700; }
   .an-wk { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
