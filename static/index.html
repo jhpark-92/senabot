@@ -278,6 +278,11 @@
   .an-dn { font-size: 13.5px; font-weight: 600; } .an-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .an-combo { border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 10px; margin: 6px 0; }
+  .an-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .an-pick { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
+  .an-pick.need { border-color: #74c48c; background: rgba(116,196,140,.15); }
+  .an-pick.ban { border-color: #e07a70; background: rgba(224,122,112,.12); opacity: .7; text-decoration: line-through; }
+  .an-pick.out { border-style: dashed; }
   .an-mini { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
   .an-mini .gw-ava { width: 24px; height: 24px; font-size: 10px; }
   .an-rank { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
@@ -3111,6 +3116,7 @@ function initApp() {
 
   /* -------------------- 4-6. 길드전 분석 (전적 데이터 → 요약·추천) -------------------- */
   let anRound = '', anHeroWho = 'ours';
+  let anDefPick = {}, anDefAll = false;     // 추천 방어덱 조합: 덱별 'need'(꼭 넣기)/'ban'(빼기), 약점 있어 뺀 덱도 조합 후보에 넣을지
   const AN_MIN = 3;          // 이 판 수 미만은 흐리게(우연일 수 있음)
   window.loadAnalysis = async function() {
     try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
@@ -3171,6 +3177,14 @@ function initApp() {
     ].join('');
     const mc = document.getElementById('anMemberChip'); if (mc) mc.hidden = getAuth().username !== 'admin';     // 길드원별은 관리자만
     document.querySelectorAll('#anBody [data-anwho]').forEach(b => b.addEventListener('click', () => { anHeroWho = b.dataset.anwho; renderAnalysis(); }));
+    // 추천 방어덱 조합 고르기: 다시 그려도 화면 위치 유지
+    const anKeep = fn => { const y = window.scrollY; fn(); renderAnalysis(); window.scrollTo(0, y); };
+    document.querySelectorAll('#anBody [data-defpick]').forEach(b => b.addEventListener('click', () => anKeep(() => {
+      const k = b.dataset.defpick, cur = anDefPick[k];
+      if (!cur) anDefPick[k] = 'need'; else if (cur === 'need') anDefPick[k] = 'ban'; else delete anDefPick[k];
+    })));
+    document.querySelectorAll('#anBody [data-defall]').forEach(c => c.addEventListener('change', () => anKeep(() => { anDefAll = c.checked; })));
+    document.querySelectorAll('#anBody [data-defreset]').forEach(b => b.addEventListener('click', () => anKeep(() => { anDefPick = {}; })));
     const nf = document.getElementById('anNamesFile');
     if (nf) nf.addEventListener('change', () => nf.files[0] && anUploadNames(nf.files[0], document.getElementById('anNamesSt')));
     document.querySelectorAll('#anBody [data-more]').forEach(b => b.addEventListener('click', () => {     // 펼치기 ↔ 접기
@@ -3240,35 +3254,43 @@ function initApp() {
     const cand = all.filter(x => !x.hard.length && x.weak.length < WEAK_MAX);
     const out = all.filter(x => x.hard.length || x.weak.length >= WEAK_MAX);
     const rows = cand.slice(0, 10);
-    // 영웅이 겹치지 않는 k개 덱 조합 중 보정 막음 비율 합이 큰 순 상위 3개 (후보가 적어 전수 탐색 + 가지치기)
+    // 조합 후보: 추천 덱(+ 고르면 뺀 덱도) 중 '빼기' 고른 덱 제외. '꼭 넣기' 고른 덱은 모든 조합에 들어감
+    const pool = (anDefAll ? all : cand).filter(x => anDefPick[x.key] !== 'ban');
+    const must = pool.filter(x => anDefPick[x.key] === 'need');
+    const LIMIT = 10;
+    // 영웅이 겹치지 않는 k개 덱 조합 중 보정 막음 비율 합이 큰 순 상위 LIMIT개 (후보가 적어 전수 탐색 + 가지치기)
     const combos = k => {
-      const best = [], C = cand.map(x => ({ x, hs: x.items[0].defense }));
-      const go = (start, used, pick, sum) => {
+      const best = [], used = new Set(), start = must.slice();
+      if (start.length > k || start.some(x => x.items[0].defense.some(h => { if (used.has(h)) return true; used.add(h); return false; }))) return null;
+      const C = pool.filter(x => !must.includes(x)).map(x => ({ x, hs: x.items[0].defense }));
+      const go = (from, pick, sum) => {
         if (pick.length === k) {
-          best.push({ pick: pick.slice(), sum }); best.sort((a, b) => b.sum - a.sum); if (best.length > 3) best.pop(); return;
+          best.push({ pick: pick.slice(), sum }); best.sort((a, b) => b.sum - a.sum); if (best.length > LIMIT) best.pop(); return;
         }
-        for (let i = start; i < C.length; i++) {
-          const need = k - pick.length;                    // 남은 칸을 전부 지금 점수로 채워도 3위보다 못하면 중단 (점수 내림차순)
-          if (best.length === 3 && sum + need * C[i].x.score <= best[2].sum) return;
+        for (let i = from; i < C.length; i++) {
+          const need = k - pick.length;                    // 남은 칸을 전부 지금 점수로 채워도 꼴찌보다 못하면 중단 (점수 내림차순)
+          if (best.length === LIMIT && sum + need * C[i].x.score <= best[LIMIT - 1].sum) return;
           if (C[i].hs.some(h => used.has(h))) continue;
           C[i].hs.forEach(h => used.add(h)); pick.push(C[i].x);
-          go(i + 1, used, pick, sum + C[i].x.score);
+          go(i + 1, pick, sum + C[i].x.score);
           pick.pop(); C[i].hs.forEach(h => used.delete(h));
         }
       };
-      go(0, new Set(), [], 0);
+      go(0, start, start.reduce((s, x) => s + x.score, 0));
+      best.forEach(c => c.pick.sort((a, b) => b.score - a.score));
       return best;
     };
     const comboHtml = (k, title) => {
       const list = combos(k);
-      if (!list.length) return `<div class="an-combo"><div class="an-lab">${title}</div><div class="gw-desc">영웅이 겹치지 않는 5판 이상 방어덱이 ${k}개가 안 됩니다.</div></div>`;
+      if (!list) return `<div class="an-combo"><div class="an-lab">${title}</div><div class="gw-desc">'꼭 넣기'로 고른 덱끼리 영웅이 겹치거나 ${k}개보다 많습니다.</div></div>`;
+      if (!list.length) return `<div class="an-combo"><div class="an-lab">${title}</div><div class="gw-desc">영웅이 겹치지 않는 방어덱이 ${k}개가 안 됩니다. '빼기'를 풀거나 '뺀 덱도 조합에 넣기'를 켜 보세요.</div></div>`;
       const one = (c, i) => {
         const n = c.pick.reduce((s, x) => s + x.st.n, 0), w = c.pick.reduce((s, x) => s + x.st.w, 0);
         return `<div class="an-combo"><div class="an-lab">${i ? `다른 조합 ${i}` : title} · 보정 평균 막음 ${recPct(c.sum / k)} · 실제 ${w}/${n}판</div>
           <div class="an-recs">${c.pick.map(x => { const bp = recPets(x.items, 'defense', 'defense').filter(p => p.st.n >= 3).sort((a, b) => b.st.rate - a.st.rate || b.st.n - a.st.n)[0];
             return anMini(x.items[0].defense, x.st, 'def').replace(/<\/div>$/, bp ? `<span class="rec-pet" title="이 덱에서 막음 비율이 가장 높은 펫 (3판 이상)">${heroAvatar(bp.pet)}${esc(bp.pet)} <small>${recPct(bp.st.rate)}</small></span></div>` : '</div>'); }).join('')}</div></div>`;
       };
-      return one(list[0], 0) + (list.length > 1 ? `<div hidden>${list.slice(1).map(one).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${list.length - 1}">나머지 ${list.length - 1}개 더 보기</button>` : '');
+      return one(list[0], 0) + (list.length > 1 ? `<div hidden>${list.slice(1).map((c, i) => one(c, i + 1)).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${list.length - 1}">나머지 ${list.length - 1}개 더 보기</button>` : '');
     };
     const html = rows.map(x => {
       const enemy = x.st.n - x.ours;
@@ -3284,7 +3306,10 @@ function initApp() {
     });
     const outBlock = out.length ? `<div hidden><div class="an-lab" style="margin-top:10px">추천에서 뺀 덱</div>${outHtml.join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${out.length}" data-label="추천에서 뺀 덱 ${out.length}개 보기">추천에서 뺀 덱 ${out.length}개 보기</button>` : '';
     return anSec('recdef', '4. 추천 방어덱', `두 길드 방어덱 전체에서 막음 비율이 높은 순 · 5판 이상 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정 · 한 공격덱에 ${HARD_N}판 이상 ${recPct(HARD_RATE)} 이상 뚫렸거나 약점 공격덱이 ${WEAK_MAX}개 이상인 덱은 제외`,
-      html.length ? `<div class="an-two"><div>${comboHtml(3, '9캐릭 · 방어덱 3개')}</div><div>${comboHtml(4, '12캐릭 · 방어덱 4개')}</div></div>
+      html.length ? `<div class="an-lab">조합에 쓸 덱 고르기 <small style="font-weight:400">누를 때마다 자동 → <span style="color:#74c48c">꼭 넣기</span> → <span style="color:#e07a70">빼기</span> · 점선은 약점 있어 뺀 덱</small></div>
+        <div class="an-picks">${(anDefAll ? all : cand).map(x => { const st = anDefPick[x.key] || ''; return `<button type="button" class="an-pick ${st}${cand.includes(x) ? '' : ' out'}" data-defpick="${esc(x.key)}" title="막음 ${recPct(x.st.rate)} · ${x.st.n}판">${avatarRow(x.items[0].defense)}${st === 'need' ? '꼭' : st === 'ban' ? '뺌' : recPct(x.st.rate)}</button>`; }).join('')}</div>
+        <label style="font-size:12.5px;display:inline-flex;gap:6px;align-items:center;margin:2px 0 6px;cursor:pointer;"><input type="checkbox" data-defall ${anDefAll ? 'checked' : ''}> 약점 있어 뺀 덱도 조합에 넣기 (${out.length}개)</label>${Object.keys(anDefPick).length ? ' <button type="button" class="ce-mini-btn" data-defreset>고른 것 초기화</button>' : ''}
+        <div class="an-two"><div>${comboHtml(3, '9캐릭 · 방어덱 3개')}</div><div>${comboHtml(4, '12캐릭 · 방어덱 4개')}</div></div>
         <div class="an-lab" style="margin-top:10px">개별 덱 순위</div>${anList(html, 6)}${outBlock}`
         : (out.length ? `<div class="gw-desc">약점 없이 5판 이상 공격받은 방어덱이 아직 없습니다.</div>${outBlock}` : '<div class="gw-desc">5판 이상 공격받은 방어덱이 아직 없습니다.</div>'));
   }
