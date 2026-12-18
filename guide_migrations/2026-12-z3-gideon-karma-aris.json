@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-z3-gideon-karma-aris",
+  "description": "'기드온 카르마 아리스' 덱의 영웅이 겔리두스로 잘못 들어간 것을 아리스로 정정",
+  "renames": {},
+  "patches": {
+    "기드온 카르마 아리스": {
+      "heroes": [
+        "기드온",
+        "카르마",
+        "아리스"
+      ]
+    }
+  },
+  "fix_counter_decks": {},
+  "skip_cleanup": true
+}

@@ -225,6 +225,7 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
       "fix_counter_decks": {"새 이름": [...]},       # 쉼표로 깨진 예전 카운터 목록 복구
       "add_counters": [{"deck": 이름, "heroes": [3명], "counters": [카드...], "general_tips": [...], "avoid": [...]}],  # 공략 추가
       "structure_counters": true    # 카드 글에서 배치·진형·속공·스킬순서·반지를 입력칸으로 옮김
+      "skip_cleanup": true          # 영웅 표기 통일·TIP 중복 정리(1단계)를 건너뜀
     }
     반환: (새 가이드 데이터, 적용 내역 로그)
     """
@@ -234,7 +235,7 @@ def apply_migration(guide: dict, migration: dict, heroes_dex: dict) -> tuple[dic
 
     # 1) 영웅 이름 표기 통일 (예: 첸슬러 -> 챈슬러, 스파 -> 스파이크) — 합치기 전에 해야 같은 조합으로 인식됨
     guide = copy.deepcopy(guide)
-    for name, deck in guide.items():
+    for name, deck in (guide.items() if not migration.get("skip_cleanup") else ()):     # skip_cleanup: 정정만 하고 표기 통일·TIP 정리는 안 함
         if deck.get("heroes"):
             deck["heroes"] = canonical_heroes(deck["heroes"], canon)
         for c in deck.get("counters") or []:
