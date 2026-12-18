@@ -3262,6 +3262,16 @@ function initApp() {
   // 4) 추천 방어덱: 두 길드가 세운 방어덱 전체에서 잘 막힌 덱 (상대가 우리를 친 판 + 우리가 상대를 친 판)
   //    최근 라운드일수록 크게 반영 (가장 최근 라운드 1, 한 라운드 전마다 절반)
   // 방어덱 평가 (두 길드 방어덱 전체, 최근 라운드 가중): 추천 방어덱·방어 개선에서 같이 씀
+  /* 상대가 T번 공격해서 덱을 전부 뚫을 확률: 덱마다 뚫릴 때까지 다시 공격(덱 i는 한 번에 ps[i] 확률로 뚫림), 필요한 공격 수 합이 T 이하일 확률 */
+  function anFullBreak(ps, T) {
+    let f = [1, ...Array(T).fill(0)];
+    ps.forEach(p => {
+      const nf = Array(T + 1).fill(0);
+      for (let t = 0; t <= T; t++) if (f[t]) for (let m = 1; t + m <= T; m++) nf[t + m] += f[t] * Math.pow(1 - p, m - 1) * p;
+      f = nf;
+    });
+    return f.reduce((a, b) => a + b, 0);
+  }
   function anDefStats(base) {
     const L = base.filter(r => r.ours === 'attack' || r.ours === 'defense');
     const rnum = r => parseInt(String(r.round || '').replace(/\D/g, ''), 10) || 0;
@@ -3301,15 +3311,7 @@ function initApp() {
     const must = pool.filter(x => anDefPick[x.key] === 'need');
     const LIMIT = 10, T = anDefAtk;
     // 상대가 T번 공격해서 조합의 덱을 전부 뚫을 확률: 덱마다 뚫릴 때까지 다시 공격(덱 i는 한 번에 pb 확률로 뚫림), 필요한 공격 수 합이 T 이하일 확률
-    const fullBreak = ps => {
-      let f = [1, ...Array(T).fill(0)];
-      ps.forEach(p => {
-        const nf = Array(T + 1).fill(0);
-        for (let t = 0; t <= T; t++) if (f[t]) for (let m = 1; t + m <= T; m++) nf[t + m] += f[t] * Math.pow(1 - p, m - 1) * p;
-        f = nf;
-      });
-      return f.reduce((a, b) => a + b, 0);
-    };
+    const fullBreak = ps => anFullBreak(ps, T);
     // 영웅이 겹치지 않는 k개 덱 조합 전부 중 완파 확률이 낮은 순(같으면 점수 합 큰 순) 상위 LIMIT개
     const combos = k => {
       const out = [], used = new Set(), start = must.slice();
@@ -3550,7 +3552,8 @@ function initApp() {
     const canon = {}, leftSet = new Set();
     anRoster.forEach(x => { canon[x.name] = x.name; (x.aliases || []).forEach(a => { canon[a] = x.name; }); if (x.status === 'left') leftSet.add(x.name); });
     const who = (r, side) => { const raw = (anNames[r.vkey] || {})[side]; return raw ? (canon[raw] || raw) : ''; };
-    const { all, rnum } = anDefStats(base);
+    const { all, rnum, avg } = anDefStats(base);
+    const T = anDefAtk, pbOf = c => c.ev ? c.ev.pb : 1 - avg;     // 전체 기록 적은 덱은 평균 뚫림으로
     const evalOf = new Map(all.map(x => [x.key, x]));
     const ourDef = base.filter(r => r.ours === 'defense');
     const gAvg = recWL(ourDef, 'defense');                  // 우리 길드 방어 평균 (상대 공격을 막은 비율)
@@ -3563,34 +3566,47 @@ function initApp() {
     ourDef.forEach(r => { if (!anNames[r.vkey]) return; const p = who(r, 'def'); if (p && !leftSet.has(p)) (people[p] = people[p] || []).push(r); });
     const rows = Object.entries(people).map(([n, list]) => ({ n, list, st: recWL(list, 'defense') }))
       .filter(x => x.st.n >= 5 && x.st.rate < gAvg.rate).sort((a, b) => a.st.rate - b.st.rate || b.st.n - a.st.n);
-    const gRate = (x, ref) => x ? `<span>길드 전체: 막음 <b style="color:${recRateColor(x.wrate)}">${recPct(x.wrate)}</b> · 한 번에 뚫릴 확률 <b>${recPct(x.pb)}</b>${ref && ref.ev ? ` <span style="color:#74c48c">(바꿀 덱보다 ${Math.round((ref.ev.pb - x.pb) * 100)}%p 덜 뚫림)</span>` : ''}</span>` : '<span>길드 전체: 기록 적음</span>';
+    const gRate = x => x ? `<span>길드 전체: 막음 <b style="color:${recRateColor(x.wrate)}">${recPct(x.wrate)}</b> · 한 번에 뚫릴 확률 <b>${recPct(x.pb)}</b></span>` : '<span>길드 전체: 기록 적음 (평균으로 계산)</span>';
     const card = x => {
       const lastR = Math.max(...x.list.map(rnum));
       const cur = anGroup(x.list.filter(r => rnum(r) === lastR), r => deckKey(r.defense)).map(g => ({ key: g.key, heroes: g.items[0].defense, me: recWL(x.list.filter(r => deckKey(r.defense) === g.key), 'defense'), ev: evalOf.get(g.key) }));
-      // 가장 약한 지금 덱: 전체 평가(최근 반영 막음)가 낮은 덱, 평가 없으면 내 막음 비율
-      const weakest = cur.slice().sort((a, b) => (a.ev ? a.ev.score : a.me.rate) - (b.ev ? b.ev.score : b.me.rate))[0];
       const own = owned[x.n] || new Set();
-      const keepHeroes = new Set(cur.filter(c => c !== weakest).flatMap(c => c.heroes));     // 남길 덱과 영웅이 겹치면 안 됨
-      const freed = new Set(weakest ? weakest.heroes : []);
       const curKeys = new Set(cur.map(c => c.key));
-      const base0 = weakest && weakest.ev ? weakest.ev.score : (weakest ? weakest.me.rate : 0);
-      const sugg = all.filter(d => !curKeys.has(d.key) && d.score > base0 && !d.items[0].defense.some(h => keepHeroes.has(h)))
-        .map(d => ({ d, miss: d.items[0].defense.filter(h => !own.has(h) && !freed.has(h)) }))
-        .sort((a, b) => a.miss.length - b.miss.length || b.d.score - a.d.score).slice(0, 3);
+      const fbNow = anFullBreak(cur.map(pbOf), T);
+      // 지금 덱 하나를 다른 덱으로 바꿨을 때(남는 덱과 영웅 안 겹침) 상대 T번 공격에 완파될 확률이 가장 많이 내려가는 경우
+      const opts = [];
+      cur.forEach((c, i) => {
+        const keep = new Set(cur.filter((_, j) => j !== i).flatMap(o => o.heroes));
+        all.forEach(d => {
+          const hs = d.items[0].defense;
+          if (curKeys.has(d.key) || hs.some(h => keep.has(h))) return;
+          const fb = anFullBreak(cur.map((o, j) => j === i ? d.pb : pbOf(o)), T);
+          if (fb < fbNow - 0.005) opts.push({ c, d, fb, miss: hs.filter(h => !own.has(h) && !c.heroes.includes(h)) });
+        });
+      });
+      opts.sort((a, b) => a.fb - b.fb || a.miss.length - b.miss.length);
+      const weakest = opts.length ? opts[0].c : null;
+      const mine = opts.filter(o => o.c === weakest);
+      const sugg = mine.slice(0, 3);
+      const ownBest = mine.find(o => !o.miss.length);
+      if (ownBest && !sugg.includes(ownBest)) sugg.push(ownBest);     // 써 본 영웅만으로 되는 덱 하나는 꼭 보여 줌
+      const fbTxt = v => `<b style="color:${recRateColor(1 - v)}">${recPct(v)}</b>`;
       const deckLine = c => `<div class="an-coach-deck${c === weakest ? ' bad' : ''}"><div class="an-coach-top">${avatarRow(c.heroes)}<span>${esc(recDeckName(c.heroes))}</span>${c === weakest ? '<span class="gw-badge hard">바꿀 덱</span>' : ''}</div>
         <div class="an-coach-stat"><span>내 기록: ${recWLHtml(c.me, 'defense')}</span>${gRate(c.ev)}</div></div>`;
       const suggLine = y => `<div class="an-coach-deck good"><div class="an-coach-top">${avatarRow(y.d.items[0].defense)}<span>${esc(recDeckName(y.d.items[0].defense))}</span>${y.miss.length ? `<span class="gw-badge normal" title="전적에서 이 사람이 쓴 적 없는 영웅">보유 확인 필요: ${esc(y.miss.join(', '))}</span>` : '<span class="gw-badge easy">써 본 영웅만</span>'}</div>
-        <div class="an-coach-stat">${gRate(y.d, weakest)}</div></div>`;
+        <div class="an-coach-stat"><span>바꾸면 완파 확률 ${fbTxt(y.fb)} <span style="color:#74c48c">(${Math.round((fbNow - y.fb) * 100)}%p 낮아짐)</span></span>${gRate(y.d)}<span>전체 ${y.d.st.n}판</span></div></div>`;
       const gap = Math.round((gAvg.rate - x.st.rate) * 100);
       return `<div class="an-coach"><div class="an-coach-h"><b>${esc(x.n)}</b><span>방어 ${recWLHtml(x.st, 'defense')} → <b style="font-size:13px;color:${recRateColor(x.st.rate)}">${recPct(x.st.rate)}</b> (길드 평균보다 ${gap}%p 낮음)</span></div>
-        <div class="an-coach-step">① 지금 쓰는 방어덱 <small>${lastR}라운드</small></div>${cur.map(deckLine).join('')}
-        <div class="an-coach-step">② 바꿀 덱 대신 넣을 후보 <small>${weakest ? `'${esc(recDeckName(weakest.heroes))}' 자리에` : ''}</small></div>
-        ${sugg.length ? sugg.map(suggLine).join('') : '<div class="gw-desc">남은 덱과 안 겹치면서 더 나은 덱이 없습니다.</div>'}</div>`;
+        <div class="an-coach-step">① 지금 쓰는 방어덱 <small>${lastR}라운드 · 상대 ${T}번 공격에 완파될 확률</small> ${fbTxt(fbNow)}</div>${cur.map(deckLine).join('')}
+        <div class="an-coach-step">② 바꿀 덱 대신 넣을 후보 <small>${weakest ? `'${esc(recDeckName(weakest.heroes))}' 자리에 · 완파 확률 낮은 순` : ''}</small></div>
+        ${sugg.length ? sugg.map(suggLine).join('') : '<div class="gw-desc">덱 하나만 바꿔서 완파 확률이 낮아지는 경우가 없습니다.</div>'}</div>`;
     };
-    const help = `<div class="an-coach-help"><b>보는 법</b> · 길드 방어 평균 <b>${recPct(gAvg.rate)}</b>(${gAvg.w}/${gAvg.n})보다 낮은 길드원(5판 이상, 낮은 순)<br>
-      <b>①</b> 최근 라운드에 세운 방어덱. <span style="color:#e07a70">빨간 테두리</span>가 가장 약해서 <b>바꿀 덱</b><br>
-      <b>②</b> 바꿀 덱 대신 넣으면 좋은 덱 (남은 덱과 영웅이 안 겹침)<br>
-      <b>내 기록</b> = 이 사람이 그 덱으로 막은/뚫린 횟수 · <b>길드 전체 막음</b> = 두 길드 모든 판에서 막은 비율(최근 라운드 비중 큼, 높을수록 좋음) · <b>한 번에 뚫릴 확률</b> = 그 덱을 가장 잘 뚫는 공격덱이 왔을 때(낮을수록 좋음)<br>
+    const help = `<div class="an-coach-help"><b>목표</b> · 상대가 이 사람 방어를 <b>${T}번 공격</b>해서 덱을 전부 뚫을(완파) 확률을 가장 많이 낮추는 <b>덱 1개 교체</b>를 찾습니다. 상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정
+      <label style="display:inline-flex;gap:6px;align-items:center;margin-left:6px;">상대 공격 횟수 <select data-defatk style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 6px;">${[3, 4, 5, 6, 7, 8].map(v => `<option value="${v}"${v === T ? ' selected' : ''}>${v}번</option>`).join('')}</select></label><br>
+      <b>대상</b> · 길드 방어 평균 <b>${recPct(gAvg.rate)}</b>(${gAvg.w}/${gAvg.n})보다 낮은 길드원(5판 이상, 낮은 순)<br>
+      <b>①</b> 최근 라운드에 세운 방어덱. <span style="color:#e07a70">빨간 테두리</span> = 바꾸면 완파 확률이 가장 많이 내려가는 <b>바꿀 덱</b><br>
+      <b>②</b> 바꿀 덱 대신 넣을 덱 (남은 덱과 영웅이 안 겹침), 바꾼 뒤 완파 확률 낮은 순<br>
+      <b>내 기록</b> = 이 사람이 그 덱으로 막은/뚫린 횟수 · <b>길드 전체 막음</b> = 두 길드 모든 판에서 막은 비율(최근 라운드 비중 큼) · <b>한 번에 뚫릴 확률</b> = 그 덱을 가장 잘 뚫는 공격덱이 왔을 때<br>
       <b>써 본 영웅만</b> = 이 사람이 전적에서 써 본 영웅으로 만들 수 있음 · <b>보유 확인 필요</b> = 전적에 안 나온 영웅이 있어 실제 보유 여부를 물어봐야 함</div>`;
     return anSec('defcoach', '9. 방어 개선 (관리자)', '방어율이 길드 평균보다 낮은 사람에게 바꿀 방어덱 추천',
       help + (rows.length ? `<div class="an-coachs">${rows.slice(0, 6).map(card).join('')}</div>` + (rows.length > 6 ? `<div hidden><div class="an-coachs" style="margin-top:12px;">${rows.slice(6).map(card).join('')}</div></div><button type="button" class="ce-mini-btn an-morebtn" data-more="${rows.length - 6}" data-label="나머지 ${rows.length - 6}명 더 보기">나머지 ${rows.length - 6}명 더 보기</button>` : '') : '<div class="gw-desc">평균 미만인 길드원이 없습니다.</div>'));
