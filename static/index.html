@@ -3564,7 +3564,7 @@ function initApp() {
     anRoster.forEach(x => { canon[x.name] = x.name; (x.aliases || []).forEach(a => { canon[a] = x.name; }); if (x.status === 'left') leftSet.add(x.name); });
     const who = (r, side) => { const raw = (anNames[r.vkey] || {})[side]; return raw ? (canon[raw] || raw) : ''; };
     const { L, all, rnum, avg } = anDefStats(base);
-    const T = anDefAtk, MAXD = 4, pbOf = c => c.ev ? c.ev.pb : 1 - avg;     // 전체 기록 적은 덱은 평균 뚫림으로
+    const T = anDefAtk, MAXD = 4;
     const evalOf = new Map(all.map(x => [x.key, x]));
     const ourDef = base.filter(r => r.ours === 'defense');
     const gAvg = recWL(ourDef, 'defense');                  // 우리 길드 방어 평균: 대상(길드원) 고르는 기준
@@ -3573,9 +3573,9 @@ function initApp() {
     const deckRecs = new Map(), matchRecs = new Map();     // 방어덱별 / 방어덱>공격덱별 판 (두 길드)
     L.forEach(r => { const d = deckKey(r.defense), m = d + '>' + deckKey(r.attack);
       if (!deckRecs.has(d)) deckRecs.set(d, []); deckRecs.get(d).push(r); if (!matchRecs.has(m)) matchRecs.set(m, []); matchRecs.get(m).push(r); });
-    const KEEP_N = 10;                                      // 두 길드 합쳐 10판 이상, 막음이 전체 평균 이상이면 바꾸지 않음
-    const isKeep = c => { const o = allDeck.get(c.key); return !!o && o.n >= KEEP_N && o.rate >= aAvg.rate; };
-    const candOk = d => d.st.n >= 20 && d.st.rate >= aAvg.rate;     // 후보: 두 길드 합쳐 20판 이상 · 전체 평균 이상
+    // 한 번에 뚫릴 확률: 최근 반영 값과 전체 기간 뚫림 비율 중 큰 쪽(최근 판이 적어 좋아 보이는 덱을 막음)
+    const pbKey = (key, ev) => { const o = allDeck.get(key); return Math.max(ev ? ev.pb : 1 - avg, o && o.n >= 5 ? 1 - o.rate : 0); };
+    const pbOf = c => pbKey(c.key, c.ev);
     // 보유 영웅: 라운드 선택과 관계없이 전체 전적에서 그 사람이 쓴 영웅
     const owned = {};
     (recCache || []).forEach(r => { if (!anNames[r.vkey] || !r.ours) return;
@@ -3594,27 +3594,26 @@ function initApp() {
       const own = owned[x.n] || new Set();
       const curKeys = new Set(cur.map(c => c.key)), curHeroes = new Set(cur.flatMap(c => c.heroes));
       const fbNow = anFullBreak(cur.map(pbOf), T);
-      const missOf = (hs, freed) => hs.filter(h => !own.has(h) && !(freed || []).includes(h));
-      // ② 지금 덱 하나 교체: 남는 덱과 영웅 안 겹침, 상대 T번 공격에 완파될 확률이 가장 많이 내려가는 경우
-      const opts = [];
-      cur.forEach((c, i) => {
-        if (isKeep(c)) return;
-        const keep = new Set(cur.filter((_, j) => j !== i).flatMap(o => o.heroes));
-        all.forEach(d => {
-          const hs = d.items[0].defense;
-          if (!candOk(d) || curKeys.has(d.key) || hs.some(h => keep.has(h))) return;
-          const fb = anFullBreak(cur.map((o, j) => j === i ? d.pb : pbOf(o)), T);
-          if (fb < fbNow - 0.005) opts.push({ c, d, fb, miss: missOf(hs, c.heroes) });
-        });
-      });
-      opts.sort((a, b) => a.fb - b.fb || a.miss.length - b.miss.length);
-      const weakest = opts.length ? opts[0].c : null;
-      const pickTop = list => { const out = list.slice(0, 3), ownBest = list.find(o => !o.miss.length); if (ownBest && !out.includes(ownBest)) out.push(ownBest); return out; };     // 써 본 영웅만으로 되는 덱 하나는 꼭
-      const sugg = pickTop(opts.filter(o => o.c === weakest));
-      // ③ 덱이 MAXD개 미만이면 덱 하나 추가(지금 덱과 영웅 안 겹침)
-      const adds = cur.length < MAXD ? all.filter(d => candOk(d) && !curKeys.has(d.key) && !d.items[0].defense.some(h => curHeroes.has(h)))
-        .map(d => ({ d, fb: anFullBreak([...cur.map(pbOf), d.pb], T), miss: missOf(d.items[0].defense) })).sort((a, b) => a.fb - b.fb || a.miss.length - b.miss.length) : [];
-      const addSugg = pickTop(adds);
+      // 추천 배치: 이 사람이 써 본 영웅으로 만들 수 있는 덱(두 길드 합쳐 20판 이상) + 지금 덱 중에서, 영웅 안 겹치게 골라 완파 확률이 가장 낮은 배치
+      const pool = new Map(cur.map(c => [c.key, { key: c.key, heroes: c.heroes, pb: pbOf(c), cur: true }]));
+      all.forEach(d => { const hs = d.items[0].defense; if (!pool.has(d.key) && d.st.n >= 20 && d.st.rate >= 0.3 && hs.every(h => own.has(h))) pool.set(d.key, { key: d.key, heroes: hs, pb: pbKey(d.key, d), cur: false, d }); });
+      const P = [...pool.values()];
+      const bestPlan = k => {
+        let best = null; const used = new Set(), pick = [];
+        const go = from => {
+          if (pick.length === k) { const fb = anFullBreak(pick.map(o => o.pb), T), keep = pick.filter(o => o.cur).length;
+            // 완파 확률이 3%p 안쪽으로 비슷하면 지금 덱을 더 많이 남기는 배치
+            if (!best || (keep === best.keep ? fb < best.fb : keep > best.keep ? fb <= best.fb + 0.03 : fb < best.fb - 0.03)) best = { decks: pick.slice(), fb, keep }; return; }
+          for (let i = from; i < P.length; i++) { if (P[i].heroes.some(h => used.has(h))) continue;
+            P[i].heroes.forEach(h => used.add(h)); pick.push(P[i]); go(i + 1); pick.pop(); P[i].heroes.forEach(h => used.delete(h)); }
+        };
+        go(0); return best && best.fb < fbNow - 0.03 ? best : null;     // 3%p 이상 좋아질 때만 추천
+      };
+      const plan = bestPlan(cur.length);
+      const plan4 = cur.length < MAXD ? bestPlan(MAXD) : null;
+      const planKeys = new Set(plan ? plan.decks.map(o => o.key) : cur.map(c => c.key));
+      const removed = cur.filter(c => !planKeys.has(c.key));
+      const weakest = removed[0] || null;
       // 판마다 기대 막음 확률: 같은 방어덱의 다른 판 막음 비율(pd), 같은 방어덱 vs 같은 공격덱의 다른 판이 3판 이상이면 그 비율(pm). 이 사람 판은 뺌
       const mine = new Set(x.list);
       const rateEx = list => { const o = list.filter(r => !mine.has(r)); return { n: o.length, rate: o.length ? o.filter(r => recOk(r, 'defense')).length / o.length : 0 }; };
@@ -3638,36 +3637,41 @@ function initApp() {
       const deckTip = c => { const o = allDeck.get(c.key);
         return esc(`막음 ${c.me.w} · 뚫림 ${c.me.l} / 기대 막음 ${n1(expOf(c))}번 (같은 덱·같은 상대 다른 판 기준)` + (o ? ` / 두 길드 전체 막음 ${recPct(o.rate)} (${o.w}/${o.n})` : '') + (c.ev ? ` / 최근 반영 막음 ${recPct(c.ev.wrate)} · 한 번에 뚫릴 확률 ${recPct(c.ev.pb)}` : '')); };
       const lostBox = c => { const ls = lostTo(c); return ls.length ? `<details class="an-coach-more"><summary>뚫은 상대 공격덱</summary>${ls.map(l => `<div class="an-coach-lost">${avatarRow(l.heroes)}<span>${l.tot}번 중 ${l.n}번 뚫림${l.oth.n ? ` · 다른 판에선 ${pct(1 - l.oth.rate, false)} 뚫음 (${l.oth.n}판)` : ''}</span></div>`).join('')}</details>` : ''; };
+      const isOut = c => removed.includes(c);
       const deckLine = c => { const o = allDeck.get(c.key);
-        const tag = c === weakest ? '<span class="gw-badge hard">교체</span>' : weakMe(c) ? '<span class="gw-badge hard">육성 점검</span>' : sniped(c) ? '<span class="gw-badge normal">천적 주의</span>' : isKeep(c) ? '<span class="gw-badge easy">유지</span>' : '';
-        return `<div class="an-coach-deck${c === weakest ? ' bad' : ''}" title="${deckTip(c)}"><div class="an-coach-top">${avatarRow(c.heroes)}<span class="an-coach-nm">${nm(c.heroes)}</span>${tag}</div>
-          <div class="an-coach-stat"><span>막음 ${c.me.w}/${c.me.n} ${c.me.n ? pct(c.me.rate, true) : ''} <span class="gc-dim">(기대 ${n1(expOf(c))})</span></span><span>전체 ${o ? pct(o.rate, true) : '-'}</span></div>${weakMe(c) || sniped(c) || c === weakest ? lostBox(c) : ''}</div>`; };
-      const suggLine = y => `<div class="an-coach-deck good" title="${esc(`두 길드 전체 막음 ${recPct(y.d.st.rate)} (${y.d.st.w}/${y.d.st.n}) / 한 번에 뚫릴 확률 ${recPct(y.d.pb)}`)}"><div class="an-coach-top">${avatarRow(y.d.items[0].defense)}<span class="an-coach-nm">${nm(y.d.items[0].defense)}</span>${y.miss.length ? `<span class="gw-badge normal" title="전적에서 이 사람이 쓴 적 없는 영웅">${esc(y.miss.join(', '))} 보유?</span>` : ''}</div>
-          <div class="an-coach-stat"><span>완파 ${fbTxt(fbNow)} → ${fbTxt(y.fb)}</span><span>전체 ${pct(y.d.st.rate, true)}</span></div></div>`;
-      // 개선할 것만: 지금 덱 기준 육성 점검 / 교체 / 추가 / 천적 주의
+        const tag = isOut(c) ? '<span class="gw-badge hard">빼기</span>' : weakMe(c) ? '<span class="gw-badge hard">육성 점검</span>' : sniped(c) ? '<span class="gw-badge normal">천적 주의</span>' : '';
+        return `<div class="an-coach-deck${isOut(c) ? ' bad' : ''}" title="${deckTip(c)}"><div class="an-coach-top">${avatarRow(c.heroes)}<span class="an-coach-nm">${nm(c.heroes)}</span>${tag}</div>
+          <div class="an-coach-stat"><span>막음 ${c.me.w}/${c.me.n} ${c.me.n ? pct(c.me.rate, true) : ''} <span class="gc-dim">(기대 ${n1(expOf(c))})</span></span><span>전체 ${o ? pct(o.rate, true) : '-'}</span></div>${weakMe(c) || sniped(c) ? lostBox(c) : ''}</div>`; };
+      // 추천 배치 상자: 새로 넣는 덱만 초록, 그대로 두는 덱은 이름만
+      const planBox = (pl, title) => { const st = o => allDeck.get(o.key);
+        return `<div class="an-coach-step">${title} <small>완파 ${fbTxt(fbNow)} → ${fbTxt(pl.fb)}</small></div>${pl.decks.map(o => o.cur
+          ? `<div class="an-coach-deck"><div class="an-coach-top">${avatarRow(o.heroes)}<span class="an-coach-nm">${nm(o.heroes)}</span><span class="gw-badge">그대로</span></div></div>`
+          : `<div class="an-coach-deck good" title="${esc(`두 길드 전체 막음 ${recPct(st(o).rate)} (${st(o).w}/${st(o).n}) / 한 번에 뚫릴 확률 ${recPct(o.pb)}`)}"><div class="an-coach-top">${avatarRow(o.heroes)}<span class="an-coach-nm">${nm(o.heroes)}</span><span class="gw-badge easy">새로</span></div>
+             <div class="an-coach-stat"><span>전체 ${pct(st(o).rate, true)} <span class="gc-dim">(${st(o).n}판)</span></span></div></div>`).join('')}`; };
+      // 개선할 것만
       const diag = [];
-      const selfCur = cur.filter(c => c !== weakest && weakMe(c));
+      const added = plan ? plan.decks.filter(o => !o.cur) : [];
+      if (plan) diag.push(`<li><b style="color:var(--gold)">교체</b> ${removed.map(c => nm(c.heroes)).join(', ')} → ${added.map(o => nm(o.heroes)).join(', ')} <span class="gc-dim">(완파 ${recPct(fbNow)}→${recPct(plan.fb)})</span></li>`);
+      if (plan4) { const nw = plan4.decks.filter(o => !o.cur); diag.push(`<li><b style="color:#74c48c">${MAXD}덱으로</b> ${nw.map(o => nm(o.heroes)).join(', ')} 넣기 <span class="gc-dim">(완파 ${recPct(fbNow)}→${recPct(plan4.fb)})</span></li>`); }
+      const selfCur = cur.filter(c => !isOut(c) && weakMe(c));
       if (selfCur.length) diag.push(`<li><b style="color:#e07a70">육성 점검</b> ${selfCur.map(c => nm(c.heroes)).join(', ')}</li>`);
-      if (weakest) diag.push(`<li><b style="color:var(--gold)">교체</b> ${nm(weakest.heroes)} → ${nm(sugg[0].d.items[0].defense)}</li>`);
-      if (addSugg.length) diag.push(`<li><b style="color:#74c48c">추가</b> ${nm(addSugg[0].d.items[0].defense)}</li>`);
-      cur.filter(c => c !== weakest && sniped(c)).forEach(c => { const l = lostTo(c)[0];
+      cur.filter(c => !isOut(c) && sniped(c)).forEach(c => { const l = lostTo(c)[0];
         if (l) diag.push(`<li><b style="color:#e07a70">천적 주의</b> ${nm(c.heroes)} ← ${nm(l.heroes)}</li>`); });
-      if (!diag.length) {     // 지금 덱엔 고칠 게 없으면: 방어율을 깎은 예전 덱을 한 줄로
+      if (!diag.length) {
         const past = anGroup(games.filter(g => !curKeys.has(deckKey(g.r.defense))).map(g => g.r), r => deckKey(r.defense))
           .map(g => { const gs = byDeck(g.key); return { hs: g.items[0].defense, loss: sum(gs, z => gAvg.rate - z.ok) }; }).filter(z => z.loss >= 1).sort((a, b) => b.loss - a.loss);
-        diag.push(`<li class="gc-dim">지금 덱 유지${past.length ? ` · 예전에 쓴 ${past.slice(0, 2).map(z => nm(z.hs)).join(', ')}에서 많이 뚫림` : ''}</li>`);
+        diag.push(`<li class="gc-dim">써 본 영웅으로는 더 나은 배치가 없음${past.length ? ` · 예전에 쓴 ${past.slice(0, 2).map(z => nm(z.hs)).join(', ')}에서 많이 뚫림` : ''}</li>`);
       }
       return `<div class="an-coach"><div class="an-coach-h"><b>${esc(x.n)}</b><span>방어 ${pct(x.st.rate, true)} <span class="gc-dim">(${x.st.w}/${x.st.n})</span></span><span class="gc-dim">완파 ${fbTxt(fbNow)}</span></div>
         <ul class="an-coach-diag">${diag.join('')}</ul>
         <div class="an-coach-step">지금 방어덱 <small>${lastR}R</small></div>${cur.map(deckLine).join('')}
-        ${sugg.length ? `<div class="an-coach-step">교체 후보 <small>${nm(weakest.heroes)} 자리</small></div>${sugg.map(suggLine).join('')}` : ''}
-        ${addSugg.length ? `<div class="an-coach-step">추가 후보 <small>${cur.length + 1}번째 덱</small></div>${addSugg.map(suggLine).join('')}` : ''}</div>`;
+        ${plan ? planBox(plan, '추천 배치') : ''}${plan4 ? planBox(plan4, `${MAXD}덱 추천 배치`) : ''}</div>`;
     };
     const help = `<details class="an-coach-help"><summary><b>보는 법</b> · 대상: 우리 길드 방어 평균 ${recPct(gAvg.rate)} 미만(5판 이상) · 상대 ${T}번 공격 기준</summary>
-      <b>막음</b> 막은 수/판 수 · <b>기대</b> = 같은 덱으로 같은 상대를 만난 다른 판(3판 미만이면 같은 덱 전체)의 막음 비율로 계산한 막음 수 · <b>전체</b> = 두 길드 모든 판 막음 비율<br>
-      <b style="color:#e07a70">육성 점검</b> = 기대보다 1번 이상 덜 막음(3판 이상) · <b style="color:#e07a70">천적 주의</b> = 그 덱을 잘 뚫는 공격덱에 자주 뚫림 · <b style="color:#74c48c">유지</b> = 두 길드 합쳐 ${KEEP_N}판 이상, 전체 평균(${recPct(aAvg.rate)}) 이상 막는 덱<br>
-      <b>완파</b> = 상대가 ${T}번 공격해서 덱을 전부 뚫을 확률 (상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정) · <b>교체·추가 후보</b> = 두 길드 합쳐 20판 이상 · 전체 평균 이상 · 남는 덱과 영웅 안 겹침 · <b>○○ 보유?</b> = 전적에서 이 사람이 안 써 본 영웅<br>
-      덱 상자에 마우스를 올리면 자세한 숫자가 보입니다</details>`;
+      <b>완파</b> = 상대가 ${T}번 공격해서 덱을 전부 뚫을 확률 (상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정, 낮을수록 좋음)<br>
+      <b>추천 배치</b> = 이 사람이 전적에서 써 본 영웅으로 만들 수 있는 덱(두 길드 합쳐 20판 이상)과 지금 덱 중에서, 영웅이 안 겹치게 골라 완파가 가장 낮은 배치. 3%p 이상 좋아질 때만, 비슷하면 지금 덱을 많이 남김<br>
+      <b style="color:#e07a70">육성 점검</b> = 같은 덱으로 같은 상대를 만난 다른 판보다 1번 이상 덜 막음(3판 이상) · <b style="color:#e07a70">천적 주의</b> = 그 덱을 잘 뚫는 공격덱에 자주 뚫림<br>
+      <b>막음</b> 막은 수/판 수 · <b>기대</b> = 같은 덱·같은 상대의 다른 판 기준 막음 수 · <b>전체</b> = 두 길드 모든 판 막음 비율 · 덱 상자에 마우스를 올리면 자세한 숫자</details>`;
     return anSec('defcoach', '9. 방어 개선 (관리자)', '방어율이 우리 길드 평균보다 낮은 사람에게 방어덱 교체·추가 추천',
       help + (rows.length ? `<div class="an-coachs">${rows.slice(0, 6).map(card).join('')}</div>` + (rows.length > 6 ? `<div hidden><div class="an-coachs" style="margin-top:12px;">${rows.slice(6).map(card).join('')}</div></div><button type="button" class="ce-mini-btn an-morebtn" data-more="${rows.length - 6}" data-label="나머지 ${rows.length - 6}명 더 보기">나머지 ${rows.length - 6}명 더 보기</button>` : '') : '<div class="gw-desc">평균 미만인 길드원이 없습니다.</div>'));
   }
