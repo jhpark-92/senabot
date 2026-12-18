@@ -278,6 +278,11 @@
   .an-dn { font-size: 13.5px; font-weight: 600; } .an-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
   .an-recs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .an-combo { border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 10px; margin: 6px 0; }
+  .an-cdeck { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; }     /* 조합 안 덱 1개 + 그 덱의 약점 줄 */
+  .an-weak { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 11.5px; padding-left: 6px; }
+  .an-weak-lab { color: #e07a70; font-weight: 700; }
+  .an-wk { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .an-wk .gw-ava { width: 18px; height: 18px; font-size: 9px; }
   .an-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
   .an-picks[hidden] { display: none; }
   .an-pick { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
@@ -3252,10 +3257,14 @@ function initApp() {
       const hard = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack') }))
         .filter(y => y.st.n >= 4 && y.st.rate >= 0.75).sort((a, b) => b.st.rate - a.st.rate || b.st.n - a.st.n);
       const sw = wsum(x.items), sok = wsum(x.items, true);
-      return { ...x, st, rec, hard, sw, sok, wrate: sw ? sok / sw : 0, score: (sok + A * avg) / (sw + A), ours: x.items.filter(r => r.ours === 'defense').length };
+      // 약점: 이 덱을 2번 이상·절반 이상 뚫은 공격덱, 최근 라운드에 많이 뚫은 순 (최근 가중 승수)
+      const weak = anGroup(x.items, r => deckKey(r.attack)).map(y => ({ heroes: y.items[0].attack, st: recWL(y.items, 'attack'), ww: y.items.reduce((t, r) => t + (recOk(r, 'attack') ? wt(r) : 0), 0) }))
+        .filter(y => y.st.w >= 2 && y.st.rate >= 0.5).sort((a, b) => b.ww - a.ww || b.st.rate - a.st.rate);
+      return { ...x, st, rec, hard, weak, sw, sok, wrate: sw ? sok / sw : 0, score: (sok + A * avg) / (sw + A), ours: x.items.filter(r => r.ours === 'defense').length };
     }).filter(x => x.st.n >= 5 && x.sw >= MIN_W).sort((a, b) => b.score - a.score || b.st.n - a.st.n);     // 최근에 거의 안 쓰인 덱은 빼고
     const rows = all.slice(0, 10);
     const recTxt = x => rs.length > 1 ? `<small class="an-sub" title="최근 2라운드(${esc(rs.slice(0, 2).join('·'))}R) 막음">최근 ${x.rec.n ? `${x.rec.w}/${x.rec.n}` : '기록 없음'}</small>` : '';
+    const weakTxt = x => `<div class="an-weak"><span class="an-weak-lab">약점</span>${x.weak.length ? x.weak.slice(0, 3).map(y => `<span class="an-wk" title="${esc(y.heroes.join(' · '))} · 이 덱 상대로 ${y.st.w}승 ${y.st.l}패">${avatarRow(y.heroes)}<small style="color:${recRateColor(1 - y.st.rate)}">${y.st.w}승 ${y.st.l}패</small></span>`).join('') : '<small class="gc-dim">2번 이상·절반 이상 뚫은 공격덱 없음</small>'}</div>`;
     // 조합 후보: '빼기' 고른 덱 제외. '꼭 넣기' 고른 덱은 모든 조합에 들어감
     const pool = all.filter(x => anDefPick[x.key] !== 'ban');
     const must = pool.filter(x => anDefPick[x.key] === 'need');
@@ -3291,7 +3300,7 @@ function initApp() {
         const wr = c.pick.reduce((t, x) => t + x.wrate, 0) / k;     // 덱별 최근 반영 막음 비율의 평균
         return `<div class="an-combo"><div class="an-lab">${i ? `다른 조합 ${i}` : title} · 최근 반영 평균 막음 ${recPct(wr)} · 전체 ${w}/${n}판</div>
           <div class="an-recs">${c.pick.map(x => { const bp = recPets(x.items, 'defense', 'defense').filter(q => q.st.n >= 3).sort((a, b) => b.st.rate - a.st.rate || b.st.n - a.st.n)[0];
-            return anMini(x.items[0].defense, x.st, 'def').replace(/<\/div>$/, recTxt(x) + (bp ? `<span class="rec-pet" title="이 덱에서 막음 비율이 가장 높은 펫 (3판 이상)">${heroAvatar(bp.pet)}${esc(bp.pet)} <small>${recPct(bp.st.rate)}</small></span></div>` : '</div>')); }).join('')}</div></div>`;
+            return `<div class="an-cdeck">${anMini(x.items[0].defense, x.st, 'def').replace(/<\/div>$/, recTxt(x) + (bp ? `<span class="rec-pet" title="이 덱에서 막음 비율이 가장 높은 펫 (3판 이상)">${heroAvatar(bp.pet)}${esc(bp.pet)} <small>${recPct(bp.st.rate)}</small></span></div>` : '</div>'))}${weakTxt(x)}</div>`; }).join('')}</div></div>`;
       };
       return one(list[0], 0) + (list.length > 1 ? `<div hidden>${list.slice(1).map((c, i) => one(c, i + 1)).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${list.length - 1}">나머지 ${list.length - 1}개 더 보기</button>` : '');
     };
