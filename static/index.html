@@ -3136,7 +3136,7 @@ function initApp() {
 
   /* -------------------- 4-6. 길드전 분석 (전적 데이터 → 요약·추천) -------------------- */
   let anRound = '', anHeroWho = 'ours';
-  let anDefPick = {}, anDefAtk = 5;     // 추천 방어덱 조합: 덱별 'need'(꼭 넣기)/'ban'(빼기), 상대 공격 횟수
+  let anDefPick = {}; const anDefAtk = 5;     // 추천 방어덱 조합: 덱별 'need'(꼭 넣기)/'ban'(빼기), 상대 공격 횟수(길드전 규칙상 항상 5번)
   const AN_MIN = 3;          // 이 판 수 미만은 흐리게(우연일 수 있음)
   window.loadAnalysis = async function() {
     try { await ensureHeroes(); } catch (e) { heroDataCache = heroDataCache || {}; }
@@ -3204,7 +3204,6 @@ function initApp() {
       const k = b.dataset.defpick, cur = anDefPick[k];
       if (!cur) anDefPick[k] = 'need'; else if (cur === 'need') anDefPick[k] = 'ban'; else delete anDefPick[k];
     })));
-    document.querySelectorAll('#anBody [data-defatk]').forEach(c => c.addEventListener('change', () => anKeep(() => { anDefAtk = +c.value || 5; })));
     document.querySelectorAll('#anBody [data-defreset]').forEach(b => b.addEventListener('click', () => anKeep(() => { anDefPick = {}; })));
     const nf = document.getElementById('anNamesFile');
     if (nf) nf.addEventListener('change', () => nf.files[0] && anUploadNames(nf.files[0], document.getElementById('anNamesSt')));
@@ -3355,7 +3354,7 @@ function initApp() {
     const CHIPS = 12, picked = all.filter((x, i) => i >= CHIPS && anDefPick[x.key]);     // 뒤쪽 덱도 고른 건 앞에 보이게
     const front = all.slice(0, CHIPS).concat(picked), rest = all.filter(x => !front.includes(x));
     return anSec('recdef', '4. 추천 방어덱', `조합은 상대 ${T}번 공격에 전부 뚫릴(완파) 확률이 낮은 순 · 덱마다 가장 잘 뚫는 공격덱이 온다고 계산 · 최근 라운드일수록 크게 반영(한 라운드 전마다 절반) · 최근 반영 ${MIN_W}판 미만인 덱은 제외 · 판 수 적으면 평균(${recPct(avg)}) 쪽으로 보정`,
-      html.length ? `<label style="font-size:12.5px;display:inline-flex;gap:6px;align-items:center;margin-bottom:6px;">상대 공격 횟수 <select data-defatk style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;">${[3, 4, 5, 6, 7, 8].map(v => `<option value="${v}"${v === T ? ' selected' : ''}>${v}번</option>`).join('')}</select></label>
+      html.length ? `
         <div class="an-lab">조합에 쓸 덱 고르기 <small style="font-weight:400">누를 때마다 자동 → <span style="color:#74c48c">꼭 넣기</span> → <span style="color:#e07a70">빼기</span></small>${Object.keys(anDefPick).length ? ' <button type="button" class="ce-mini-btn" data-defreset>고른 것 초기화</button>' : ''}</div>
         <div class="an-picks">${front.map(chip).join('')}</div>${rest.length ? `<div class="an-picks" hidden>${rest.map(chip).join('')}</div><button type="button" class="ce-mini-btn an-morebtn" data-more="${rest.length}" data-label="덱 ${rest.length}개 더 보기">덱 ${rest.length}개 더 보기</button>` : ''}
         <div class="an-two"><div>${comboHtml(3, '9캐릭 · 방어덱 3개')}</div><div>${comboHtml(4, '12캐릭 · 방어덱 4개')}</div></div>
@@ -3601,8 +3600,7 @@ function initApp() {
         <div class="an-coach-step">② 바꿀 덱 대신 넣을 후보 <small>${weakest ? `'${esc(recDeckName(weakest.heroes))}' 자리에 · 완파 확률 낮은 순` : ''}</small></div>
         ${sugg.length ? sugg.map(suggLine).join('') : '<div class="gw-desc">덱 하나만 바꿔서 완파 확률이 낮아지는 경우가 없습니다.</div>'}</div>`;
     };
-    const help = `<div class="an-coach-help"><b>목표</b> · 상대가 이 사람 방어를 <b>${T}번 공격</b>해서 덱을 전부 뚫을(완파) 확률을 가장 많이 낮추는 <b>덱 1개 교체</b>를 찾습니다. 상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정
-      <label style="display:inline-flex;gap:6px;align-items:center;margin-left:6px;">상대 공격 횟수 <select data-defatk style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 6px;">${[3, 4, 5, 6, 7, 8].map(v => `<option value="${v}"${v === T ? ' selected' : ''}>${v}번</option>`).join('')}</select></label><br>
+    const help = `<div class="an-coach-help"><b>목표</b> · 상대가 이 사람 방어를 <b>${T}번 공격</b>해서 덱을 전부 뚫을(완파) 확률을 가장 많이 낮추는 <b>덱 1개 교체</b>를 찾습니다. 상대는 매번 그 덱을 가장 잘 뚫는 공격덱을 쓴다고 가정<br>
       <b>대상</b> · 길드 방어 평균 <b>${recPct(gAvg.rate)}</b>(${gAvg.w}/${gAvg.n})보다 낮은 길드원(5판 이상, 낮은 순)<br>
       <b>①</b> 최근 라운드에 세운 방어덱. <span style="color:#e07a70">빨간 테두리</span> = 바꾸면 완파 확률이 가장 많이 내려가는 <b>바꿀 덱</b><br>
       <b>②</b> 바꿀 덱 대신 넣을 덱 (남은 덱과 영웅이 안 겹침, 전체 20판 이상), 바꾼 뒤 완파 확률 낮은 순<br>
